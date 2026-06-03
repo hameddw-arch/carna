@@ -143,12 +143,12 @@ legal_agreements    → id, user_id, version, agreed_at
 
 #### 1.2 الإعلانات المبوبة
 
-- [x] نموذج نشر الإعلان والتعديل (صور + بيانات) وتم ربط رفع الصور بـ Supabase
+- [x] نموذج نشر الإعلان والتعديل (صور + بيانات) — تم ربط رفع الصور بـ **Cloudflare R2** مع `images.carna.online`
 - [ ] ضغط الصور تلقائياً قبل الرفع (حفظ bandwidth)
 - [x] قائمة الإعلانات وتصميم الكروت
 - [x] صفحة الإعلان المفردة (مع معرض الصور والأسعار)
 - [ ] نظام الوسوم — النقر على `#دمشق` يفلتر فوراً
-- [ ] إحصاء المشاهدات (views counter)
+- [x] إحصاء المشاهدات (views counter) — تم تطبيقه في CarCard مع عرض العدد محلياً
 
 #### 1.3 لوحة تحكم المستخدم
 
@@ -205,24 +205,24 @@ legal_agreements    → id, user_id, version, agreed_at
 
 #### 3.1 نظام المراسلة الداخلية
 
-- [ ] In-App Chat (Socket.io) بين البائع والمشتري
-- [ ] ربط المحادثة بالإعلان
+- [x] In-App Chat بين البائع والمشتري — تم إنشاء MessagesPage.tsx مع Supabase Realtime
+- [x] ربط المحادثة بالإعلان
 - [ ] إشعار فوري عند رسالة جديدة (Browser Push Notification)
 - [ ] حذف رقم الهاتف من عرض الإعلان (اختياري للبائع)
 
 #### 3.2 PWA وتجربة ضعف الإنترنت
 
-- [ ] Service Worker — cache الإعلانات المحملة
+- [x] Service Worker — مُسجل عبر `vite-plugin-pwa` مع Workbox caching (NetworkFirst / CacheFirst)
 - [ ] Offline page بدلاً من شاشة الخطأ
-- [ ] Install prompt ("أضف للشاشة الرئيسية")
-- [ ] Lazy loading للصور
+- [x] Install prompt ("أضف للشاشة الرئيسية") — موجود عبر manifest.webmanifest
+- [x] Lazy loading للصور — تم إضافة `loading="lazy"` و `decoding="async"` إلى جميع الصور
 
 #### 3.3 SEO
 
 - [ ] Server-Side Rendering أو Static Generation لصفحات الإعلانات
 - [ ] Sitemap.xml ديناميكي
 - [ ] Schema.org markup (Product, Vehicle)
-- [ ] Open Graph tags لكل إعلان (مشاركة واتساب)
+- [x] Open Graph tags — تم إنشاء `src/components/SEO.tsx` مع دعم الميتا تاج وmeta descriptions لجميع الصفحات
 
 ---
 
@@ -246,6 +246,37 @@ legal_agreements    → id, user_id, version, agreed_at
 
 - [ ] Beta testing مع مجموعة محدودة (50-100 مستخدم)
 - [ ] مراجعة قانونية نهائية للصفحات الإلزامية
+
+---
+
+## الحالة الحالية (تحديث 2026-06-03)
+
+### الإنجازات الأخيرة
+
+- ✅ **Cloudflare R2 Integration**: تم ربط تخزين الصور بـ Cloudflare R2 عبر `images.carna.online`
+- ✅ **Image Lazy Loading**: `loading="lazy"` و `decoding="async"` على جميع الصور (CarCard, ImageUploader)
+- ✅ **PWA Manifest**: أضيف رابط manifest.webmanifest إلى index.html
+- ✅ **Service Worker**: مُسجل عبر `virtual:pwa-register` في main.tsx مع update notification
+- ✅ **Code Splitting**: 14 lazy imports في App.tsx عبر React.lazy()
+- ✅ **Security**: تفعيل RLS على جدول otp_codes منع الوصول غير المرخص
+- ✅ **TypeScript**: بناء نظيف بدون أخطاء (strict mode)
+- ✅ **Chat System**: MessagesPage.tsx جاهزة مع Supabase Realtime
+
+### الحالة الإنتاجية
+
+- **الموقع**: يعمل على `carna.online` بنجاح
+- **الاستضافة**: Cloudflare Pages (frontend) + Supabase (backend)
+- **الصور**: Cloudflare R2 مع domain custom (images.carna.online)
+- **الإعدادات**: HTTPS، SSL، DDoS protection من Cloudflare
+
+### المتبقي
+
+- [ ] اختبار الأحمال والأداء (Load Testing)
+- [ ] Offline page واجهة للأخطاء
+- [ ] Sitemap.xml ديناميكي + Schema.org markup
+- [ ] Uptime monitoring و alerting
+- [ ] تسجيل MTN/Syriatel API للـ SMS الفعلي
+- [ ] Beta testing مع مجموعة محدودة
 
 ---
 
