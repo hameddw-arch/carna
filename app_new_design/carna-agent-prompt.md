@@ -1,16 +1,27 @@
 # مهمة تطوير منصة كارنا (carna.online) — نسخة مطابقة للكود الفعلي
 
 أنت وكيل برمجي تعمل على مستودع **كارنا**: منصة إعلانات سيارات وورشات صيانة للسوق السوري، عربية واتجاهها RTL.
-نفّذ كل ما في هذا الملف كاملاً **دون أن تسألني أي سؤال**. عند أي قرار غير محسوم، اتبع "قواعد اتخاذ القرار" في القسم 1 وسجّل قرارك في `DECISIONS.md`.
+نفّذ المرحلة المطلوبة **دون أن تسألني أي سؤال**. عند أي قرار غير محسوم، اتبع "قواعد اتخاذ القرار" في القسم 1 وسجّل قرارك في `DECISIONS.md`.
+
+### نطاق التشغيل (مهم)
+- **كل تشغيل ينفّذ مرحلة واحدة فقط.** المرحلة المطلوبة هي التي أذكرها في رسالتي (مثال: «نفّذ المرحلة 1»). إن لم أذكر مرحلة، فاقرأ `CHANGELOG-carna-v2.md`: ابدأ بأول مرحلة لم تكتمل، أو بالمرحلة 0 إن لم يوجد الملف.
+- في نهاية المرحلة: حدّث `CHANGELOG-carna-v2.md`، وادفع الفرع، **ثم توقّف**. لا تبدأ المرحلة التالية في نفس التشغيل.
+- **المرحلة 3 (التأجير) لا تُنفَّذ إلا إذا طلبتها صراحة**، حتى لو اكتملت المرحلة 2.
+
+### الموقع تحت الإنشاء
+- كل البيانات الحالية تجريبية: الإعلانات، والورشات، والأسعار، وأرقام الهواتف والواتساب، وروابط التواصل الاجتماعي. صاحب المشروع يضع القيم الحقيقية في المرحلة الأخيرة قبل الإطلاق.
+- لذلك المطلوب في المهام التي تخص هذه القيم (P1-06، P1-11، P2-05، JSON-LD) هو **بنية تقرأها من `system_settings`** ويُخفى ما لا قيمة له، لا البحث عن القيم الحقيقية. يمكن أن تُترك القيم التجريبية الحالية في الـ seeds.
+- لا تحذف البيانات التجريبية من قاعدة البيانات. والتحويل في P1-02 يُطبَّق عليها كما هو، و`docs/price-migration-review.md` للاطلاع فقط وليس شرطاً قبل التطبيق.
 
 ---
 
 ## 0. حقائق المشروع (تحقق منها ثم ابدأ)
 
-- **المجلد المنشور:** `app_new_design/` وهو جذر العمل. مجلد `app/` نسخة قديمة: **لا تعدّله**.
+- **المجلد المنشور:** `app_new_design/` وهو جذر العمل. **لا تغيّر اسمه ولا مكانه.** مستودع git جذره المجلد الأب (`CARNA/`). النسخة القديمة `app/` نُقلت إلى `_archive/`.
+- **ملاحظة:** `app_new_design/.github/workflows/supabase-backup.yml` لا يعمل، لأن GitHub يقرأ `.github` من جذر المستودع فقط. لا تنقله (قد يحتاج أسراراً غير مضبوطة)، واذكر ذلك في التقرير النهائي.
 - **المستودع:** `https://github.com/hameddw-arch/carna.git`. النشر على **Cloudflare Pages** (`wrangler.toml`، `pages_build_output_dir = ./dist`).
 - **الواجهة:** React 19 + Vite 8 + TypeScript + Tailwind 4 + react-router-dom 7 + react-helmet-async + vite-plugin-pwa. أيقونات `lucide-react` مثبتة مسبقاً.
-- **الخلفية:** Supabase (Postgres + Auth بالهاتف OTP + Realtime). الاستعلامات في `src/lib/queries/*.ts`. الـ migrations في `supabase/migrations/` (01, 06 حتى 13)، والمخطط الأساسي في `../supabase_schema.sql`.
+- **الخلفية:** Supabase (Postgres + Auth بالهاتف OTP + Realtime). الاستعلامات في `src/lib/queries/*.ts`. الـ migrations في `supabase/migrations/` (01, 06 حتى 13)، والمخطط الأساسي القديم في `supabase/schema_reference.sql`، ودوال الـ Edge في `supabase/functions/` (send-email، send-sms)، والـ seeds في `supabase/seeds/`. التوثيق في `docs/` والهوية في `brand/`. مجلد `../_archive/` أرشيف خارج git: لا تعتمد عليه.
 - **رفع الصور:** Cloudflare Worker في `workers/src/index.ts` (R2)، والواجهة تستدعيه من `src/lib/imageUpload.ts` و`src/components/ImageUploader.tsx`.
 - **حقن meta من الخادم:** Pages Function في `functions/listing/[id].ts`.
 - **sitemap:** `scripts/gen-sitemap.mjs` يعمل بعد البناء.
@@ -49,16 +60,45 @@
 
 ## المرحلة 0: الأمان (أولوية قصوى)
 
-### P0-01 حماية جدول `users`
-**المشكلة:** سياسة `"Users can update own profile."` في `01_auth_rls.sql` تسمح للمستخدم بتحديث **كل** أعمدة صفّه. يمكنه من console المتصفح جعل `wallet_balance` أي رقم، أو `is_admin = true`، أو `is_banned = false`، أو `verified = true`.
-**المطلوب** (migration `14_secure_users.sql`):
-1. أنشئ trigger `BEFORE UPDATE` على `users`. إذا لم يكن المستدعي مشرفاً (تحقق عبر دالة `public.is_admin()` تقرأ `is_admin` للمستخدم `auth.uid()`، مع `SECURITY DEFINER` و`search_path` ثابت) ولم يكن `service_role`، يُرفض أي تغيير على: `wallet_balance`, `is_admin`, `is_banned`, `verified`, `role`. اجعل الرفض برسالة خطأ واضحة.
-2. الأعمدة التي يعدّلها المستخدم بنفسه فقط: `name`, `avatar_url`, `email`، وإعدادات الإشعارات.
-3. عدّل `AccountSettingsPage.tsx` (السطر الذي يحدّث `verified: false, role: 'disabled'` عند تعطيل الحساب) ليستدعي دالة RPC `deactivate_my_account()` بدل التحديث المباشر.
-4. سياسة القراءة العامة لجدول `users` تكشف حالياً `phone` و`wallet_balance` و`is_admin` لأي زائر. أنشئ view عامة `public_profiles` (id, name, avatar_url, rating, rating_count, created_at)، واجعل استعلامات الإعلانات تقرأ بيانات البائع منها. اجعل قراءة جدول `users` الكامل للمستخدم نفسه وللمشرف فقط. رقم الهاتف يُجلب عند الضغط على «اتصال» عبر RPC `get_listing_contact(listing_id)`.
+> **تنبيه نشر:** migrations هذه المرحلة تغيّر الصلاحيات التي تعتمد عليها الواجهة الحالية (مثل `transactions.ts` و`incrementListingViews`). إن طُبّقت على قاعدة البيانات قبل نشر الواجهة الجديدة أو بعدها بوقت، تتعطل وظائف قائمة. اكتب في `CHANGELOG-carna-v2.md` خطوات نشر متزامنة: دمج الفرع ونشر Pages، ثم تطبيق كل migrations المرحلة 0 مباشرة، مع أوامر التراجع إن فشل شيء.
+
+### الوضع الفعلي لقاعدة البيانات (فُحص مباشرة في 12 كانون الأول 2026)
+الصلاحيات (GRANT) وسياسات RLS على المشروع الحقيقي تختلف عن ملفات الـ migrations:
+
+| الجدول | anon | authenticated | السياسات الحالية | النتيجة |
+| --- | --- | --- | --- | --- |
+| `users` | INSERT, UPDATE, SELECT | SELECT فقط | insert بـ `true` لـ anon، وقراءة عامة `true` | أي زائر بدون تسجيل يستطيع إدخال صفوف (مثلاً حجز رقم هاتف شخص آخر فيفشل تسجيله لأن `phone` فريد). أرقام كل المستخدمين مقروءة للعموم. المستخدم المسجّل **لا يستطيع** تعديل اسمه أو ملفه |
+| `listings` | SELECT | SELECT فقط | insert بـ `true`، وupdate بـ `true` | **نشر الإعلانات وتعديلها من الموقع معطّل** لأن المستخدم المسجّل لا يملك صلاحية INSERT/UPDATE. ولو أُضيفت الصلاحية دون إصلاح السياسات، سيستطيع أي مستخدم تعديل إعلانات غيره |
+| `listing_images` | لا شيء | لا شيء | — | رفع صور الإعلان إلى الجدول معطّل |
+| `services` | SELECT | INSERT, UPDATE | insert بشرط تسجيل الدخول فقط، ولا توجد سياسة UPDATE | المستخدم يستطيع إنشاء ورشة بـ `verified = true` و`subscription_tier = 'premium'` و`status = 'active'` مجاناً. وحفظ تعديلات لوحة الورشة لا يعمل |
+| `featured_listings` | SELECT | INSERT | insert لمالك الإعلان دون أي شرط آخر | المستخدم يستطيع تمييز إعلانه بأي مدة مجاناً |
+| `wallet_transactions` | لا شيء | INSERT, SELECT | insert بشرط `user_id = auth.uid()` فقط | المستخدم يستطيع إنشاء عمليات `credit` وهمية. وتأكيد المشرف للشحن (يحدّث `users.wallet_balance` من الواجهة) معطّل لأن authenticated لا يملك UPDATE على `users` |
+
+ومن تقرير Security Advisors في Supabase: 6 دوال `SECURITY DEFINER` قابلة للاستدعاء من anon عبر `/rest/v1/rpc/` (`handle_new_user`, `handle_new_message`, `rls_auto_enable`, `update_service_rating`, `increment_listing_views`, `increment_service_stat`)، و5 دوال بلا `search_path` ثابت، وجدول `service_categories` عليه RLS بلا أي سياسة (فلا يُقرأ)، وحماية كلمات المرور المسرّبة معطّلة.
+
+### P0-01 إعادة بناء الصلاحيات والسياسات
+اكتب migration `14_security_baseline.sql` تحقق ما يلي، ثم migration اختبار (P4) يثبت كل بند:
+1. **`users`:**
+   - اسحب INSERT وUPDATE وTRUNCATE من anon. احذف سياسات `anon can insert user` و`users_insert_own` و`anon can read user` و`users_read_own` المكررة. إنشاء الصف يتم فقط عبر trigger `handle_new_user`.
+   - امنح authenticated صلاحية UPDATE على الأعمدة المسموحة فقط: `GRANT UPDATE (name, avatar_url) ON public.users TO authenticated` (أضف أعمدة الإشعارات إن وُجدت)، مع سياسة `auth.uid() = id` في USING وWITH CHECK. هكذا لا يمكن تعديل `wallet_balance` و`is_admin` و`verified` و`is_banned` من الواجهة إطلاقاً.
+   - القراءة: أنشئ view `public_profiles` (id, name, avatar_url, rating, rating_count, created_at) بـ `security_invoker = false` ومملوكة لدور يتجاوز RLS، أو دالة، وامنح SELECT عليها لـ anon وauthenticated. جدول `users` نفسه: قراءة الصف للمالك وللمشرف فقط. عدّل الاستعلامات في `src/lib/queries/*.ts` التي تجلب `users(name, phone, rating, rating_count)` لتقرأ من `public_profiles`.
+   - رقم الهاتف يُجلب عند الضغط على «اتصال» عبر RPC `get_listing_contact(listing_id)` تحترم عمود `listings.hide_phone`.
+   - `AccountSettingsPage.tsx` (تعطيل الحساب يحدّث `verified` و`role`): استبدله بـ RPC `deactivate_my_account()`. ملاحظة: عمود `role` غير موجود في الجدول الحقيقي.
+2. **`listings` و`listing_images`:**
+   - امنح authenticated صلاحيات INSERT وUPDATE وDELETE.
+   - السياسات: INSERT بشرط `user_id = auth.uid()` و`status = 'pending'`. UPDATE وDELETE لمالك الإعلان فقط (`user_id = auth.uid()`). المالك لا يستطيع تغيير `status` إلى `active` بنفسه (trigger يمنع ذلك لغير المشرف)، ولا تعديل `views` أو `view_count`. احذف السياستين ذواتي `true`. و`listing_images`: إدراج وحذف لمالك الإعلان المرتبط فقط.
+   - المشرف: سياسة ALL عبر `public.is_admin()`.
+   - **ملاحظة:** الإعلانات الجديدة ستدخل `pending`. تأكد أن تبويب الإعلانات في لوحة الإدارة يعرض المعلّق ويسمح بالموافقة، وأن صاحب الإعلان يرى حالته في لوحته. إن لم يكن ذلك موجوداً، أضفه ضمن هذه المهمة.
+3. **`services`:** INSERT بشرط `user_id = auth.uid()` و`status = 'pending'` و`verified = false` و`subscription_tier` بقيمته المجانية (trigger يفرض ذلك لغير المشرف). UPDATE للمالك على الأعمدة الوصفية فقط (الاسم، الوصف، الهاتف، الواتساب، العنوان، ساعات العمل، الصور، الخرائط، أنواع الخدمات)، عبر column grants أو trigger. `verified` و`status` و`subscription_tier` و`rating` والعدّادات يغيّرها المشرف أو دوال الخادم فقط.
+4. **`featured_listings`:** اسحب INSERT من authenticated. الإدراج يتم فقط عبر `purchase_promotion` (P0-02).
+5. **`wallet_transactions`:** اسحب INSERT المباشر من authenticated. طلب الشحن يتم عبر RPC `request_wallet_topup(amount, method, ref)` تنشئ صفاً بنوع `pending` فقط.
+6. **`service_categories`:** سياسة قراءة عامة.
+7. **الدوال:** لكل دالة `SECURITY DEFINER` أضف `SET search_path = public, pg_temp`. اسحب EXECUTE من anon وauthenticated عن دوال الـ triggers (`handle_new_user`, `handle_new_message`, `update_service_rating`) وعن `rls_auto_enable`. أبقِ `increment_listing_views` و`increment_service_stat` متاحتين للعموم.
+8. اسحب TRUNCATE من anon وauthenticated عن كل جداول `public`.
+9. في نهاية التقرير، ذكّر صاحب المشروع بتفعيل Leaked Password Protection من لوحة Supabase (Auth ← Password security).
 
 ### P0-02 نقل عمليات المحفظة إلى الخادم
-**المشكلة:** `src/lib/queries/transactions.ts` يقرأ الرصيد ويحسبه ويكتبه من المتصفح (`approveTransaction` و`purchaseSubscription`).
+**المشكلة:** `src/lib/queries/transactions.ts` يقرأ الرصيد ويحسبه ويكتبه من المتصفح (`approveTransaction` و`purchaseSubscription`). على المشروع الحقيقي هذا لا يعمل أصلاً، لأن authenticated لا يملك UPDATE على `users`. لذلك تأكيد الشحن وشراء الباقات معطّلان حالياً.
 **المطلوب:**
 1. دوال Postgres بصلاحية `SECURITY DEFINER`، تعمل داخل transaction وتقفل صف المستخدم بـ `FOR UPDATE`:
    - `approve_wallet_topup(tx_id uuid)`: للمشرف فقط. تحوّل العملية من `pending` إلى `credit` وتضيف المبلغ مرة واحدة فقط.
@@ -78,7 +118,8 @@
 5. الامتداد يُحدَّد من `file.type` لا من اسم الملف، وأزل `image/gif`.
 
 ### P0-04 عدّاد المشاهدات
-`incrementListingViews` يقرأ القيمة ثم يكتبها من المتصفح، وسياسات RLS تمنع الزائر من تحديث `listings`، لذلك يبقى العدد 0. استبدله بدالة `increment_listing_view(listing_id uuid)` بصلاحية `SECURITY DEFINER` تزيد العمود الفعلي بمقدار 1 بشكل ذري. وحّد اسم العمود: المخطط فيه `views` والكود يستخدم `view_count`؛ اعتمد ما هو موجود فعلاً في قاعدة البيانات. ولا تستدعِ الدالة أكثر من مرة لكل زائر خلال 24 ساعة (localStorage داخل try/catch).
+`incrementListingViews` في `listings.ts` يقرأ `view_count` ثم يكتبه من المتصفح، والمتصفح لا يملك صلاحية UPDATE على `listings`، لذلك يبقى العدد 0. قاعدة البيانات فيها أصلاً دالة `increment_listing_views(lid uuid)` (SECURITY DEFINER) تزيد العمود `views`. في الجدول عمودان: `views` و`view_count`.
+**المطلوب:** اعتمد `views` فقط. انقل قيم `view_count` إليه (`views = greatest(views, view_count)`)، ثم أوقف استخدام `view_count` في الكود (أبقِ العمود دون حذف). اجعل الواجهة تستدعي `supabase.rpc('increment_listing_views', { lid })` مرة واحدة لكل زائر خلال 24 ساعة (localStorage داخل try/catch)، واعرض `views` في البطاقة والتفاصيل.
 
 ### P0-05 أسرار وروابط في الكود
 - `functions/listing/[id].ts` و`scripts/gen-sitemap.mjs` يحتويان رابط Supabase والمفتاح العام مكتوبين مباشرة. المفتاح publishable وليس سرياً، لكن انقله إلى متغيرات البيئة (`env.SUPABASE_URL`، `env.SUPABASE_ANON_KEY`) مع الإبقاء على القيمة الحالية كـ fallback.
@@ -103,7 +144,11 @@
 ### P1-02 العملة
 السياق: منذ 1 كانون الثاني 2026 الليرة السورية الجديدة = 100 ليرة قديمة. أسعار الإعلانات الحالية مُدخلة بالليرة القديمة (مثل 68,000,000)، وفي جدول `ad_packages` أيضاً (500000 و900000)، وفي `system_settings.premium_ad_price` (50000)، والحد الأدنى للشحن في `WalletPage.tsx` (1000).
 **المطلوب:**
-1. migration: أضف `price_currency text not null default 'USD' check (price_currency in ('USD','SYP'))` إلى `listings`، و`price_legacy_old_syp bigint`. للصفوف الموجودة: انسخ السعر إلى `price_legacy_old_syp`، واقسم `price` على 100، واجعل `price_currency = 'SYP'`. وغيّر `price` إلى `bigint`.
+1. migration: أضف `price_currency text not null default 'USD' check (price_currency in ('USD','SYP'))` إلى `listings`، و`price_legacy_old_syp bigint`، و`price_needs_review boolean not null default false`. وغيّر `price` إلى `bigint`.
+   - **تحذير:** الأسعار الحالية غير متسقة، فلا تقسم كل الصفوف على 100 دون تمييز. مثلاً «هوندا سيفيك 2019» بسعر 68,000,000 تبدو بالليرة القديمة، بينما «هيونداي توسان 2020» بسعر 8,100,000 و«هوندا سيفيك 2023» بسعر 11,000,000 لا تتسق معها. ويبدو أن معظم الإعلانات الحالية (نحو 16) بيانات تجريبية.
+   - للصفوف الموجودة: انسخ السعر إلى `price_legacy_old_syp`، واجعل `price_currency = 'SYP'`، واقسم `price` على 100. ثم اجعل `price_needs_review = true` لكل صف يبعد سعره الناتج عن وسيط نفس الماركة (أو وسيط كل الإعلانات إن قلّت المقارنات عن 3) بأقل من 30% أو أكثر من 300%.
+   - اكتب `docs/price-migration-review.md`: جدول بكل إعلان (المعرّف، العنوان، السعر الأصلي، السعر بعد التحويل، هل يحتاج مراجعة). صاحب المشروع يراجعه **قبل** تطبيق الـ migration.
+   - في لوحة الإدارة، تبويب الإعلانات: فلتر «أسعار تحتاج مراجعة» مع إمكانية تعديل السعر والعملة وإلغاء العلامة.
 2. اعتمد **الدولار** عملة لكل أسعار المنصة الداخلية (الباقات، الترويج، المحفظة). أضف `currency` إلى `wallet_transactions` بقيمة افتراضية `USD`. للعمليات الحالية: قسّم على 100 وضع `SYP`، ولا تحوّلها إلى دولار.
 3. أضف إلى `system_settings` المفتاح `new_syp_per_usd` بقيمة `null` وحقلاً لتعديله في تبويب الإعدادات.
 4. `formatPrice(amount, currency)`:
@@ -139,7 +184,7 @@
 
 ### P1-04 حالات التحميل والصفحات الفارغة
 1. `SkeletonCard` و`SkeletonWorkshopCard`: 6 بطاقات أثناء التحميل. رسالة «لا توجد سيارات مطابقة» تظهر فقط بعد انتهاء الطلب.
-2. `/browse` لا تعرض حالياً أي سيارة عند الدخول المباشر. اجعلها تعرض النتائج مع ترقيم حقيقي من `total`، وزر «مشاهدة المزيد» يحمّل الصفحة التالية.
+2. `/browse` تعرض حالياً أول 12 سيارة فقط دون ترقيم حقيقي (فُحص على الموقع المنشور في 12 كانون الأول 2026). اجعلها تعرض النتائج مع ترقيم حقيقي من `total`، وزر «مشاهدة المزيد» يحمّل الصفحة التالية ويختفي عند انتهاء النتائج.
 3. `WorkshopsDirectoryPage.tsx`: لا يظهر «(0 ورشة)» ولا أزرار الترقيم 1/2/3 الثابتة أثناء التحميل. الترقيم يُحسب من العدد الفعلي. فلتر «ميكانيك» لا يكون محدداً افتراضياً.
 4. عند فشل الطلب: «تعذّر التحميل، تحقق من اتصالك» + زر «إعادة المحاولة».
 5. استبدل `console.error` الصامت في `.catch` بحالة خطأ ظاهرة للمستخدم.
@@ -168,12 +213,12 @@
 ### P1-06 إزالة الوعود والبيانات المزيفة
 1. `CarDetailPage.tsx` السطر ~227: شارة «مفحوصة ومضمونة» تظهر دائماً. احذف «ومضمونة»، واجعل الشارة «مفحوصة» مشروطة بعمود جديد `inspected_at` (يملؤه المشرف أو الورشة بعد فحص حقيقي).
 2. «بائع غير معروف» تصبح «مالك خاص».
-3. الصفحة الرئيسية: قسم «أبرز ورشات الصيانة» يعرض ورشات ثابتة بتقييمات 4.8 و4.9 و4.5 وشارة توثيق. اجعله يقرأ من `services` الحقيقية. التقييم يُعرض فقط عند وجود 3 مراجعات فعلية على الأقل، وإلا «جديدة على كارنا». شارة التوثيق تعتمد على `services.verified`، لا على `subscription_tier === 'premium'` (الاشتراك المدفوع ليس توثيقاً). عدّل ذلك في `WorkshopDetailsPage.tsx` و`WorkshopsDirectoryPage.tsx`.
+3. الصفحة الرئيسية: قسم «أبرز ورشات الصيانة» يعرض ورشات ثابتة بتقييمات 4.8 و4.9 و4.5 وشارة توثيق. اجعله يقرأ من `services` الحقيقية. التقييم يُعرض فقط عند وجود 3 مراجعات فعلية على الأقل، وإلا «جديدة على كارنا». شارة التوثيق تعتمد على `services.verified`، لا على `subscription_tier === 'premium'` (الاشتراك المدفوع ليس توثيقاً). عدّل ذلك في `WorkshopDetailsPage.tsx` و`WorkshopsDirectoryPage.tsx`. ودليل الورشات يعرض حالياً تقييماً مثل «4.9 (0 تقييم)»، أي تقييم بلا مراجعات. القاعدة نفسها (3 مراجعات على الأقل) تُطبَّق في كل مكان يظهر فيه تقييم ورشة: البطاقات، والقائمة المميزة، وصفحة التفاصيل، وJSON-LD.
 4. استبدل النصوص:
    - «انضم إلى أكبر منصة سيارات في المنطقة...» ← «انضم إلى كارنا ووصّل خدماتك لآلاف المهتمين بالسيارات في سوريا»
    - «سوق آمن وموثوق: جميع السيارات المستعجلة تخضع للفحص المبدئي» ← «اطلب فحص أي سيارة في ورشة معتمدة قبل الشراء»، وزر «اعرف المزيد» يذهب إلى صفحة جديدة `/inspection`.
    - `AboutCARNAPage.tsx`: «+10,000 سيارة مدرجة» وأي إحصائية مشابهة تُحسب من قاعدة البيانات أو تُحذف.
-5. `src/lib/schemas.ts`: احذف من `localBusinessSchema` كلاً من `aggregateRating` (4.5 و«1000+» مخترعة، وغوغل يعاقب على ذلك)، و`priceRange: '₪₪₪'` (رمز الشيكل)، والهاتف `+963-xxx-xxx-xxx`. الهاتف وروابط التواصل تأتي من `system_settings`، وما لا قيمة له لا يُكتب.
+5. `src/lib/schemas.ts`: احذف من `localBusinessSchema` كلاً من `aggregateRating` (4.5 و«1000+» مخترعة، وغوغل يعاقب على ذلك)، و`priceRange: '₪₪₪'` (رمز الشيكل)، والهاتف `+963-xxx-xxx-xxx`. الهاتف وروابط التواصل تأتي من `system_settings`، وما لا قيمة له لا يُكتب. ويشمل ذلك JSON-LD الخاص بـ `Organization` المحقون في الصفحة: الهاتف `+963-xxx-xxx-xxx`، و`sameAs` المكتوبة يدوياً (`facebook.com/carna.online` و`instagram.com/carna.online` و`twitter.com/carnaonline`) قد لا تكون حسابات حقيقية، فتُقرأ من `system_settings` وتُحذف إن كانت فارغة. و`foundingDate` لا يُكتب إلا إن كان صحيحاً.
 6. **أرقام وهمية تُرسل المستخدم إلى أرقام عشوائية:**
    - `Contact.tsx`: `wa.me/963000000000`
    - `SubscriptionPlansPage.tsx`: `tel:0119999`
@@ -251,6 +296,7 @@ migration تضيف إلى `listings` (كلها nullable):
 2. `name`: «كارنا - سيارات وورشات سوريا»، `short_name`: «كارنا».
 3. `runtimeCaching`: قاعدة الصور الحالية خاصة بـ `images.unsplash.com`. أضف قاعدة لنطاق صور R2 (قيمة `R2_PUBLIC_URL`): StaleWhileRevalidate، بحد 200 صورة و7 أيام.
 4. تأكد أن `offline.html` يُعرض عند انقطاع الاتصال في التنقل، وأنه بالعربية.
+   - **تسجيل الـ Service Worker يفشل حالياً على الموقع المنشور:** يظهر في console الخطأ «An unknown error occurred when fetching the script». اعرف السبب (مسار `sw.js`، أو ترويسات Cloudflare، أو `registerType`، أو قاعدة SPA fallback التي ترجع `index.html` بدل ملف الـ SW) وأصلحه. تحقق بعد النشر على رابط المعاينة أن `navigator.serviceWorker.controller` غير فارغ بعد إعادة التحميل.
 5. `InstallPrompt.tsx`: يظهر من الزيارة الثانية فقط، ولا يعود قبل 30 يوماً بعد إغلاقه.
 
 ### P1-14 الصور
@@ -259,9 +305,18 @@ migration تضيف إلى `listings` (كلها nullable):
 3. صورة الـ Hero: نسختان، للجوال أقل من 120KB وللكمبيوتر أقل من 250KB، داخل `<picture>`.
 
 ### P1-15 تنظيف
-1. أصلح كل أخطاء console في الصفحات العامة.
-2. فعّل `strict` في `tsconfig.app.json` إن لم يكن مفعلاً، وأصلح الأخطاء الناتجة في الملفات التي لمستها على الأقل.
-3. `npm run lint` يجب أن ينجح دون أخطاء.
+1. أصلح كل أخطاء console في الصفحات العامة. الموجود حالياً على الموقع المنشور: طلبان يرجعان 404 في الرئيسية، وطلب الشعار `assets/carna logo-….svg` يُلغى (`ERR_ABORTED`). أعد تسمية ملف الشعار المصدر إلى اسم بلا مسافات (مثل `carna-logo.svg`) وحدّث كل استيراداته. وتأكد أن `https://carna.online/carna-logo.svg` (المذكور في JSON-LD الخاص بـ Organization) موجود فعلاً في `public/`، أو صحّح الرابط.
+2. `index.html` يحتوي وسمين `<title>`. أبقِ واحداً فقط، واترك `react-helmet-async` يتحكم بالعنوان.
+3. فعّل `strict` في `tsconfig.app.json` إن لم يكن مفعلاً، وأصلح الأخطاء الناتجة في الملفات التي لمستها على الأقل.
+4. `npm run lint` يجب أن ينجح دون أخطاء.
+
+### P1-16 تقسيم الكود (Code splitting)
+**المشكلة:** كل الصفحات مستوردة مباشرة في `App.tsx`، فالموقع كله ملف JavaScript واحد حجمه نحو 616KB (`assets/index-*.js`). هذا يبطئ أول تحميل على الجوال والإنترنت البطيء، ويمنع تحقيق Lighthouse Performance ≥ 70.
+**المطلوب:**
+1. حوّل كل الصفحات في `App.tsx` إلى `React.lazy(() => import(...))` داخل `<Suspense>` واحد، مع fallback خفيف (هيكل الصفحة أو `SkeletonCard`). أبقِ `HomePage` فقط مستورداً مباشرة.
+2. صفحات الإدارة ولوحات الورشة والمستخدم تكون في chunks منفصلة لا يحمّلها الزائر العادي.
+3. في `vite.config.ts`: افصل `@supabase/supabase-js` و`react`/`react-dom`/`react-router-dom` في `manualChunks`.
+4. **معيار القبول:** حجم الـ chunk الأولي (بعد gzip) أقل من 200KB، ومسجّل في `CHANGELOG-carna-v2.md` قبل وبعد.
 
 ---
 
@@ -331,7 +386,7 @@ migration تضيف إلى `listings` (كلها nullable):
 - `rental_reviews`: `office_id`, `request_id` (فريد), `rating` 1-5, `comment`. التقييم مسموح فقط على طلب `completed` لنفس الزبون.
 - سياسات RLS: القراءة العامة للمكاتب المعتمدة وسياراتها النشطة. مالك المكتب يعدّل مكتبه وسياراته ويقرأ طلباته فقط.
 
-### P3-02 الصفحات (lazy-loaded كبقية الصفحات)
+### P3-02 الصفحات (lazy-loaded بنفس نمط P1-16)
 1. في الترويسة بين «الورشات» و«حول كارنا»: «تأجير السيارات» → `/rent`.
 2. `/rent`: عنوان «استأجر سيارتك من مكاتب موثوقة في سوريا»، بحث (المحافظة، تاريخ الاستلام، تاريخ التسليم، مع/بدون سائق)، النتائج (السعر اليومي بارز مع «/يوم»)، والفلاتر (الفئة، ناقل الحركة، المقاعد، السعر، الخدمات).
 3. `/rent/car/:id`: الصور، الأسعار الثلاثة، التأمين، الكيلومترات، الوثائق المطلوبة، المكتب، ونموذج «طلب حجز».
@@ -379,6 +434,9 @@ migration تضيف إلى `listings` (كلها nullable):
 - [ ] `/car/<id>` يُرجع HTML فيه العنوان ووسوم OG الصحيحة (اختبر بـ `curl` على رابط المعاينة).
 - [ ] sitemap لا يحتوي إلا مسارات موجودة، و`/listing/<id>` يحوّل بـ 301.
 - [ ] المسار غير الموجود يعرض صفحة 404.
+- [ ] الصفحات محمّلة بـ lazy loading، والـ chunk الأولي أقل من 200KB بعد gzip.
+- [ ] الـ Service Worker يُسجَّل دون أخطاء، ولا أخطاء console في الصفحات العامة.
+- [ ] `docs/price-migration-review.md` موجود، وكل إعلان مشبوه السعر عليه `price_needs_review = true`.
 - [ ] Lighthouse على الجوال: Performance ≥ 70، Accessibility ≥ 90، SEO ≥ 90، والـ PWA قابل للتثبيت على أندرويد.
 - [ ] `npm run build` و`npm run lint` والاختبارات كلها تنجح.
 
@@ -390,4 +448,4 @@ migration تضيف إلى `listings` (كلها nullable):
 5. «يجب تدوير المفاتيح» إن وُجدت أسرار في تاريخ git.
 6. القرارات المتخذة (من `DECISIONS.md`).
 
-نفّذ بالترتيب: **المرحلة 0، ثم 1، ثم 2، ثم 3**. لا تبدأ مرحلة قبل أن تنجح قائمة القبول الخاصة بالمرحلة التي قبلها. بعد كل مرحلة ادفع الفرع `feature/carna-v2`، واذكر رابط المعاينة من Cloudflare إن ظهر.
+الترتيب: **المرحلة 0، ثم 1، ثم 2، ثم 3** (الأخيرة بطلب صريح فقط)، **مرحلة واحدة في كل تشغيل** كما في «نطاق التشغيل». لا تبدأ مرحلة قبل أن تنجح قائمة القبول الخاصة بالمرحلة التي قبلها. في نهاية كل مرحلة ادفع الفرع `feature/carna-v2`، واذكر رابط المعاينة من Cloudflare إن ظهر، ثم توقّف.
