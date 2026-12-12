@@ -110,27 +110,23 @@ export async function fetchTagStats() {
   return stats
 }
 
+const VIEW_TTL_MS = 24 * 60 * 60 * 1000
+
+/** Counts one view per visitor per listing per 24h (server-side RPC on listings.views). */
 export async function incrementListingViews(listingId: string) {
-  const { data: current } = await supabase
-    .from('listings')
-    .select('view_count')
-    .eq('id', listingId)
-    .single()
+  const storageKey = `carna:viewed:${listingId}`
+  try {
+    const last = Number(localStorage.getItem(storageKey) || 0)
+    if (last && Date.now() - last < VIEW_TTL_MS) return false
+  } catch { /* storage unavailable: count anyway */ }
 
-  const newCount = (current?.view_count ?? 0) + 1
-
-  const { data, error } = await supabase
-    .from('listings')
-    .update({ view_count: newCount })
-    .eq('id', listingId)
-    .select('view_count')
-    .single()
-
+  const { error } = await supabase.rpc('increment_listing_views', { lid: listingId })
   if (error) {
     console.warn('Failed to increment view count:', error)
-    return null
+    return false
   }
-  return data?.view_count ?? 0
+  try { localStorage.setItem(storageKey, String(Date.now())) } catch { /* ignore */ }
+  return true
 }
 
 export async function fetchUserListings(userId: string, offset = 0, limit = 10, statusFilter = 'all') {

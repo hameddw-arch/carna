@@ -58,7 +58,7 @@ export default function BrowseCarsPage() {
         fuelType: car.fuel_type || 'بنزين',
         transmission: car.transmission || 'أوتوماتيك',
         urgent: car.tags?.includes('عاجل'),
-        viewCount: car.view_count ?? 0
+        viewCount: car.views ?? 0
       }));
       setCars(mapped);
     }).catch(console.error);

@@ -242,7 +242,7 @@ export default function CarDetailPage() {
               </div>
               <div className="flex items-center gap-xs mb-lg text-text-muted font-body-sm text-body-sm">
                 <span className="material-symbols-outlined text-[16px]">visibility</span>
-                <span>{listing.view_count || 0} عرض</span>
+                <span>{listing.views || 0} عرض</span>
               </div>
               
               <div className="flex flex-col gap-sm">

@@ -5,9 +5,9 @@ export async function fetchPopularListings(limit = 10) {
   try {
     const { data, error } = await supabase
       .from('listings')
-      .select('id, title, make, model, price, view_count, created_at, listing_images(url)')
+      .select('id, title, make, model, price, views, created_at, listing_images(url)')
       .eq('status', 'active')
-      .order('view_count', { ascending: false })
+      .order('views', { ascending: false })
       .limit(limit)
 
     if (error) throw error
@@ -122,7 +122,7 @@ export async function fetchListingViewStats(listingId: string) {
   try {
     const { data, error } = await supabase
       .from('listings')
-      .select('id, title, view_count, created_at')
+      .select('id, title, views, created_at')
       .eq('id', listingId)
       .single()
 
@@ -197,12 +197,12 @@ export async function fetchUserEngagementMetrics() {
 
     const { data: totalViews } = await supabase
       .from('listings')
-      .select('view_count')
+      .select('views')
 
     if (usersError) throw usersError
     if (listingsError) throw listingsError
 
-    const totalViewCount = (totalViews ?? []).reduce((sum, l) => sum + (l.view_count || 0), 0)
+    const totalViewCount = (totalViews ?? []).reduce((sum, l) => sum + (l.views || 0), 0)
     const avgViewsPerListing = (activeListings?.length ?? 0) > 0
       ? Math.round(totalViewCount / (activeListings?.length ?? 1))
       : 0
