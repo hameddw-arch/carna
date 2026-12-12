@@ -5,6 +5,7 @@ import {
   updateServiceStatus,
   deleteService,
   approveTransaction,
+  rejectTransaction,
   toggleUserAdmin,
   toggleUserBan,
   approveWorkshop,
@@ -89,9 +90,19 @@ export function useAdminHandlers(userName: string) {
     try {
       await approveTransaction(txId, userId, amount);
       onSuccess(txId);
-      addLog(`قبول شحن محفظة: ${amount} ل.س`, 'add', 'green', 'check_circle');
+      addLog(`قبول شحن محفظة: ${amount}$`, 'add', 'green', 'check_circle');
     } catch (error) {
       alert('حدث خطأ أثناء قبول الشحن');
+    }
+  };
+
+  const handleRejectTransaction = async (txId: string, reason: string, onSuccess: (txId: string) => void) => {
+    try {
+      await rejectTransaction(txId, reason);
+      onSuccess(txId);
+      addLog('رفض طلب شحن محفظة', 'delete', 'red', 'block');
+    } catch (error) {
+      alert('حدث خطأ أثناء رفض الشحن');
     }
   };
 
@@ -188,6 +199,7 @@ export function useAdminHandlers(userName: string) {
     handleToggleService,
     handleDeleteService,
     handleApproveTransaction,
+    handleRejectTransaction,
     handleToggleUserAdmin,
     handleToggleUserBan,
     handleApproveWorkshop,

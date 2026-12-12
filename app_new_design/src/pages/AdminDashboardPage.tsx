@@ -7,6 +7,7 @@ import {
   deleteListing,
   fetchPendingTransactions,
   approveTransaction,
+  rejectTransaction,
   fetchAllServicesForAdmin,
   updateServiceStatus,
   deleteService,
@@ -129,11 +130,24 @@ export default function AdminDashboardPage() {
     try {
       await approveTransaction(txId, userId, amount);
       setPendingTxs(prev => prev.filter(tx => tx.id !== txId));
-      addLog(`تم شحن رصيد بقيمة ${amount} للمستخدم`, 'add', 'green', 'payments');
+      addLog(`تم شحن رصيد بقيمة ${amount}$ للمستخدم`, 'add', 'green', 'payments');
       alert('تم تأكيد الحوالة بنجاح وتحديث رصيد المستخدم');
     } catch (error) {
       console.error('Error approving transaction:', error);
       alert('حدث خطأ أثناء تأكيد العملية');
+    }
+  };
+
+  const handleRejectTransaction = async (txId: string) => {
+    const reason = window.prompt('سبب رفض طلب الشحن:');
+    if (reason === null) return;
+    try {
+      await rejectTransaction(txId, reason.trim() || 'لم يتم استلام الحوالة');
+      setPendingTxs(prev => prev.filter(tx => tx.id !== txId));
+      addLog('رفض طلب شحن محفظة', 'delete', 'red', 'block');
+    } catch (error) {
+      console.error('Error rejecting transaction:', error);
+      alert('حدث خطأ أثناء رفض العملية');
     }
   };
 
@@ -362,6 +376,7 @@ export default function AdminDashboardPage() {
               onToggleListing={handleToggleListing}
               onDeleteListing={handleDeleteListing}
               onApproveTransaction={handleApproveTransaction}
+              onRejectTransaction={handleRejectTransaction}
               onAddLog={addLog}
             />
           )}

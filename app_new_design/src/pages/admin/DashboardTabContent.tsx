@@ -5,6 +5,7 @@ interface DashboardTabContentProps {
   onToggleListing: (id: string, currentStatus: string) => void;
   onDeleteListing: (id: string) => void;
   onApproveTransaction: (txId: string, userId: string, amount: number) => void;
+  onRejectTransaction?: (txId: string) => void;
   onAddLog: (action: string, type: string, color: string, icon: string) => void;
 }
 
@@ -15,6 +16,7 @@ export function DashboardTabContent({
   onToggleListing,
   onDeleteListing,
   onApproveTransaction,
+  onRejectTransaction,
   onAddLog
 }: DashboardTabContentProps) {
   return (
@@ -129,13 +131,18 @@ export function DashboardTabContent({
                 pendingTxs.map(tx => (
                   <tr key={tx.id} className="hover:bg-surface-container-lowest transition-colors">
                     <td className="p-md font-bold">{tx.users?.name || 'مستخدم غير معروف'} <br/><span className="text-[11px] text-tertiary">{tx.users?.phone}</span></td>
-                    <td className="p-md text-orange-500 font-bold">{tx.amount.toLocaleString()} ل.س</td>
+                    <td className="p-md text-orange-500 font-bold">{Number(tx.amount).toLocaleString('en-US')}$</td>
                     <td className="p-md">{tx.method}</td>
                     <td className="p-md text-tertiary">{new Date(tx.created_at).toLocaleDateString('ar-EG')}</td>
                     <td className="p-md text-center">
                       <button onClick={() => onApproveTransaction(tx.id, tx.user_id, tx.amount)} className="bg-green-500 text-white px-md py-xs rounded hover:bg-green-600 transition-colors font-bold text-xs shadow-sm">
                         تأكيد الشحن
                       </button>
+                      {onRejectTransaction && (
+                        <button onClick={() => onRejectTransaction(tx.id)} className="ms-xs bg-red-500 text-white px-md py-xs rounded hover:bg-red-600 transition-colors font-bold text-xs shadow-sm">
+                          رفض
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))

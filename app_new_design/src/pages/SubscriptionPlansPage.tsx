@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchUserService, purchaseSubscription } from '../lib/queries/index';
+import { fetchUserService, fetchPlans, purchasePlan, InsufficientFundsError, type Plan } from '../lib/queries/index';
 import { supabase } from '../lib/supabase';
 import SEO from '../components/SEO';
 
@@ -11,6 +11,17 @@ export default function SubscriptionPlansPage() {
   const [balance, setBalance] = useState(0);
   const [service, setService] = useState<any>(null);
   const [_loading, setLoading] = useState(true);
+  const [plans, setPlans] = useState<Plan[]>([]);
+
+  useEffect(() => {
+    fetchPlans('workshop').then(setPlans).catch(err => console.error('Error loading plans:', err));
+  }, []);
+
+  const planByCode = (code: string) => plans.find(p => p.code === code);
+  const priceLabel = (code: string) => {
+    const p = planByCode(code);
+    return p ? `${p.price_usd.toLocaleString('en-US')}$` : '—';
+  };
 
   useEffect(() => {
     if (user) {
@@ -27,7 +38,7 @@ export default function SubscriptionPlansPage() {
     }
   }, [user]);
 
-  const handlePurchase = async (tier: string, cost: number) => {
+  const handlePurchase = async (planCode: string) => {
     if (!user) {
       alert('الرجاء تسجيل الدخول أولاً');
       navigate('/login');
@@ -38,26 +49,29 @@ export default function SubscriptionPlansPage() {
       navigate('/workshop-registration');
       return;
     }
-    if (balance < cost) {
-      if (window.confirm('رصيدك الحالي غير كافٍ. هل تريد الانتقال لصفحة المحفظة لشحن الرصيد؟')) {
-        navigate('/wallet');
-      }
+    const plan = planByCode(planCode);
+    if (!plan) {
+      alert('الباقة غير متاحة حالياً');
       return;
     }
-    
-    if (window.confirm(`هل أنت متأكد من خصم ${cost} ل.س من محفظتك للاشتراك بباقة ${tier}؟`)) {
-      try {
-        const newBal = await purchaseSubscription(user.id, service.id, tier, cost);
-        setBalance(newBal);
-        setService({ ...service, subscription_tier: tier });
-        alert('تم الاشتراك بالباقة بنجاح!');
-      } catch (err: any) {
-        if (err.message === 'INSUFFICIENT_FUNDS') {
-          alert('الرصيد غير كافٍ للعملية.');
-        } else {
-          console.error(err);
-          alert('حدث خطأ أثناء الشراء');
+
+    // Price shown for confirmation only; the server charges the price stored in `plans`.
+    if (!window.confirm(`هل أنت متأكد من خصم ${plan.price_usd}$ من محفظتك للاشتراك بباقة ${plan.name_ar}؟`)) return;
+    try {
+      const res = await purchasePlan(plan.id, 'workshop', service.id);
+      setBalance(res.balance);
+      const tier = plan.code === 'ws_featured' ? 'premium' : plan.code === 'ws_gold' ? 'حصري' : 'free';
+      setService({ ...service, subscription_tier: tier });
+      alert('تم الاشتراك بالباقة بنجاح!');
+    } catch (err) {
+      if (err instanceof InsufficientFundsError) {
+        const missing = err.shortfall ? ` (ينقصك ${err.shortfall}$)` : '';
+        if (window.confirm(`رصيدك الحالي غير كافٍ${missing}. هل تريد الانتقال لصفحة المحفظة لشحن الرصيد؟`)) {
+          navigate(err.shortfall ? `/wallet?amount=${Math.ceil(err.shortfall)}` : '/wallet');
         }
+      } else {
+        console.error(err);
+        alert('حدث خطأ أثناء الشراء');
       }
     }
   };
@@ -68,20 +82,12 @@ export default function SubscriptionPlansPage() {
     "name": "باقات اشتراك كارنا",
     "description": "باقات اشتراك مرنة للورشات والمعارض السوري",
     "url": "https://carna.sy/subscription-plans",
-    "offers": [
-      {
-        "@type": "Offer",
-        "name": "الباقة الأساسية",
-        "price": "25000",
-        "priceCurrency": "SYP"
-      },
-      {
-        "@type": "Offer",
-        "name": "الباقة المميزة",
-        "price": "75000",
-        "priceCurrency": "SYP"
-      }
-    ]
+    "offers": plans.filter(p => p.price_usd > 0).map(p => ({
+      "@type": "Offer",
+      "name": p.name_ar,
+      "price": String(p.price_usd),
+      "priceCurrency": "USD"
+    }))
   };
 
   return (
@@ -168,7 +174,7 @@ export default function SubscriptionPlansPage() {
                       </h2>
                       <span className="bg-verification-blue/10 text-verification-blue px-xs py-base rounded-full text-[10px] font-bold">نشطة حالياً</span>
                     </div>
-                    {service && <p className="font-body-sm text-body-sm text-text-muted">الرصيد المتاح: <span className="text-text-primary font-bold">{balance.toLocaleString()} ل.س</span></p>}
+                    {service && <p className="font-body-sm text-body-sm text-text-muted">الرصيد المتاح: <span className="text-text-primary font-bold">{balance.toLocaleString('en-US')}$</span></p>}
                   </div>
                 </div>
                 <div className="flex flex-col md:items-end gap-xs">
@@ -191,8 +197,8 @@ export default function SubscriptionPlansPage() {
                 <div className="mb-md">
                   <h3 className="font-headline-sm text-headline-sm text-text-primary mb-xs">الباقة المجانية</h3>
                   <div className="flex items-baseline gap-xs">
-                    <span className="font-headline-lg text-headline-lg text-text-primary">0</span>
-                    <span className="font-label-lg text-label-lg text-text-muted">ل.س / شهر</span>
+                    <span className="font-headline-lg text-headline-lg text-text-primary">{priceLabel('ws_free')}</span>
+                    <span className="font-label-lg text-label-lg text-text-muted">/ شهر</span>
                   </div>
                 </div>
                 <ul className="space-y-sm flex-1 mb-lg">
@@ -222,8 +228,8 @@ export default function SubscriptionPlansPage() {
                 <div className="mb-md">
                   <h3 className="font-headline-sm text-headline-sm text-text-primary mb-xs">الباقة الأساسية</h3>
                   <div className="flex items-baseline gap-xs">
-                    <span className="font-headline-lg text-headline-lg text-text-primary">25,000</span>
-                    <span className="font-label-lg text-label-lg text-text-muted">ل.س / شهر</span>
+                    <span className="font-headline-lg text-headline-lg text-text-primary">{priceLabel('ws_featured')}</span>
+                    <span className="font-label-lg text-label-lg text-text-muted">/ شهر</span>
                   </div>
                 </div>
                 <ul className="space-y-sm flex-1 mb-lg">
@@ -244,7 +250,7 @@ export default function SubscriptionPlansPage() {
                     دعم فني خلال 24 ساعة
                   </li>
                 </ul>
-                <button onClick={() => handlePurchase('premium', 25000)} className="block text-center w-full font-label-lg text-label-lg py-sm rounded-lg hover:brightness-95 transition-all bg-accent-yellow text-black">اشترك الآن</button>
+                <button onClick={() => handlePurchase('ws_featured')} className="block text-center w-full font-label-lg text-label-lg py-sm rounded-lg hover:brightness-95 transition-all bg-accent-yellow text-black">اشترك الآن</button>
               </div>
 
               {/* Premium Plan */}
@@ -252,8 +258,8 @@ export default function SubscriptionPlansPage() {
                 <div className="mb-md">
                   <h3 className="font-headline-sm text-headline-sm text-text-primary mb-xs">الباقة المميزة</h3>
                   <div className="flex items-baseline gap-xs">
-                    <span className="font-headline-lg text-headline-lg text-text-primary">75,000</span>
-                    <span className="font-label-lg text-label-lg text-text-muted">ل.س / شهر</span>
+                    <span className="font-headline-lg text-headline-lg text-text-primary">{priceLabel('ws_gold')}</span>
+                    <span className="font-label-lg text-label-lg text-text-muted">/ شهر</span>
                   </div>
                 </div>
                 <ul className="space-y-sm flex-1 mb-lg">
@@ -274,7 +280,7 @@ export default function SubscriptionPlansPage() {
                     مدير حساب خاص (أولوية)
                   </li>
                 </ul>
-                <button onClick={() => handlePurchase('حصري', 75000)} className="block text-center w-full bg-on-background text-on-primary font-label-lg text-label-lg py-sm rounded-lg hover:bg-tertiary transition-all active:scale-95">
+                <button onClick={() => handlePurchase('ws_gold')} className="block text-center w-full bg-on-background text-on-primary font-label-lg text-label-lg py-sm rounded-lg hover:bg-tertiary transition-all active:scale-95">
                   انضم للمحترفين
                 </button>
               </div>
