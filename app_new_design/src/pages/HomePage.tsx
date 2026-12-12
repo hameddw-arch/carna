@@ -4,7 +4,7 @@ import CarCard from '../components/CarCard';
 import { fetchListings, fetchGovernorates } from '../lib/queries/index';
 import { usePageView } from '../hooks/useAnalytics';
 import SEO from '../components/SEO';
-import { organizationSchema, searchActionSchema } from '../lib/schemas';
+import { organizationSchema, websiteSchema } from '../lib/schemas';
 
 export default function HomePage() {
   usePageView('/');
@@ -124,7 +124,7 @@ export default function HomePage() {
         image="/carna-logo.svg"
         url="/"
         type="website"
-        jsonLd={[organizationSchema(), searchActionSchema()]}
+        jsonLd={[organizationSchema(), websiteSchema()]}
       />
       <section 
         className="relative py-24 px-margin-mobile md:px-margin-desktop overflow-hidden bg-surface-container-low"

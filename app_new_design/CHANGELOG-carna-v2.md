@@ -16,6 +16,7 @@
 | P0-09 | إزالة الأرقام الوهمية: إيرادات المشرف من الخادم (`18_admin_revenue.sql`، مجموع شراء الباقات بالدولار)، اسم المشرف المسجّل بدل «أحمد الشامي / دمشق» وصورته الوهمية، جدول `page_view_events` (`17_page_view_events.sql`: إدراج فقط للزوار والمستخدمين، قراءة للمشرف)، العملة «$» في لوحة المستخدم ونموذج النشر |
 | P0-10 | `19_search_filter_events.sql`: جدولا `search_events` و`filter_events` بنفس نمط 17 (إدراج فقط، قراءة للمشرف عبر `search_term_counts()` و`filter_usage_counts()`)، وتبسيط التسجيل في `analytics.ts` إلى إدراج واحد يفشل بصمت |
 | P0-11 | إغلاق المرحلة 0: «ل.س» ← $ في كل الواجهة والرسائل؛ باقات صفحة الورشات من جدول `plans` بدل بطاقات ثابتة؛ قائمة المحفظة تتحدث بعد طلب الشحن، والطلب بلا مرجع «بانتظار التأكيد»، وعنوان الخصم «شراء باقة»؛ ربط `trackSearch` بفلاتر صفحة التصفح؛ زر حظر/رفع حظر في تبويب المستخدمين للمشرف (RPC `admin_set_user_banned`) |
+| P0-12 | نقل workflow النسخ الاحتياطي إلى جذر المستودع (GitHub يتجاهله داخل `app_new_design/`) مع تشفير النسخة قبل الرفع؛ إزالة `SearchAction` من بيانات SEO لأن `/browse` لا يدعم `?q`؛ حذف `useAdminHandlers.ts` (كود ميت) |
 
 ## خطوات النشر (يجب أن تتم معاً)
 
@@ -96,10 +97,8 @@ P0-10: طُبّق 19 على المشروع التجريبي بلا أخطاء؛ 
 
 ## معروف ومؤجل
 
+- **النسخ الاحتياطي اليومي** يعمل بعد الدمج في `main` فقط، ويفشل حتى يُضاف السرّان `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE` في إعدادات المستودع. فك التشفير: `gpg -d carna_backup_YYYYMMDD.dump.gpg > backup.dump` ثم `pg_restore`. احفظ العبارة السرية خارج GitHub؛ بدونها لا يمكن استعادة النسخ.
 - **الرسائل معطلة:** `src/lib/chat.ts` يستخدم `messages(listing_id, receiver_id, body)` بينما المخطط `messages(chat_id, sender_id, content)` + `chats`. خارج نطاق المرحلة 0.
-- `.github/workflows` في جذر المستودع لا تعمل على المجلد الفرعي `app_new_design`.
 - `purchase_plan` يدعم الورشات فقط؛ المعارض ومكاتب التأجير في المرحلة 3.
-- `searchActionSchema` في `src/lib/schemas.ts` يعلن `/browse?q=` لكن صفحة التصفح تتجاهل `q` (لا يوجد بحث نصي بعد).
-- `src/pages/admin/useAdminHandlers.ts` كود ميت لا يستورده أي ملف.
 - **صفحة الورشات وصفحة الباقات** تعرضان قائمة فارغة على الإنتاج حتى تُطبَّق migration 15 (جدول `plans`).
 - `npm install` داخل `workers/` (يشغّله `wrangler dev`) يحذّر من سكربتات تثبيت غير معتمدة (esbuild، sharp، workerd).

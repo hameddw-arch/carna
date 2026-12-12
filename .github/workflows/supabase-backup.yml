@@ -1,0 +1,55 @@
+name: Supabase Daily Backup
+
+# GitHub only reads workflows from the repository root, so this file lives here
+# and not under app_new_design/. The repository is public: anyone signed in to
+# GitHub can download artifacts, so the dump is encrypted before upload and the
+# plain file never leaves the runner.
+
+on:
+  schedule:
+    - cron: '0 2 * * *' # Daily at 02:00 UTC
+  workflow_dispatch: # Allow running manually from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "Error: set SUPABASE_DB_URL and BACKUP_PASSPHRASE in repository secrets."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL 17 client
+        # pg_dump must be at least the server's major version; Ubuntu's default is older.
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Backup and encrypt
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          f="carna_backup_$(date +%Y%m%d).dump"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" -Fc -f "$f"
+          gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+            --passphrase-fd 0 -o "$f.gpg" "$f" <<< "$BACKUP_PASSPHRASE"
+          rm -f "$f"
+          echo "Encrypted backup: $f.gpg"
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: carna-database-backup
+          path: carna_backup_*.dump.gpg
+          if-no-files-found: error
+          retention-days: 30
