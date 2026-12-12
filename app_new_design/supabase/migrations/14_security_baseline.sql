@@ -85,6 +85,9 @@ create or replace view public.public_profiles as
   select id, name, avatar_url, rating, rating_count, created_at
   from public.users
   where deactivated_at is null and not is_banned;
+-- Supabase default privileges grant ALL on new views to anon/authenticated; a simple
+-- view is auto-updatable and runs as owner, so strip everything but SELECT.
+revoke all on public.public_profiles from public, anon, authenticated;
 grant select on public.public_profiles to anon, authenticated;
 
 -- Phone of a listing's seller, honouring hide_phone. Owner/admin always see it.
