@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchUserService, purchaseSubscription } from '../lib/queries/index';
+import { fetchUserService, fetchPlans, purchasePlan, InsufficientFundsError, type Plan } from '../lib/queries/index';
 import { supabase } from '../lib/supabase';
 import SEO from '../components/SEO';
 
@@ -11,6 +11,17 @@ export default function SubscriptionPlansPage() {
   const [balance, setBalance] = useState(0);
   const [service, setService] = useState<any>(null);
   const [_loading, setLoading] = useState(true);
+  const [plans, setPlans] = useState<Plan[]>([]);
+
+  useEffect(() => {
+    fetchPlans('workshop').then(setPlans).catch(err => console.error('Error loading plans:', err));
+  }, []);
+
+  const planByCode = (code: string) => plans.find(p => p.code === code);
+  const priceLabel = (code: string) => {
+    const p = planByCode(code);
+    return p ? `${p.price_usd.toLocaleString('en-US')}$` : '—';
+  };
 
   useEffect(() => {
     if (user) {
@@ -27,7 +38,7 @@ export default function SubscriptionPlansPage() {
     }
   }, [user]);
 
-  const handlePurchase = async (tier: string, cost: number) => {
+  const handlePurchase = async (planCode: string) => {
     if (!user) {
       alert('الرجاء تسجيل الدخول أولاً');
       navigate('/login');
@@ -38,26 +49,29 @@ export default function SubscriptionPlansPage() {
       navigate('/workshop-registration');
       return;
     }
-    if (balance < cost) {
-      if (window.confirm('رصيدك الحالي غير كافٍ. هل تريد الانتقال لصفحة المحفظة لشحن الرصيد؟')) {
-        navigate('/wallet');
-      }
+    const plan = planByCode(planCode);
+    if (!plan) {
+      alert('الباقة غير متاحة حالياً');
       return;
     }
-    
-    if (window.confirm(`هل أنت متأكد من خصم ${cost} ل.س من محفظتك للاشتراك بباقة ${tier}؟`)) {
-      try {
-        const newBal = await purchaseSubscription(user.id, service.id, tier, cost);
-        setBalance(newBal);
-        setService({ ...service, subscription_tier: tier });
-        alert('تم الاشتراك بالباقة بنجاح!');
-      } catch (err: any) {
-        if (err.message === 'INSUFFICIENT_FUNDS') {
-          alert('الرصيد غير كافٍ للعملية.');
-        } else {
-          console.error(err);
-          alert('حدث خطأ أثناء الشراء');
+
+    // Price shown for confirmation only; the server charges the price stored in `plans`.
+    if (!window.confirm(`هل أنت متأكد من خصم ${plan.price_usd}$ من محفظتك للاشتراك بباقة ${plan.name_ar}؟`)) return;
+    try {
+      const res = await purchasePlan(plan.id, 'workshop', service.id);
+      setBalance(res.balance);
+      const tier = plan.code === 'ws_featured' ? 'premium' : plan.code === 'ws_gold' ? 'حصري' : 'free';
+      setService({ ...service, subscription_tier: tier });
+      alert('تم الاشتراك بالباقة بنجاح!');
+    } catch (err) {
+      if (err instanceof InsufficientFundsError) {
+        const missing = err.shortfall ? ` (ينقصك ${err.shortfall}$)` : '';
+        if (window.confirm(`رصيدك الحالي غير كافٍ${missing}. هل تريد الانتقال لصفحة المحفظة لشحن الرصيد؟`)) {
+          navigate(err.shortfall ? `/wallet?amount=${Math.ceil(err.shortfall)}` : '/wallet');
         }
+      } else {
+        console.error(err);
+        alert('حدث خطأ أثناء الشراء');
       }
     }
   };
@@ -68,20 +82,12 @@ export default function SubscriptionPlansPage() {
     "name": "باقات اشتراك كارنا",
     "description": "باقات اشتراك مرنة للورشات والمعارض السوري",
     "url": "https://carna.sy/subscription-plans",
-    "offers": [
-      {
-        "@type": "Offer",
-        "name": "الباقة الأساسية",
-        "price": "25000",
-        "priceCurrency": "SYP"
-      },
-      {
-        "@type": "Offer",
-        "name": "الباقة المميزة",
-        "price": "75000",
-        "priceCurrency": "SYP"
-      }
-    ]
+    "offers": plans.filter(p => p.price_usd > 0).map(p => ({
+      "@type": "Offer",
+      "name": p.name_ar,
+      "price": String(p.price_usd),
+      "priceCurrency": "USD"
+    }))
   };
 
   return (
@@ -164,18 +170,17 @@ export default function SubscriptionPlansPage() {
                   <div>
                     <div className="flex items-center gap-xs">
                       <h2 className="font-headline-sm text-headline-sm text-text-primary">
-                        {service ? `باقة الورشة: ${service.subscription_tier === 'premium' ? 'مميزة' : service.subscription_tier === 'حصري' ? 'حصرية' : 'أساسية'}` : 'لا توجد ورشة مسجلة'}
+                        {service ? `باقة الورشة: ${service.subscription_tier === 'premium' ? 'مميزة' : service.subscription_tier === 'حصري' ? 'ذهبية' : 'مجانية'}` : 'لا توجد ورشة مسجلة'}
                       </h2>
                       <span className="bg-verification-blue/10 text-verification-blue px-xs py-base rounded-full text-[10px] font-bold">نشطة حالياً</span>
                     </div>
-                    {service && <p className="font-body-sm text-body-sm text-text-muted">الرصيد المتاح: <span className="text-text-primary font-bold">{balance.toLocaleString()} ل.س</span></p>}
+                    {service && <p className="font-body-sm text-body-sm text-text-muted">الرصيد المتاح: <span className="text-text-primary font-bold">{balance.toLocaleString('en-US')}$</span></p>}
                   </div>
                 </div>
                 <div className="flex flex-col md:items-end gap-xs">
                   <div className="w-full md:w-48 bg-surface-container h-2 rounded-full overflow-hidden">
                     <div className="bg-accent-yellow h-full w-full"></div>
                   </div>
-                  <p className="font-label-sm text-label-sm text-text-muted">إعلانات الورشة <span className="text-text-primary font-bold">غير محدودة</span></p>
 
                 </div>
                 <button className="bg-primary text-on-primary font-label-lg text-label-lg px-lg py-sm rounded-lg hover:brightness-110 transition-all active:scale-95">
@@ -186,98 +191,39 @@ export default function SubscriptionPlansPage() {
 
             {/* Subscription Plans Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-md mb-xl">
-              {/* Free Plan */}
-              <div className="bg-surface-white border border-border-light rounded-xl p-md flex flex-col plan-card-hover transition-all duration-200">
-                <div className="mb-md">
-                  <h3 className="font-headline-sm text-headline-sm text-text-primary mb-xs">الباقة المجانية</h3>
-                  <div className="flex items-baseline gap-xs">
-                    <span className="font-headline-lg text-headline-lg text-text-primary">0</span>
-                    <span className="font-label-lg text-label-lg text-text-muted">ل.س / شهر</span>
+              {/* Cards come from the plans table so name, price and features match what the server charges */}
+              {plans.length === 0 && <p className="md:col-span-3 text-center text-text-muted">جاري تحميل الباقات...</p>}
+              {plans.map(plan => (
+                <div
+                  key={plan.id}
+                  className={plan.is_highlighted
+                    ? 'bg-surface-white border-2 border-accent-yellow rounded-xl p-md flex flex-col relative shadow-lg z-10'
+                    : 'bg-surface-white border border-border-light rounded-xl p-md flex flex-col plan-card-hover transition-all duration-200'}
+                >
+                  <div className="mb-md">
+                    <h3 className="font-headline-sm text-headline-sm text-text-primary mb-xs">باقة {plan.name_ar}</h3>
+                    <div className="flex items-baseline gap-xs">
+                      <span className="font-headline-lg text-headline-lg text-text-primary">{priceLabel(plan.code)}</span>
+                      <span className="font-label-lg text-label-lg text-text-muted">/ {plan.duration_days} يوم</span>
+                    </div>
                   </div>
+                  <ul className="space-y-sm flex-1 mb-lg">
+                    {(plan.features || []).map((feat, i) => (
+                      <li key={i} className={`flex items-center gap-sm font-body-sm text-body-sm ${feat.included ? 'text-text-primary' : 'text-text-muted'}`}>
+                        <span className={`material-symbols-outlined ${feat.included ? 'text-verification-blue fill' : ''}`}>{feat.included ? 'check_circle' : 'cancel'}</span>
+                        {feat.text}
+                      </li>
+                    ))}
+                  </ul>
+                  {plan.price_usd > 0 ? (
+                    <button onClick={() => handlePurchase(plan.code)} className={`block text-center w-full font-label-lg text-label-lg py-sm rounded-lg transition-all active:scale-95 ${plan.is_highlighted ? 'bg-accent-yellow text-black hover:brightness-95' : 'bg-on-background text-on-primary hover:bg-tertiary'}`}>
+                      اشترك الآن
+                    </button>
+                  ) : (
+                    <Link to="/workshop-registration?tier=عادي" className="block text-center w-full border font-label-lg text-label-lg py-sm rounded-lg hover:bg-surface-container-high transition-colors border-primary text-primary active:scale-95">الباقة المجانية</Link>
+                  )}
                 </div>
-                <ul className="space-y-sm flex-1 mb-lg">
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    إعلان واحد فعال
-                  </li>
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    ظهور قياسي في نتائج البحث
-                  </li>
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-muted">
-                    <span className="material-symbols-outlined">cancel</span>
-                    لا تتوفر إحصائيات
-                  </li>
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-muted">
-                    <span className="material-symbols-outlined">cancel</span>
-                    دعم فني عبر البريد
-                  </li>
-                </ul>
-                <Link to="/workshop-registration?tier=عادي" className="block text-center w-full border font-label-lg text-label-lg py-sm rounded-lg hover:bg-surface-container-high transition-colors border-primary text-primary active:scale-95">التحويل لهذه الباقة</Link>
-              </div>
-
-              {/* Basic Plan */}
-              <div className="bg-surface-white border-2 border-accent-yellow rounded-xl p-md flex flex-col relative shadow-lg scale-105 z-10">
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent-yellow text-on-primary-container px-md py-base rounded-full font-bold text-xs uppercase tracking-wider">الأكثر طلباً</div>
-                <div className="mb-md">
-                  <h3 className="font-headline-sm text-headline-sm text-text-primary mb-xs">الباقة الأساسية</h3>
-                  <div className="flex items-baseline gap-xs">
-                    <span className="font-headline-lg text-headline-lg text-text-primary">25,000</span>
-                    <span className="font-label-lg text-label-lg text-text-muted">ل.س / شهر</span>
-                  </div>
-                </div>
-                <ul className="space-y-sm flex-1 mb-lg">
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    10 إعلانات فعالة
-                  </li>
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    ظهور محسّن في الفئات
-                  </li>
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    إحصائيات وصول أساسية
-                  </li>
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    دعم فني خلال 24 ساعة
-                  </li>
-                </ul>
-                <button onClick={() => handlePurchase('premium', 25000)} className="block text-center w-full font-label-lg text-label-lg py-sm rounded-lg hover:brightness-95 transition-all bg-accent-yellow text-black">اشترك الآن</button>
-              </div>
-
-              {/* Premium Plan */}
-              <div className="bg-surface-white border border-border-light rounded-xl p-md flex flex-col plan-card-hover transition-all duration-200">
-                <div className="mb-md">
-                  <h3 className="font-headline-sm text-headline-sm text-text-primary mb-xs">الباقة المميزة</h3>
-                  <div className="flex items-baseline gap-xs">
-                    <span className="font-headline-lg text-headline-lg text-text-primary">75,000</span>
-                    <span className="font-label-lg text-label-lg text-text-muted">ل.س / شهر</span>
-                  </div>
-                </div>
-                <ul className="space-y-sm flex-1 mb-lg">
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    إعلانات غير محدودة
-                  </li>
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    تثبيت الإعلانات في الصدارة
-                  </li>
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    تحليلات سوق متقدمة
-                  </li>
-                  <li className="flex items-center gap-sm font-body-sm text-body-sm text-text-primary">
-                    <span className="material-symbols-outlined text-verification-blue fill">check_circle</span>
-                    مدير حساب خاص (أولوية)
-                  </li>
-                </ul>
-                <button onClick={() => handlePurchase('حصري', 75000)} className="block text-center w-full bg-on-background text-on-primary font-label-lg text-label-lg py-sm rounded-lg hover:bg-tertiary transition-all active:scale-95">
-                  انضم للمحترفين
-                </button>
-              </div>
+              ))}
             </div>
 
             {/* Payment Methods Section */}

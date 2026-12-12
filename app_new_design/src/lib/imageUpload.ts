@@ -10,7 +10,16 @@ interface UploadResponse {
   error?: string
 }
 
+import { supabase } from './supabase'
+
 const API_ENDPOINT = import.meta.env.VITE_R2_API_URL || 'https://api.carna.online'
+
+/** The Worker rejects requests without a valid Supabase access token (401). */
+async function authHeaders(): Promise<Record<string, string> | null> {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  return token ? { Authorization: `Bearer ${token}` } : null
+}
 
 /**
  * Upload single image to R2
@@ -25,11 +34,18 @@ export async function uploadImage(file: File): Promise<{ url: string; key: strin
       return null
     }
 
+    const headers = await authHeaders()
+    if (!headers) {
+      console.error('Upload requires a signed-in user')
+      return null
+    }
+
     const formData = new FormData()
     formData.append('file', file)
 
     const response = await fetch(`${API_ENDPOINT}/upload`, {
       method: 'POST',
+      headers,
       body: formData,
     })
 
@@ -66,8 +82,12 @@ export async function uploadImages(files: File[]): Promise<(({ url: string; key:
  */
 export async function deleteImage(key: string): Promise<boolean> {
   try {
+    const headers = await authHeaders()
+    if (!headers) return false
+
     const response = await fetch(`${API_ENDPOINT}/delete?key=${encodeURIComponent(key)}`, {
       method: 'DELETE',
+      headers,
     })
 
     if (!response.ok) {
@@ -90,7 +110,7 @@ export async function deleteImage(key: string): Promise<boolean> {
  */
 export function validateImage(file: File): { valid: boolean; error?: string } {
   const MAX_SIZE = 10 * 1024 * 1024 // 10MB
-  const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+  const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
   if (!file) {
     return { valid: false, error: 'No file selected' }
@@ -99,7 +119,7 @@ export function validateImage(file: File): { valid: boolean; error?: string } {
   if (!ALLOWED_TYPES.includes(file.type)) {
     return {
       valid: false,
-      error: 'Invalid file type. Allowed: JPEG, PNG, WebP, GIF',
+      error: 'Invalid file type. Allowed: JPEG, PNG, WebP',
     }
   }
 

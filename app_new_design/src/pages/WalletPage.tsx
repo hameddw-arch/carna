@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { requestWalletTopup } from '../lib/queries/transactions';
 
 const TOPUP_METHODS = [
   { id: 'syriatel', name: 'سيريتل كاش', icon: '📱', instructions: 'حوّل المبلغ على الرقم: 0991000000\nاكتب في الملاحظة: CARNA + رقمك المسجّل' },
@@ -10,43 +11,61 @@ const TOPUP_METHODS = [
   { id: 'bank', name: 'تحويل بنكي', icon: '🏦', instructions: 'البنك التجاري السوري\nرقم الحساب: 000-000-000\nباسم: إدارة موقع كارنا' },
 ];
 
+function txTitle(tx: { type: string; method?: string | null; ref?: string | null }) {
+  if (tx.type === 'debit') return String(tx.ref ?? '').startsWith('plan:') ? 'شراء باقة' : 'خصم من المحفظة';
+  const m = TOPUP_METHODS.find(x => x.id === tx.method)?.name ?? tx.method ?? '';
+  return `شحن المحفظة${m ? ` عبر ${m}` : ''}`;
+}
+
 export default function WalletPage() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
   const [balance, setBalance] = useState(0);
   const [txs, setTxs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState(() => searchParams.get('amount') ?? '');
+  const [minTopup, setMinTopup] = useState(5);
   const [method, setMethod] = useState('syriatel');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  async function loadWallet(userId: string) {
+    const [bal, t] = await Promise.all([
+      supabase.from('users').select('wallet_balance').eq('id', userId).single(),
+      supabase.from('wallet_transactions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
+    ]);
+    setBalance(Number(bal.data?.wallet_balance ?? 0));
+    setTxs(t.data ?? []);
+    setLoading(false);
+  }
+
   useEffect(() => {
     if (!user) return;
-    Promise.all([
-      supabase.from('users').select('wallet_balance').eq('id', user.id).single(),
-      supabase.from('wallet_transactions').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20),
-    ]).then(([bal, t]) => {
-      setBalance(bal.data?.wallet_balance ?? 0);
-      setTxs(t.data ?? []);
-      setLoading(false);
-    });
+    loadWallet(user.id);
   }, [user]);
 
+  useEffect(() => {
+    supabase.from('system_settings').select('value').eq('key', 'wallet_min_topup_usd').maybeSingle()
+      .then(({ data }) => { const n = Number(data?.value); if (n > 0) setMinTopup(n); });
+  }, []);
+
   async function requestTopup() {
-    if (!amount || Number(amount) < 1000) return alert('الحد الأدنى للشحن 1000 ل.س');
+    if (!amount || Number(amount) < minTopup) return alert(`الحد الأدنى للشحن ${minTopup}$`);
     if (!user) return;
-    
+
     setSending(true);
-    await supabase.from('wallet_transactions').insert({
-      user_id: user.id,
-      amount: Number(amount),
-      type: 'pending',
-      method,
-      ref: `طلب شحن ${method} — بانتظار التأكيد`,
-    });
-    setSending(false);
-    setSent(true);
+    try {
+      // Status lives in `type`, not in `ref`, so the label stays correct after review.
+      await requestWalletTopup(Number(amount), method);
+      setSent(true);
+      await loadWallet(user.id);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      alert(msg === 'TOO_MANY_PENDING' ? 'لديك طلبات شحن كثيرة بانتظار التأكيد' : 'تعذّر إرسال طلب الشحن، حاول مجدداً');
+    } finally {
+      setSending(false);
+    }
   }
 
   function copy(text: string) {
@@ -74,8 +93,8 @@ export default function WalletPage() {
           </div>
           <h1 className="font-headline-lg text-headline-lg font-black text-on-surface mb-sm">المحفظة الإلكترونية</h1>
           <div className="flex items-end gap-xs">
-            <span className="font-display-md text-display-md font-black text-accent-yellow leading-none">{balance.toLocaleString()}</span>
-            <span className="font-headline-sm text-headline-sm text-tertiary font-bold pb-1">ل.س</span>
+            <span className="font-display-md text-display-md font-black text-accent-yellow leading-none">{balance.toLocaleString('en-US')}</span>
+            <span className="font-headline-sm text-headline-sm text-tertiary font-bold pb-1">$</span>
           </div>
         </div>
       </div>
@@ -117,10 +136,11 @@ export default function WalletPage() {
                       </span>
                     </div>
                     <div>
-                      <h4 className="font-label-lg text-label-lg font-bold text-on-surface">{tx.ref ?? tx.method}</h4>
+                      <h4 className="font-label-lg text-label-lg font-bold text-on-surface">{txTitle(tx)}</h4>
                       <div className="flex items-center gap-xs mt-1 text-tertiary font-body-sm text-[12px]">
                         <span>{new Date(tx.created_at).toLocaleDateString('ar-EG')}</span>
                         {tx.type === 'pending' && <span className="text-orange-500 font-bold bg-orange-50 px-2 py-0.5 rounded">بانتظار التأكيد</span>}
+                        {tx.type === 'rejected' && <span className="text-red-600 font-bold bg-red-50 px-2 py-0.5 rounded" title={tx.reject_reason ?? ''}>مرفوض{tx.reject_reason ? `: ${tx.reject_reason}` : ''}</span>}
                       </div>
                     </div>
                   </div>
@@ -128,7 +148,7 @@ export default function WalletPage() {
                       tx.type === 'credit' ? 'text-green-600' :
                       tx.type === 'pending' ? 'text-orange-500' : 'text-red-600'
                     }`}>
-                    <span dir="ltr">{tx.type === 'credit' ? '+' : tx.type === 'debit' ? '-' : ''}{Math.abs(tx.amount).toLocaleString()}</span>
+                    <span dir="ltr">{tx.type === 'credit' ? '+' : tx.type === 'debit' ? '-' : ''}{Math.abs(Number(tx.amount)).toLocaleString('en-US')}$</span>
                   </div>
                 </div>
               ))}
@@ -182,10 +202,10 @@ export default function WalletPage() {
                 </div>
 
                 <div className="flex flex-col gap-xs">
-                  <label className="font-label-md text-label-md text-on-surface-variant font-bold">المبلغ المحول (ل.س)</label>
-                  <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="أدخل المبلغ (مثل: 15000)" className="w-full bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all text-center" />
+                  <label className="font-label-md text-label-md text-on-surface-variant font-bold">المبلغ المحول ($)</label>
+                  <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="أدخل المبلغ بالدولار (مثل: 25)" className="w-full bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all text-center" />
                   <div className="flex flex-wrap gap-xs mt-xs">
-                    {[5000, 10000, 25000, 50000].map(n => (
+                    {[10, 25, 50, 100].map(n => (
                       <button key={n} onClick={() => setAmount(String(n))} className="flex-1 bg-surface-container-low border border-border-light py-xs rounded text-tertiary font-label-sm hover:bg-surface-container hover:text-primary transition-all">
                         {n.toLocaleString()}
                       </button>

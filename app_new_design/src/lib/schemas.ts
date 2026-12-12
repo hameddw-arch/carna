@@ -84,19 +84,15 @@ export function productSchema(car: any) {
   }
 }
 
-export function searchActionSchema() {
+/**
+ * WebSite entity. No SearchAction: /browse has no free-text query parameter,
+ * so advertising `?q=` to search engines would point at a search that ignores it.
+ */
+export function websiteSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'كارنا — CARNA',
-    url: 'https://carna.online',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: 'https://carna.online/browse?q={search_term_string}'
-      },
-      'query-input': 'required name=search_term_string'
-    }
+    url: 'https://carna.online'
   }
 }

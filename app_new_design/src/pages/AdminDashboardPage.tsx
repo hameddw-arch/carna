@@ -7,6 +7,7 @@ import {
   deleteListing,
   fetchPendingTransactions,
   approveTransaction,
+  rejectTransaction,
   fetchAllServicesForAdmin,
   updateServiceStatus,
   deleteService,
@@ -22,6 +23,7 @@ import {
   updateSystemSetting,
   fetchAllUsers,
   toggleUserAdmin,
+  toggleUserBan,
   fetchPendingWorkshops,
   approveWorkshop,
   rejectWorkshop
@@ -129,11 +131,24 @@ export default function AdminDashboardPage() {
     try {
       await approveTransaction(txId, userId, amount);
       setPendingTxs(prev => prev.filter(tx => tx.id !== txId));
-      addLog(`تم شحن رصيد بقيمة ${amount} للمستخدم`, 'add', 'green', 'payments');
+      addLog(`تم شحن رصيد بقيمة ${amount}$ للمستخدم`, 'add', 'green', 'payments');
       alert('تم تأكيد الحوالة بنجاح وتحديث رصيد المستخدم');
     } catch (error) {
       console.error('Error approving transaction:', error);
       alert('حدث خطأ أثناء تأكيد العملية');
+    }
+  };
+
+  const handleRejectTransaction = async (txId: string) => {
+    const reason = window.prompt('سبب رفض طلب الشحن:');
+    if (reason === null) return;
+    try {
+      await rejectTransaction(txId, reason.trim() || 'لم يتم استلام الحوالة');
+      setPendingTxs(prev => prev.filter(tx => tx.id !== txId));
+      addLog('رفض طلب شحن محفظة', 'delete', 'red', 'block');
+    } catch (error) {
+      console.error('Error rejecting transaction:', error);
+      alert('حدث خطأ أثناء رفض العملية');
     }
   };
 
@@ -191,6 +206,18 @@ export default function AdminDashboardPage() {
       addLog(`${!currentIsAdmin ? 'منح' : 'سحب'} صلاحية الإدارة`, 'edit', 'blue', 'admin_panel_settings');
     } catch (error) {
       alert('حدث خطأ أثناء تحديث الصلاحيات');
+    }
+  };
+
+  // The server (admin_set_user_banned) checks is_admin; this only asks and updates the row.
+  const handleToggleUserBan = async (userId: string, currentIsBanned: boolean) => {
+    if (!window.confirm(currentIsBanned ? 'هل تريد رفع الحظر عن هذا المستخدم؟' : 'هل تريد حظر هذا المستخدم؟')) return;
+    try {
+      const updated = await toggleUserBan(userId, !currentIsBanned);
+      setAllUsers(prev => prev.map(u => u.id === userId ? { ...u, is_banned: updated.is_banned } : u));
+      addLog(`${!currentIsBanned ? 'حظر' : 'رفع حظر'} مستخدم`, 'edit', !currentIsBanned ? 'red' : 'green', 'block');
+    } catch (error) {
+      alert('حدث خطأ أثناء تحديث الحظر');
     }
   };
 
@@ -272,11 +299,13 @@ export default function AdminDashboardPage() {
             <div className="h-8 w-px bg-on-primary-container/20 mx-xs"></div>
             <div className="flex items-center gap-xs cursor-pointer group">
               <div className="text-left hidden md:block">
-                <p className="font-label-lg text-label-lg text-on-primary-container text-right">أحمد الشامي</p>
-                <p className="font-label-sm text-label-sm text-on-primary-container/70 text-right">دمشق، سوريا</p>
+                <p className="font-label-lg text-label-lg text-on-primary-container text-right">{user.name || user.phone}</p>
+                <p className="font-label-sm text-label-sm text-on-primary-container/70 text-right">مشرف</p>
               </div>
               <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-primary font-bold overflow-hidden border-2 border-white/50">
-                <img alt="Ahmed Al-Shami profile" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_pmCkdcVCZo6nXAKhq5QTyAmEwm26IwP6WypmDan8xsveZidY5JeMCjR4tYSY3N8VPf4kyJhkq5BnxiD0Jo84qq0l-HZZYiv9__EoL4yGO_hZrUtgw_FXI-or3MWLX6Kla4JrK_Pvun0nRlQi7iNKZ4KU1L3_91jGlTVQTPiW1BWy4V5a-dAP1EAunFt9KJ6tPZnFVjWCNj55zyDODpiGvjlW6dDZ3iCumTQfgF1FbXA1puhgAi9Ja7lvNgxQXiKpl0tnit9cZMFQ" />
+                {user.avatar_url
+                  ? <img alt={user.name || 'المشرف'} className="w-full h-full object-cover" src={user.avatar_url} />
+                  : <span>{(user.name || '؟').charAt(0)}</span>}
               </div>
             </div>
           </div>
@@ -362,6 +391,7 @@ export default function AdminDashboardPage() {
               onToggleListing={handleToggleListing}
               onDeleteListing={handleDeleteListing}
               onApproveTransaction={handleApproveTransaction}
+              onRejectTransaction={handleRejectTransaction}
               onAddLog={addLog}
             />
           )}
@@ -429,6 +459,7 @@ export default function AdminDashboardPage() {
               userSearch={userSearch}
               onUserSearchChange={setUserSearch}
               onToggleUserAdmin={handleToggleUserAdmin}
+              onToggleUserBan={handleToggleUserBan}
               onAddLog={addLog}
             />
           )}

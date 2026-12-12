@@ -175,8 +175,8 @@ export default function EditAdPage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
                   <div className="flex flex-col gap-xs">
-                    <label className="font-label-lg text-label-lg text-on-surface-variant">السعر (ل.س)</label>
-                    <input name="price" defaultValue={listing.price} required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: 15,000,000" type="number" dir="ltr" />
+                    <label className="font-label-lg text-label-lg text-on-surface-variant">السعر ($)</label>
+                    <input name="price" defaultValue={listing.price} required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: 15,000" type="number" dir="ltr" />
                   </div>
                   <div className="flex flex-col gap-xs">
                     <label className="font-label-lg text-label-lg text-on-surface-variant">المسافة المقطوعة (كم)</label>

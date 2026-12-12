@@ -3,10 +3,14 @@
 
 interface Env {
   ASSETS: { fetch: (req: Request | string) => Promise<Response> }
+  SUPABASE_URL?: string
+  SUPABASE_ANON_KEY?: string
 }
 
-const SUPABASE_URL = 'https://hofuxamyrdbtqzethagl.supabase.co'
-const SUPABASE_KEY = 'sb_publishable_7BI1G8jITg4SflzRVLzRqQ_fyKGQJ_J'
+// Fallbacks: public (publishable) values; set SUPABASE_URL / SUPABASE_ANON_KEY in Cloudflare Pages.
+const DEFAULT_SUPABASE_URL = 'https://hofuxamyrdbtqzethagl.supabase.co'
+const DEFAULT_SUPABASE_KEY = 'sb_publishable_7BI1G8jITg4SflzRVLzRqQ_fyKGQJ_J'
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const BASE = 'https://carna.online'
 const SITE = 'كارنا — CARNA'
 
@@ -19,12 +23,15 @@ function esc(s: string): string {
 export const onRequest = async (context: { params: { id: string }; env: Env; request: Request }) => {
   const { params, env, request } = context
   const id = params.id
+  const SUPABASE_URL = env.SUPABASE_URL || DEFAULT_SUPABASE_URL
+  const SUPABASE_KEY = env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY
 
   // الـ SPA shell
   const shell = await env.ASSETS.fetch(new URL('/index.html', request.url).toString())
 
   // بيانات الإعلان
   let listing: any = null
+  if (!UUID_RE.test(id)) return shell
   try {
     const r = await fetch(
       `${SUPABASE_URL}/rest/v1/listings?id=eq.${id}&status=eq.active&select=title,make,model,year,city,price,km,fuel,color,description,listing_images(url)`,

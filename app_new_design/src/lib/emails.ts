@@ -18,7 +18,7 @@ export async function emailAdminNewListing(listing: { id: string; title: string;
     `<div dir="rtl" style="font-family:sans-serif;max-width:500px;margin:auto">
       <h2 style="color:#0d0d0d">إعلان جديد على كارنا</h2>
       <p><strong>${listing.title}</strong></p>
-      <p>المدينة: ${listing.city} &nbsp;|&nbsp; السعر: ${listing.price?.toLocaleString()} ل.س</p>
+      <p>المدينة: ${listing.city} &nbsp;|&nbsp; السعر: $${listing.price?.toLocaleString('en-US')}</p>
       <a href="https://carna.online/admin" style="display:inline-block;background:#FDB700;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
         راجع الإعلان الآن
       </a>
@@ -62,11 +62,11 @@ export async function emailAdminTopupRequest(userPhone: string, amount: number, 
   if (!adminEmail) return
   await sendEmail(
     adminEmail,
-    `💰 طلب شحن محفظة: ${amount.toLocaleString()} ل.س`,
+    `💰 طلب شحن محفظة: ${amount.toLocaleString('en-US')}$`,
     `<div dir="rtl" style="font-family:sans-serif;max-width:500px;margin:auto">
       <h2>طلب شحن محفظة جديد</h2>
       <p>المستخدم: <strong>${userPhone}</strong></p>
-      <p>المبلغ: <strong>${amount.toLocaleString()} ل.س</strong></p>
+      <p>المبلغ: <strong>${amount.toLocaleString('en-US')}$</strong></p>
       <p>الطريقة: ${method}</p>
       <a href="https://carna.online/admin" style="display:inline-block;background:#FDB700;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
         تأكيد الشحن من الإدارة

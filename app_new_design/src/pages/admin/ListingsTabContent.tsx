@@ -54,7 +54,7 @@ export function ListingsTabContent({ listings, setListings, onAddLog }: Listings
                 <tr key={listing.id} className="border-b hover:bg-gray-50">
                   <td className="p-2">{listing.title}</td>
                   <td className="p-2">{listing.car_make}</td>
-                  <td className="p-2">{listing.price} ل.س</td>
+                  <td className="p-2" dir="ltr">${Number(listing.price).toLocaleString('en-US')}</td>
                   <td className="p-2">
                     <span className={`px-2 py-1 rounded text-sm ${
                       listing.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'

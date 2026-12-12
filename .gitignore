@@ -6,3 +6,10 @@ dist/
 .DS_Store
 *.txt
 secrets.*
+
+# local archive and machine-specific files
+_archive/
+**/supabase/.temp/
+**/.wrangler/
+_reorg.ps1
+!.env.example

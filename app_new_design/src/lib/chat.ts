@@ -39,8 +39,8 @@ export async function fetchThreads(userId: string): Promise<Thread[]> {
     .select(`
       *,
       listings(title, listing_images(url)),
-      sender:users!sender_id(name, phone),
-      receiver:users!receiver_id(name, phone)
+      sender:public_profiles!sender_id(name),
+      receiver:public_profiles!receiver_id(name)
     `)
     .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`)
     .order('created_at', { ascending: false })
@@ -84,7 +84,7 @@ export async function fetchThreadMessages(listingId: string, userId: string, oth
 export async function fetchThreadMeta(listingId: string, otherId: string) {
   const [{ data: listing }, { data: other }] = await Promise.all([
     supabase.from('listings').select('id, title').eq('id', listingId).maybeSingle(),
-    supabase.from('users').select('id, name, phone').eq('id', otherId).maybeSingle(),
+    supabase.from('public_profiles').select('id, name').eq('id', otherId).maybeSingle(),
   ])
   return { listing, other }
 }

@@ -1,9 +1,12 @@
 import { supabase } from '../supabase'
 
+// All money operations run server-side (migration 15_wallet_rpcs.sql).
+// Wallet unit: USD (numeric(12,2)).
+
 export async function fetchPendingTransactions() {
   const { data, error } = await supabase
     .from('wallet_transactions')
-    .select(`*, users(name, phone)`)
+    .select(`*, users!wallet_transactions_user_id_fkey(name, phone)`)
     .eq('type', 'pending')
     .order('created_at', { ascending: false })
 
@@ -11,71 +14,77 @@ export async function fetchPendingTransactions() {
   return data || []
 }
 
-export async function approveTransaction(transactionId: string, userId: string, amount: number) {
-  const { error: txError } = await supabase
-    .from('wallet_transactions')
-    .update({ type: 'credit', ref: 'تم تأكيد الدفع - شحن رصيد' })
-    .eq('id', transactionId)
+export async function requestWalletTopup(amount: number, method: string, ref?: string) {
+  const { data, error } = await supabase.rpc('request_wallet_topup', {
+    p_amount: amount,
+    p_method: method,
+    p_ref: ref ?? null,
+  })
+  if (error) throw new Error(error.message)
+  return data as string
+}
 
-  if (txError) throw txError
+/** Admin only. userId/amount are ignored: the server reads them from the transaction. */
+export async function approveTransaction(transactionId: string, _userId?: string, _amount?: number) {
+  const { data, error } = await supabase.rpc('approve_wallet_topup', { p_tx_id: transactionId })
+  if (error) throw new Error(error.message)
+  return Number(data)
+}
 
-  const { data: user, error: userError } = await supabase
-    .from('users')
-    .select('wallet_balance')
-    .eq('id', userId)
-    .single()
-
-  if (userError) throw userError
-
-  const newBalance = (user.wallet_balance || 0) + amount
-  const { error: updateError } = await supabase
-    .from('users')
-    .update({ wallet_balance: newBalance })
-    .eq('id', userId)
-
-  if (updateError) throw updateError
+/** Admin only. */
+export async function rejectTransaction(transactionId: string, reason: string) {
+  const { error } = await supabase.rpc('reject_wallet_topup', { p_tx_id: transactionId, p_reason: reason })
+  if (error) throw new Error(error.message)
   return true
 }
 
-export async function purchaseSubscription(userId: string, serviceId: string, tier: string, cost: number) {
-  const { data: user, error: userError } = await supabase
-    .from('users')
-    .select('wallet_balance')
-    .eq('id', userId)
-    .single()
+export interface Plan {
+  id: string
+  audience: 'workshop' | 'dealer' | 'rental_office'
+  code: string
+  name_ar: string
+  price_usd: number
+  duration_days: number
+  features: { text: string; included: boolean }[]
+  limits: Record<string, number | null>
+  is_highlighted: boolean
+  sort_order: number
+}
 
-  if (userError) throw userError
+export async function fetchPlans(audience: Plan['audience']) {
+  const { data, error } = await supabase
+    .from('plans')
+    .select('id, audience, code, name_ar, price_usd, duration_days, features, limits, is_highlighted, sort_order')
+    .eq('audience', audience)
+    .eq('is_active', true)
+    .order('sort_order')
+  if (error) throw error
+  return (data || []).map(p => ({ ...p, price_usd: Number(p.price_usd) })) as Plan[]
+}
 
-  if ((user.wallet_balance || 0) < cost) {
-    throw new Error('INSUFFICIENT_FUNDS')
+export class InsufficientFundsError extends Error {
+  shortfall: number
+  constructor(shortfall: number) {
+    super('INSUFFICIENT_FUNDS')
+    this.shortfall = shortfall
   }
+}
 
-  const newBalance = (user.wallet_balance || 0) - cost
-  const { error: updateError } = await supabase
-    .from('users')
-    .update({ wallet_balance: newBalance })
-    .eq('id', userId)
-
-  if (updateError) throw updateError
-
-  const { error: txError } = await supabase
-    .from('wallet_transactions')
-    .insert({
-      user_id: userId,
-      amount: cost,
-      type: 'debit',
-      method: 'wallet',
-      ref: `اشتراك بالباقة: ${tier}`
-    })
-
-  if (txError) throw txError
-
-  const { error: serviceError } = await supabase
-    .from('services')
-    .update({ subscription_tier: tier })
-    .eq('id', serviceId)
-
-  if (serviceError) throw serviceError
-
-  return newBalance
+/** Price, ownership and balance are checked on the server. Returns the new balance. */
+export async function purchasePlan(planId: string, targetType: Plan['audience'], targetId: string) {
+  const { data, error } = await supabase.rpc('purchase_plan', {
+    p_plan_id: planId,
+    p_target_type: targetType,
+    p_target_id: targetId,
+  })
+  if (error) {
+    if (error.message === 'INSUFFICIENT_FUNDS') {
+      let shortfall = 0
+      try { shortfall = Number(JSON.parse(error.details || '{}').shortfall) || 0 } catch { /* ignore */ }
+      throw new InsufficientFundsError(shortfall)
+    }
+    throw new Error(error.message)
+  }
+  const res = data as { balance: number; subscription_id: string; ends_at: string }
+  return { ...res, balance: Number(res.balance) }
 }

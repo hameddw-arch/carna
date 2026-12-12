@@ -13,7 +13,7 @@ interface Listing {
   make: string;
   model?: string;
   price: number;
-  view_count: number;
+  views: number;
 }
 
 interface SearchTerm {
@@ -134,10 +134,10 @@ export function AnalyticsTabContent() {
                   <tr key={listing.id} className="border-b hover:bg-gray-50">
                     <td className="p-2 font-medium">{listing.title}</td>
                     <td className="p-2">{listing.make}</td>
-                    <td className="p-2">{listing.price} ل.س</td>
+                    <td className="p-2" dir="ltr">${Number(listing.price).toLocaleString('en-US')}</td>
                     <td className="p-2 text-center">
                       <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-semibold">
-                        {listing.view_count}
+                        {listing.views}
                       </span>
                     </td>
                   </tr>

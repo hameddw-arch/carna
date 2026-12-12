@@ -3,8 +3,8 @@ import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const BASE = 'https://carna.online'
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://hofuxamyrdbtqzethagl.supabase.co'
-const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_7BI1G8jITg4SflzRVLzRqQ_fyKGQJ_J'
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://hofuxamyrdbtqzethagl.supabase.co'
+const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_7BI1G8jITg4SflzRVLzRqQ_fyKGQJ_J'
 
 const STATIC = ['/', '/services', '/packages', '/terms', '/privacy', '/contact']
 

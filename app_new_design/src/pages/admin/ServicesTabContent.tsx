@@ -37,7 +37,7 @@ export function ServicesTabContent({
                 <tr key={svc.id} className="hover:bg-surface-container-lowest transition-colors">
                   <td className="p-md font-bold">{svc.name}</td>
                   <td className="p-md">{svc.user_type === 'seller' ? 'بائع' : 'مشتري'}</td>
-                  <td className="p-md text-tertiary">{svc.price} ل.س</td>
+                  <td className="p-md text-tertiary">{svc.price != null ? `$${Number(svc.price).toLocaleString('en-US')}` : '—'}</td>
                   <td className="p-md text-center">
                     <span className={`px-2 py-1 rounded text-[10px] font-bold text-white
                       ${svc.is_active ? 'bg-green-500' : 'bg-gray-400'}`}>

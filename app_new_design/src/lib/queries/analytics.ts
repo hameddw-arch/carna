@@ -5,9 +5,9 @@ export async function fetchPopularListings(limit = 10) {
   try {
     const { data, error } = await supabase
       .from('listings')
-      .select('id, title, make, model, price, view_count, created_at, listing_images(url)')
+      .select('id, title, make, model, price, views, created_at, listing_images(url)')
       .eq('status', 'active')
-      .order('view_count', { ascending: false })
+      .order('views', { ascending: false })
       .limit(limit)
 
     if (error) throw error
@@ -25,11 +25,8 @@ export async function fetchPopularListings(limit = 10) {
 // Get search analytics - most searched terms
 export async function fetchSearchAnalytics(limit = 10) {
   try {
-    const { data, error } = await supabase
-      .from('search_events')
-      .select('search_term, count')
-      .order('count', { ascending: false })
-      .limit(limit)
+    // Admin only, aggregated on the server (19_search_filter_events.sql)
+    const { data, error } = await supabase.rpc('search_term_counts', { p_limit: limit })
 
     if (error) throw error
     return data ?? []
@@ -42,10 +39,8 @@ export async function fetchSearchAnalytics(limit = 10) {
 // Get page view analytics
 export async function fetchPageViewAnalytics() {
   try {
-    const { data, error } = await supabase
-      .from('page_view_events')
-      .select('page_path, count')
-      .order('count', { ascending: false })
+    // Admin only, aggregated on the server (17_page_view_events.sql)
+    const { data, error } = await supabase.rpc('page_view_counts', { p_limit: 50 })
 
     if (error) throw error
     return data ?? []
@@ -55,65 +50,35 @@ export async function fetchPageViewAnalytics() {
   }
 }
 
-// Record search event
+// Record search event: one insert-only row per search (19_search_filter_events.sql).
+// Analytics must never break a page, so failures are swallowed.
 export async function recordSearchEvent(searchTerm: string, resultsCount: number) {
+  const term = searchTerm.trim().slice(0, 200)
+  if (!term) return
   try {
-    // First, try to update existing record
-    const { data: existing } = await supabase
+    const { error } = await supabase
       .from('search_events')
-      .select('id, count')
-      .eq('search_term', searchTerm)
-      .single()
-
-    if (existing) {
-      const { error } = await supabase
-        .from('search_events')
-        .update({ count: existing.count + 1 })
-        .eq('id', existing.id)
-      if (error) throw error
-    } else {
-      const { error } = await supabase
-        .from('search_events')
-        .insert({
-          search_term: searchTerm,
-          count: 1,
-          results_count: resultsCount,
-          created_at: new Date().toISOString()
-        })
-      if (error) throw error
-    }
-  } catch (error) {
-    console.warn('Error recording search event:', error)
+      .insert({
+        search_term: term,
+        results_count: Number.isFinite(resultsCount) ? Math.max(0, Math.round(resultsCount)) : null,
+      })
+    if (error) console.debug('search not recorded:', error.message)
+  } catch {
+    // ignore
   }
 }
 
-// Record page view event
+// Record page view event: one insert-only row per view (17_page_view_events.sql).
+// Analytics must never break a page, so failures are swallowed.
 export async function recordPageViewEvent(pagePath: string) {
+  if (!pagePath.startsWith('/')) return
   try {
-    const { data: existing } = await supabase
+    const { error } = await supabase
       .from('page_view_events')
-      .select('id, count')
-      .eq('page_path', pagePath)
-      .single()
-
-    if (existing) {
-      const { error } = await supabase
-        .from('page_view_events')
-        .update({ count: existing.count + 1, last_viewed: new Date().toISOString() })
-        .eq('id', existing.id)
-      if (error) throw error
-    } else {
-      const { error } = await supabase
-        .from('page_view_events')
-        .insert({
-          page_path: pagePath,
-          count: 1,
-          created_at: new Date().toISOString()
-        })
-      if (error) throw error
-    }
-  } catch (error) {
-    console.warn('Error recording page view event:', error)
+      .insert({ page_path: pagePath.slice(0, 300) })
+    if (error) console.debug('page view not recorded:', error.message)
+  } catch {
+    // ignore
   }
 }
 
@@ -122,7 +87,7 @@ export async function fetchListingViewStats(listingId: string) {
   try {
     const { data, error } = await supabase
       .from('listings')
-      .select('id, title, view_count, created_at')
+      .select('id, title, views, created_at')
       .eq('id', listingId)
       .single()
 
@@ -137,11 +102,8 @@ export async function fetchListingViewStats(listingId: string) {
 // Get filter usage analytics
 export async function fetchFilterUsageAnalytics() {
   try {
-    const { data, error } = await supabase
-      .from('filter_events')
-      .select('filter_type, filter_value, count')
-      .order('count', { ascending: false })
-      .limit(20)
+    // Admin only, aggregated on the server (19_search_filter_events.sql)
+    const { data, error } = await supabase.rpc('filter_usage_counts', { p_limit: 20 })
 
     if (error) throw error
     return data ?? []
@@ -151,35 +113,19 @@ export async function fetchFilterUsageAnalytics() {
   }
 }
 
-// Record filter event
+// Record filter event: one insert-only row per applied filter (19_search_filter_events.sql).
+// Analytics must never break a page, so failures are swallowed.
 export async function recordFilterEvent(filterType: string, filterValue: string) {
+  const type = filterType.trim().slice(0, 50)
+  const value = filterValue.trim().slice(0, 200)
+  if (!type || !value) return
   try {
-    const { data: existing } = await supabase
+    const { error } = await supabase
       .from('filter_events')
-      .select('id, count')
-      .eq('filter_type', filterType)
-      .eq('filter_value', filterValue)
-      .single()
-
-    if (existing) {
-      const { error } = await supabase
-        .from('filter_events')
-        .update({ count: existing.count + 1 })
-        .eq('id', existing.id)
-      if (error) throw error
-    } else {
-      const { error } = await supabase
-        .from('filter_events')
-        .insert({
-          filter_type: filterType,
-          filter_value: filterValue,
-          count: 1,
-          created_at: new Date().toISOString()
-        })
-      if (error) throw error
-    }
-  } catch (error) {
-    console.warn('Error recording filter event:', error)
+      .insert({ filter_type: type, filter_value: value })
+    if (error) console.debug('filter not recorded:', error.message)
+  } catch {
+    // ignore
   }
 }
 
@@ -197,12 +143,12 @@ export async function fetchUserEngagementMetrics() {
 
     const { data: totalViews } = await supabase
       .from('listings')
-      .select('view_count')
+      .select('views')
 
     if (usersError) throw usersError
     if (listingsError) throw listingsError
 
-    const totalViewCount = (totalViews ?? []).reduce((sum, l) => sum + (l.view_count || 0), 0)
+    const totalViewCount = (totalViews ?? []).reduce((sum, l) => sum + (l.views || 0), 0)
     const avgViewsPerListing = (activeListings?.length ?? 0) > 0
       ? Math.round(totalViewCount / (activeListings?.length ?? 1))
       : 0

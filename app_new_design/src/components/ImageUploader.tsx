@@ -99,7 +99,7 @@ export default function ImageUploader({
             ref={fileInputRef}
             type="file"
             multiple
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept="image/jpeg,image/png,image/webp"
             onChange={handleFileSelect}
             disabled={uploading || images.length >= maxImages}
             className="hidden"

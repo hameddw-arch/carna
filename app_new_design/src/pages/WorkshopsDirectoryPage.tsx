@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchServices, fetchGovernorates } from '../lib/queries/index';
+import { fetchServices, fetchGovernorates, fetchPlans, type Plan } from '../lib/queries/index';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { localBusinessSchema } from '../lib/schemas';
@@ -10,6 +10,11 @@ export default function WorkshopsDirectoryPage() {
   const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [dbGovernorates, setDbGovernorates] = useState<string[]>([]);
+  const [plans, setPlans] = useState<Plan[]>([]);
+
+  useEffect(() => {
+    fetchPlans('workshop').then(setPlans).catch(err => console.error('Error loading plans:', err));
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -48,44 +53,36 @@ export default function WorkshopsDirectoryPage() {
       <section className="mb-xl text-center">
         <h2 className="font-headline-lg text-headline-lg mb-md">اختر باقة التميز لورشتك</h2>
         <p className="font-body-md text-body-md text-tertiary mb-lg max-w-2xl mx-auto">زد من وصول عملائك واجعل ورشتك تتصدر نتائج البحث في منطقتك بضغطة زر واحدة.</p>
+        {/* Plans come from the `plans` table (same source as /plans); the server charges the stored price. */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-md">
-          {/* Free Plan */}
-          <div className="bg-surface-white border border-border-light p-lg rounded-xl flex flex-col items-center">
-            <span className="font-headline-sm text-headline-sm mb-base">مجاني</span>
-            <div className="text-primary font-headline-md text-headline-md mb-md">0 ل.س <span className="text-body-sm text-tertiary">/شهرياً</span></div>
-            <ul className="text-right space-y-sm mb-lg w-full">
-              <li className="flex items-center gap-xs font-body-sm text-body-sm"><span className="material-symbols-outlined text-verification-blue">check</span> إدراج أساسي في الدليل</li>
-              <li className="flex items-center gap-xs font-body-sm text-body-sm"><span className="material-symbols-outlined text-verification-blue">check</span> صورة واحدة للورشة</li>
-              <li className="flex items-center gap-xs font-body-sm text-body-sm text-muted opacity-50"><span className="material-symbols-outlined">close</span> دعم فني مخصص</li>
-            </ul>
-            <button className="w-full py-sm border border-text-primary rounded-lg font-label-lg text-label-lg hover:bg-surface-container-low transition-all">ابدأ الآن</button>
-          </div>
-          
-          {/* Premium Plan (Highlighted) */}
-          <div className="bg-primary-container border-2 border-primary p-lg rounded-xl flex flex-col items-center relative transform md:scale-105 shadow-md">
-            <div className="absolute -top-4 bg-primary text-on-primary px-md py-1 rounded-full font-label-sm text-label-sm">الأكثر طلباً</div>
-            <span className="font-headline-sm text-headline-sm mb-base">مميز</span>
-            <div className="text-on-primary-container font-headline-md text-headline-md mb-md">25,000 ل.س <span className="text-body-sm text-on-primary-container/70">/شهرياً</span></div>
-            <ul className="text-right space-y-sm mb-lg w-full">
-              <li className="flex items-center gap-xs font-body-sm text-body-sm font-bold"><span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span> ظهور في القائمة الذهبية</li>
-              <li className="flex items-center gap-xs font-body-sm text-body-sm font-bold"><span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span> 10 صور عالية الجودة</li>
-              <li className="flex items-center gap-xs font-body-sm text-body-sm font-bold"><span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span> إحصائيات وصول الزوار</li>
-              <li className="flex items-center gap-xs font-body-sm text-body-sm font-bold"><span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span> دعم فني 24/7</li>
-            </ul>
-            <button className="w-full py-sm bg-text-primary text-surface-white rounded-lg font-label-lg text-label-lg hover:opacity-90 transition-all">اشترك الآن</button>
-          </div>
-          
-          {/* Basic Plan */}
-          <div className="bg-surface-white border border-border-light p-lg rounded-xl flex flex-col items-center">
-            <span className="font-headline-sm text-headline-sm mb-base">أساسي</span>
-            <div className="text-primary font-headline-md text-headline-md mb-md">10,000 ل.س <span className="text-body-sm text-tertiary">/شهرياً</span></div>
-            <ul className="text-right space-y-sm mb-lg w-full">
-              <li className="flex items-center gap-xs font-body-sm text-body-sm"><span className="material-symbols-outlined text-verification-blue">check</span> ظهور متوسط في البحث</li>
-              <li className="flex items-center gap-xs font-body-sm text-body-sm"><span className="material-symbols-outlined text-verification-blue">check</span> 3 صور للورشة</li>
-              <li className="flex items-center gap-xs font-body-sm text-body-sm text-muted opacity-50"><span className="material-symbols-outlined">close</span> إحصائيات وصول</li>
-            </ul>
-            <button className="w-full py-sm border border-text-primary rounded-lg font-label-lg text-label-lg hover:bg-surface-container-low transition-all">اختر الباقة</button>
-          </div>
+          {plans.map(plan => (
+            <div
+              key={plan.id}
+              className={plan.is_highlighted
+                ? 'bg-primary-container border-2 border-primary p-lg rounded-xl flex flex-col items-center shadow-md'
+                : 'bg-surface-white border border-border-light p-lg rounded-xl flex flex-col items-center'}
+            >
+              <span className="font-headline-sm text-headline-sm mb-base">{plan.name_ar}</span>
+              <div className="text-primary font-headline-md text-headline-md mb-md">
+                {plan.price_usd.toLocaleString('en-US')}$ <span className="text-body-sm text-tertiary">/ {plan.duration_days} يوماً</span>
+              </div>
+              <ul className="text-right space-y-sm mb-lg w-full">
+                {plan.features.map(f => (
+                  <li key={f.text} className={`flex items-center gap-xs font-body-sm text-body-sm ${f.included ? '' : 'opacity-50'}`}>
+                    <span className={`material-symbols-outlined ${f.included ? 'text-verification-blue' : ''}`}>{f.included ? 'check' : 'close'}</span> {f.text}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                to="/plans"
+                className={plan.is_highlighted
+                  ? 'w-full py-sm bg-text-primary text-surface-white rounded-lg font-label-lg text-label-lg hover:opacity-90 transition-all'
+                  : 'w-full py-sm border border-text-primary rounded-lg font-label-lg text-label-lg hover:bg-surface-container-low transition-all'}
+              >
+                {plan.price_usd === 0 ? 'ابدأ الآن' : 'اختر الباقة'}
+              </Link>
+            </div>
+          ))}
         </div>
       </section>
 
