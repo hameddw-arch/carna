@@ -12,3 +12,4 @@ _archive/
 **/supabase/.temp/
 **/.wrangler/
 _reorg.ps1
+!.env.example
