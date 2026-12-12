@@ -18,3 +18,9 @@
 - `plans` و`subscriptions` أُنشئا في migration 15 بمخطط P1-05 لأن `purchase_plan` يجب أن يقرأ السعر من قاعدة البيانات. الترحيل: `premium`→ws_featured، `حصري`→ws_gold (خدمتان حالياً)، بدون تاريخ انتهاء (قديم). العمود `subscription_tier` يبقى للقراءة ويُحدَّث من `purchase_plan`.
 - `purchase_plan` يدعم `workshop` فقط الآن؛ `dealer` و`rental_office` في المرحلة 3. `purchase_promotion` في المرحلة 2.
 - الحد الأدنى للشحن في `system_settings.wallet_min_topup_usd` (5، قيمة مبدئية). حد أعلى 10000$ لكل طلب و5 طلبات معلّقة كحد أقصى لكل مستخدم.
+
+## 2026-12-12 — حدّ معدل رفع الصور في الـ Worker (P0-03)
+- لا يوجد KV ولا Durable Object مربوط بـ Worker `carna-api`، وإضافتهما تتطلب إنشاء موارد في حساب Cloudflare.
+- **القرار:** الحد (60 صورة/ساعة/مستخدم) عبر Cache API. هذا حد تقريبي لأن الكاش لكل مركز بيانات، لكنه يكفي مع التحقق من الهوية. عند ربط KV يُستبدل بسهولة (`checkRateLimit`).
+- الـ Worker يتحقق من التوكن عبر `/auth/v1/user`، ثم يقرأ صف المستخدم نفسه (RLS) لمعرفة `is_admin` ورفض المحظور أو المعطَّل. المتغير `SUPABASE_ANON_KEY` يُضبط في لوحة Cloudflare (وليس في `wrangler.toml`).
+- المفاتيح: `listings|services/<user_id>/<yyyy>/<mm>/<uuid>.<ext>`. الصور القديمة المرفوعة بالمسار السابق لا يحذفها إلا المشرف.
