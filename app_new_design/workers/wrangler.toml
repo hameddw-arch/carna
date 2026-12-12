@@ -6,6 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [env.production]
 # SUPABASE_ANON_KEY is public but set it as a var/secret in the dashboard, not here.
 vars = { R2_ACCOUNT_ID = "", R2_PUBLIC_URL = "https://images.carna.online", SUPABASE_URL = "https://hofuxamyrdbtqzethagl.supabase.co" }
+routes = [{ pattern = "api.carna.online", custom_domain = true }]
 
 [[env.production.r2_buckets]]
 binding = "R2_BUCKET"
