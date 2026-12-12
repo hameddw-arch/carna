@@ -43,8 +43,8 @@ export function DashboardTabContent({
         </div>
         <div className="bg-surface-white border border-border-light p-lg rounded-xl shadow-sm relative overflow-hidden flex justify-between items-center">
           <div>
-            <p className="text-tertiary font-label-lg text-label-lg mb-1">الإيرادات</p>
-            <p className="font-headline-md text-headline-md text-on-surface">{stats?.revenue?.toLocaleString() || 0} ل.س</p>
+            <p className="text-tertiary font-label-lg text-label-lg mb-1">الإيرادات (مبيعات الباقات)</p>
+            <p className="font-headline-md text-headline-md text-on-surface">{Number(stats?.revenue ?? 0).toLocaleString('en-US')}$</p>
           </div>
           <div className="bg-primary-container/20 p-2 rounded-lg text-primary">
             <span className="material-symbols-outlined">trending_up</span>

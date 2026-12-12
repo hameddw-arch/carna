@@ -4,12 +4,15 @@ export async function fetchAdminStats() {
   const { count: listingsCount } = await supabase.from('listings').select('*', { count: 'exact', head: true })
   const { count: usersCount } = await supabase.from('users').select('*', { count: 'exact', head: true })
   const { count: servicesCount } = await supabase.from('services').select('*', { count: 'exact', head: true })
+  // Revenue in USD = sum of plan purchases, computed on the server (18_admin_revenue.sql).
+  const { data: revenue, error: revenueError } = await supabase.rpc('admin_revenue_usd')
+  if (revenueError) console.warn('Failed to fetch revenue:', revenueError)
 
   return {
     listingsCount: listingsCount || 0,
     usersCount: usersCount || 0,
     servicesCount: servicesCount || 0,
-    revenue: 2500000
+    revenue: Number(revenue ?? 0)
   }
 }
 

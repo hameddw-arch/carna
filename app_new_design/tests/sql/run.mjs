@@ -1,6 +1,6 @@
 // Local SQL security tests on PGlite (no Docker / no production DDL — see DECISIONS.md).
 // Loads docs/live-schema.sql (live baseline), simulates Supabase roles, auth.uid() and
-// default privileges, applies supabase/migrations/14..16, then checks the rules.
+// default privileges, applies supabase/migrations/14..18, then checks the rules.
 // Run: node tests/sql/run.mjs
 import { PGlite } from '@electric-sql/pglite'
 import { readFileSync } from 'node:fs'
@@ -96,7 +96,7 @@ console.log('Loading schema and migrations…')
 await db.exec(PRELUDE)
 await db.exec(read('docs/live-schema.sql'))
 await db.exec(SUPABASE_DEFAULTS)
-for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql']) {
+for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql', '17_page_view_events.sql', '18_admin_revenue.sql']) {
   try {
     await db.exec(read(`supabase/migrations/${m}`))
     console.log(`  applied ${m}`)
@@ -221,6 +221,34 @@ await test('owner cannot set subscription_tier directly', async () => {
   const r = (await db.query(`select subscription_tier, verified from public.services where id = '${S}'`)).rows[0]
   eq(`${r.subscription_tier}:${r.verified}`, 'premium:false', 'tier:verified')
 })
+
+console.log('\npage_view_events')
+await test('anon records a page view', async () =>
+  eq((await as('anon', null, `insert into public.page_view_events (page_path) values ('/browse')`, [], { keep: true })).affectedRows, 1, 'inserted'))
+await test('authenticated records a page view', async () =>
+  eq((await as('authenticated', A, `insert into public.page_view_events (page_path) values ('/browse')`, [], { keep: true })).affectedRows, 1, 'inserted'))
+await test('anon cannot read page views', () => expectError(as('anon', null, 'select * from public.page_view_events'), 'permission denied'))
+await test('user sees no page views', async () => eq(await scalar('authenticated', A, 'select count(*) from public.page_view_events'), 0))
+await test('user cannot update or delete page views', async () => {
+  await expectError(as('authenticated', A, `update public.page_view_events set page_path = '/x'`), 'permission denied')
+  await expectError(as('anon', null, 'delete from public.page_view_events'), 'permission denied')
+})
+await test('anon cannot set created_at', () =>
+  expectError(as('anon', null, `insert into public.page_view_events (page_path, created_at) values ('/a', now() - interval '1 year')`), 'permission denied'))
+await test('invalid page_path is rejected', () =>
+  expectError(as('anon', null, `insert into public.page_view_events (page_path) values ('javascript:x')`), 'check constraint'))
+await test('user cannot call page_view_counts', () =>
+  expectError(as('authenticated', A, 'select * from public.page_view_counts()'), 'admin only'))
+await test('admin reads aggregated page views', async () => {
+  const r = await as('authenticated', ADMIN, 'select * from public.page_view_counts()')
+  eq(`${r.rows[0].page_path}:${r.rows[0].count}`, '/browse:2', 'path:count')
+})
+
+console.log('\nadmin revenue')
+await test('user cannot read revenue', () => expectError(as('authenticated', A, 'select public.admin_revenue_usd()'), 'admin only'))
+await test('anon cannot read revenue', () => expectError(as('anon', null, 'select public.admin_revenue_usd()'), 'permission denied'))
+await test('revenue = sum of plan debits only (not top-ups)', async () =>
+  eq(Number(await scalar('authenticated', ADMIN, 'select public.admin_revenue_usd()')), 10, 'revenue'))
 
 console.log('\nother tables')
 await test('anon cannot read otp_codes', () => expectError(as('anon', null, 'select * from public.otp_codes'), 'permission denied'))

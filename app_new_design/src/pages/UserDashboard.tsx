@@ -188,7 +188,7 @@ export default function UserDashboard() {
                           {listing.title || `${listing.make} ${listing.model} ${listing.year}`}
                         </h3>
                         <span className={`font-headline-sm text-headline-sm font-black ${listing.status === 'sold' ? 'text-tertiary' : 'text-on-surface'}`}>
-                          {listing.price ? Number(listing.price).toLocaleString() : ''} ل.س
+                          {listing.price ? `$${Number(listing.price).toLocaleString('en-US')}` : ''}
                         </span>
                       </div>
                       <div className={`flex items-center gap-md font-body-sm mb-md ${listing.status === 'sold' ? 'text-tertiary/60' : 'text-tertiary'}`}>

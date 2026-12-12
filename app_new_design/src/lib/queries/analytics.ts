@@ -42,10 +42,8 @@ export async function fetchSearchAnalytics(limit = 10) {
 // Get page view analytics
 export async function fetchPageViewAnalytics() {
   try {
-    const { data, error } = await supabase
-      .from('page_view_events')
-      .select('page_path, count')
-      .order('count', { ascending: false })
+    // Admin only, aggregated on the server (17_page_view_events.sql)
+    const { data, error } = await supabase.rpc('page_view_counts', { p_limit: 50 })
 
     if (error) throw error
     return data ?? []
@@ -87,33 +85,17 @@ export async function recordSearchEvent(searchTerm: string, resultsCount: number
   }
 }
 
-// Record page view event
+// Record page view event: one insert-only row per view (17_page_view_events.sql).
+// Analytics must never break a page, so failures are swallowed.
 export async function recordPageViewEvent(pagePath: string) {
+  if (!pagePath.startsWith('/')) return
   try {
-    const { data: existing } = await supabase
+    const { error } = await supabase
       .from('page_view_events')
-      .select('id, count')
-      .eq('page_path', pagePath)
-      .single()
-
-    if (existing) {
-      const { error } = await supabase
-        .from('page_view_events')
-        .update({ count: existing.count + 1, last_viewed: new Date().toISOString() })
-        .eq('id', existing.id)
-      if (error) throw error
-    } else {
-      const { error } = await supabase
-        .from('page_view_events')
-        .insert({
-          page_path: pagePath,
-          count: 1,
-          created_at: new Date().toISOString()
-        })
-      if (error) throw error
-    }
-  } catch (error) {
-    console.warn('Error recording page view event:', error)
+      .insert({ page_path: pagePath.slice(0, 300) })
+    if (error) console.debug('page view not recorded:', error.message)
+  } catch {
+    // ignore
   }
 }
 

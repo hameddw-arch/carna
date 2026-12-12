@@ -286,11 +286,13 @@ export default function AdminDashboardPage() {
             <div className="h-8 w-px bg-on-primary-container/20 mx-xs"></div>
             <div className="flex items-center gap-xs cursor-pointer group">
               <div className="text-left hidden md:block">
-                <p className="font-label-lg text-label-lg text-on-primary-container text-right">أحمد الشامي</p>
-                <p className="font-label-sm text-label-sm text-on-primary-container/70 text-right">دمشق، سوريا</p>
+                <p className="font-label-lg text-label-lg text-on-primary-container text-right">{user.name || user.phone}</p>
+                <p className="font-label-sm text-label-sm text-on-primary-container/70 text-right">مشرف</p>
               </div>
               <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-primary font-bold overflow-hidden border-2 border-white/50">
-                <img alt="Ahmed Al-Shami profile" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_pmCkdcVCZo6nXAKhq5QTyAmEwm26IwP6WypmDan8xsveZidY5JeMCjR4tYSY3N8VPf4kyJhkq5BnxiD0Jo84qq0l-HZZYiv9__EoL4yGO_hZrUtgw_FXI-or3MWLX6Kla4JrK_Pvun0nRlQi7iNKZ4KU1L3_91jGlTVQTPiW1BWy4V5a-dAP1EAunFt9KJ6tPZnFVjWCNj55zyDODpiGvjlW6dDZ3iCumTQfgF1FbXA1puhgAi9Ja7lvNgxQXiKpl0tnit9cZMFQ" />
+                {user.avatar_url
+                  ? <img alt={user.name || 'المشرف'} className="w-full h-full object-cover" src={user.avatar_url} />
+                  : <span>{(user.name || '؟').charAt(0)}</span>}
               </div>
             </div>
           </div>
