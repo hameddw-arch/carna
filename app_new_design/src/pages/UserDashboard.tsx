@@ -60,11 +60,10 @@ export default function UserDashboard() {
     }
   };
 
-  const handleToggleSold = async (id: string, currentStatus: string) => {
+  const handleMarkSold = async (id: string) => {
     try {
-      const newStatus = currentStatus === 'active' ? 'sold' : 'active';
-      await updateListingStatus(id, newStatus as any);
-      setListings(prev => prev.map(l => l.id === id ? { ...l, status: newStatus } : l));
+      await updateListingStatus(id, 'sold');
+      setListings(prev => prev.map(l => l.id === id ? { ...l, status: 'sold' } : l));
     } catch (error) {
       console.error('Error updating status:', error);
       alert('حدث خطأ أثناء تحديث الحالة.');
@@ -175,6 +174,12 @@ export default function UserDashboard() {
                     {listing.status === 'sold' && (
                       <div className="absolute top-3 right-3 bg-tertiary text-white px-xs py-[2px] rounded text-[12px] font-bold">مباع</div>
                     )}
+                    {listing.status === 'pending' && (
+                      <div className="absolute top-3 right-3 bg-accent-yellow text-black px-xs py-[2px] rounded text-[12px] font-bold">بانتظار المراجعة</div>
+                    )}
+                    {listing.status === 'rejected' && (
+                      <div className="absolute top-3 right-3 bg-error text-white px-xs py-[2px] rounded text-[12px] font-bold">مرفوض</div>
+                    )}
                   </div>
                   <div className="flex-1 p-md flex flex-col justify-between">
                     <div>
@@ -207,15 +212,16 @@ export default function UserDashboard() {
                             تعديل
                           </Link>
                         )}
-                        <button 
-                          onClick={() => handleToggleSold(listing.id, listing.status)}
-                          className={`flex items-center gap-1 px-md py-xs border border-border-light rounded-lg transition-all ${listing.status === 'active' ? 'hover:bg-tertiary hover:text-white' : 'hover:bg-green-500 hover:text-white'}`}
-                        >
-                          <span className="material-symbols-outlined text-[18px]">
-                            {listing.status === 'active' ? 'sell' : 'undo'}
-                          </span>
-                          {listing.status === 'active' ? 'تحديد كمباع' : 'تحديد كنشط'}
-                        </button>
+                        {/* Only admins can (re)activate a listing (server guard), so owners can only mark it sold */}
+                        {listing.status === 'active' && (
+                          <button
+                            onClick={() => handleMarkSold(listing.id)}
+                            className="flex items-center gap-1 px-md py-xs border border-border-light rounded-lg transition-all hover:bg-tertiary hover:text-white"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">sell</span>
+                            تحديد كمباع
+                          </button>
+                        )}
                         
                         <button 
                           onClick={() => handleDelete(listing.id)}

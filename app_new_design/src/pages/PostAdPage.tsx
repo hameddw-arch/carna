@@ -59,7 +59,7 @@ export default function PostAdPage() {
       city: fullCity,
       seller_type: formData.get('seller_type'),
       description: formData.get('description'),
-      status: 'active',
+      status: 'pending', // server guard forces pending for non-admins anyway
       title: `${formData.get('make')} ${formData.get('model')} ${formData.get('year')}`
     };
 
@@ -89,8 +89,8 @@ export default function PostAdPage() {
         <main className="mt-24 mb-16 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full flex flex-col gap-lg">
           <div className="bg-verification-blue/10 border border-verification-blue rounded-xl p-xl flex flex-col items-center justify-center text-center py-20">
             <span className="material-symbols-outlined text-[64px] text-verification-blue mb-md">check_circle</span>
-            <h2 className="font-headline-md text-headline-md text-primary mb-sm font-bold">تم نشر إعلانك بنجاح!</h2>
-            <p className="font-body-md text-body-md text-tertiary">جاري توجيهك إلى لوحة التحكم...</p>
+            <h2 className="font-headline-md text-headline-md text-primary mb-sm font-bold">تم إرسال إعلانك للمراجعة</h2>
+            <p className="font-body-md text-body-md text-tertiary">سيظهر للزوار بعد موافقة الإدارة. جاري توجيهك إلى لوحة التحكم...</p>
           </div>
         </main>
       </div>

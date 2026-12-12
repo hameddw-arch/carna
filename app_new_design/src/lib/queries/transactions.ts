@@ -6,7 +6,7 @@ import { supabase } from '../supabase'
 export async function fetchPendingTransactions() {
   const { data, error } = await supabase
     .from('wallet_transactions')
-    .select(`*, users(name, phone)`)
+    .select(`*, users!wallet_transactions_user_id_fkey(name, phone)`)
     .eq('type', 'pending')
     .order('created_at', { ascending: false })
 

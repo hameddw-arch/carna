@@ -31,10 +31,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     
     loadUser()
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event) => {
+    // The callback runs while supabase-js holds its auth lock: awaiting another
+    // supabase call here deadlocks (getSession never resolves). Defer the reload.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
-         const currentUser = await getSession()
-         setUserState(currentUser)
+         setTimeout(() => { getSession().then(setUserState) }, 0)
       } else if (event === 'SIGNED_OUT') {
          setUserState(null)
       }
