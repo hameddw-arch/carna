@@ -299,7 +299,7 @@ export default function AdminDashboardPage() {
             <div className="h-8 w-px bg-on-primary-container/20 mx-xs"></div>
             <div className="flex items-center gap-xs cursor-pointer group">
               <div className="text-left hidden md:block">
-                <p className="font-label-lg text-label-lg text-on-primary-container text-right">{user.name || user.phone}</p>
+                <p className="font-label-lg text-label-lg text-on-primary-container text-right">{user.name || user.phone || user.email}</p>
                 <p className="font-label-sm text-label-sm text-on-primary-container/70 text-right">مشرف</p>
               </div>
               <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-primary font-bold overflow-hidden border-2 border-white/50">

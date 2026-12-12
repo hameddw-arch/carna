@@ -34,13 +34,19 @@ const SubscriptionManagementPage = lazy(() => import('./pages/SubscriptionManage
 const AccountSettingsPage = lazy(() => import('./pages/AccountSettingsPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const WorkshopDashboardPage = lazy(() => import('./pages/WorkshopDashboardPage'));
+const CompleteProfilePage = lazy(() => import('./pages/CompleteProfilePage'));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
   if (loading) return <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
-  if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+  // Every account needs a contact phone; Google and email sign-ups start without one.
+  if (!user.phone) {
+    const next = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/complete-profile?next=${next}`} replace />;
+  }
 
   return <>{children}</>;
 }
@@ -84,6 +90,7 @@ export default function App() {
               <Route path="/plans" element={<SubscriptionPlansPage />} />
               <Route path="/about" element={<AboutCARNAPage />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/complete-profile" element={<CompleteProfilePage />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />

@@ -71,7 +71,7 @@ export async function insertAdminLog(logData: { action: string, type: string, co
 export async function fetchAllUsers(limit = 100) {
   const { data, error } = await supabase
     .from('users')
-    .select('id, name, phone, is_admin, is_banned, deactivated_at, created_at, wallet_balance, rating, rating_count')
+    .select('id, name, phone, email, is_admin, is_banned, deactivated_at, created_at, wallet_balance, rating, rating_count')
     .order('created_at', { ascending: false })
     .limit(limit)
   if (error) throw error
