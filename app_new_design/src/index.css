@@ -145,6 +145,15 @@
     --color-background: #0f0f0f;
     --color-surface: #1a1a1a;
     --color-surface-white: #2a2a2a;
+    /* Surface tones from the design template had no dark values and stayed light */
+    --color-surface-bright: #1a1a1a;
+    --color-surface-dim: #0f0f0f;
+    --color-surface-variant: #2a2a2a;
+    --color-surface-container-lowest: #141414;
+    --color-surface-container-low: #1a1a1a;
+    --color-surface-container: #1f1f1f;
+    --color-surface-container-high: #262626;
+    --color-surface-container-highest: #2e2e2e;
     --color-on-surface: #f5f5f5;
     --color-on-surface-variant: #b0b0b0;
     --color-text-primary: #ffffff;

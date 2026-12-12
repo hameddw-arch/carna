@@ -109,49 +109,9 @@ export default function SubscriptionPlansPage() {
 
 
       <div className="flex min-h-screen rtl w-full flex-grow z-10">
-        {/* SideNavBar */}
-        <aside className="flex flex-col h-[calc(100vh-64px)] p-sm fixed right-0 top-16 z-40 bg-surface-bright border-l border-border-light w-64 hidden md:flex">
-          <div className="flex items-center gap-sm mb-lg px-xs">
-            <div className="w-12 h-12 bg-primary-container flex items-center justify-center rounded-xl text-on-primary-container">
-              <span className="material-symbols-outlined">person</span>
-            </div>
-            <div>
-              <h3 className="font-label-lg text-label-lg font-bold">أهلاً بك</h3>
-              <p className="font-label-sm text-label-sm text-text-muted">إدارة حسابك</p>
-            </div>
-          </div>
-          <nav className="flex-1 space-y-base">
-            <a className="flex items-center gap-sm px-sm py-md text-text-primary hover:bg-surface-container-high rounded-lg transition-all duration-150 active:scale-95" href="#">
-              <span className="material-symbols-outlined">dashboard</span>
-              <span className="font-label-lg text-label-lg">لوحة القيادة</span>
-            </a>
-            <a className="flex items-center gap-sm px-sm py-md text-text-primary hover:bg-surface-container-high rounded-lg transition-all duration-150 active:scale-95" href="#">
-              <span className="material-symbols-outlined">directions_car</span>
-              <span className="font-label-lg text-label-lg">إعلاناتي</span>
-            </a>
-            <a className="flex items-center gap-sm px-sm py-md text-text-primary hover:bg-surface-container-high rounded-lg transition-all duration-150 active:scale-95" href="#">
-              <span className="material-symbols-outlined">mail</span>
-              <span className="font-label-lg text-label-lg">الرسائل</span>
-            </a>
-            <a className="flex items-center gap-sm px-sm py-md text-text-primary hover:bg-surface-container-high rounded-lg transition-all duration-150 active:scale-95" href="#">
-              <span className="material-symbols-outlined">favorite</span>
-              <span className="font-label-lg text-label-lg">المفضلة</span>
-            </a>
-            <a className="flex items-center gap-sm px-sm py-md text-on-primary-container bg-primary-container rounded-lg font-bold transition-all duration-150 active:scale-95" href="#">
-              <span className="material-symbols-outlined">settings</span>
-              <span className="font-label-lg text-label-lg">الإعدادات</span>
-            </a>
-          </nav>
-          <div className="mt-auto border-t border-border-light pt-sm">
-            <button className="flex items-center gap-sm px-sm py-md w-full text-error hover:bg-error-container rounded-lg transition-all active:scale-95">
-              <span className="material-symbols-outlined">logout</span>
-              <span className="font-label-lg text-label-lg">تسجيل الخروج</span>
-            </button>
-          </div>
-        </aside>
 
         {/* Main Content */}
-        <main className="flex-1 mr-0 md:mr-64 p-margin-mobile md:p-margin-desktop overflow-x-hidden">
+        <main className="flex-1 p-margin-mobile md:p-margin-desktop overflow-x-hidden">
           <div className="max-w-5xl mx-auto">
             {/* Page Title */}
             <div className="mb-lg">
