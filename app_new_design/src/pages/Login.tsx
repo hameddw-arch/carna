@@ -8,6 +8,10 @@ import SEO from '../components/SEO'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// Google sign-in stays off until a Google OAuth client is set up in Supabase.
+// Turn it on with VITE_ENABLE_GOOGLE_LOGIN=true (Cloudflare Pages env) and rebuild.
+const GOOGLE_ENABLED = import.meta.env.VITE_ENABLE_GOOGLE_LOGIN === 'true'
+
 function GoogleIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
@@ -88,7 +92,7 @@ export default function Login() {
     <main className="min-h-[80vh] flex items-center justify-center p-md bg-surface-white">
       <SEO
         title="تسجيل الدخول"
-        description="سجّل دخولك إلى كارنا بحساب Google أو ببريدك الإلكتروني بخطوة واحدة، وابدأ بتصفح ونشر إعلانات السيارات في سوريا."
+        description="سجّل دخولك إلى كارنا ببريدك الإلكتروني برمز تحقق واحد، وابدأ بتصفح ونشر إعلانات السيارات في سوريا."
         url="/login"
       />
       <div className="w-full max-w-[450px]">
@@ -123,6 +127,7 @@ export default function Login() {
                 </span>
               </label>
 
+              {GOOGLE_ENABLED && (<>
               <button
                 onClick={handleGoogle}
                 disabled={!!loading}
@@ -137,6 +142,7 @@ export default function Login() {
                 أو بالبريد الإلكتروني
                 <span className="flex-1 h-px bg-border-light" />
               </div>
+              </>)}
 
               <div className="relative">
                 <div className="absolute inset-y-0 right-0 pr-[16px] flex items-center pointer-events-none text-text-muted">
