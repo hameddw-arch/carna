@@ -14,6 +14,7 @@
 | P0-07 | اختبارات SQL على PGlite (`node tests/sql/run.mjs`)، `public_profiles` للقراءة فقط |
 | P0-08 | تجربة على مشروع Supabase تجريبي وإصلاح ما ظهر: تعليق المصادقة، لوحة المشرف، حالة الإعلان، بطاقات الباقات |
 | P0-09 | إزالة الأرقام الوهمية: إيرادات المشرف من الخادم (`18_admin_revenue.sql`، مجموع شراء الباقات بالدولار)، اسم المشرف المسجّل بدل «أحمد الشامي / دمشق» وصورته الوهمية، جدول `page_view_events` (`17_page_view_events.sql`: إدراج فقط للزوار والمستخدمين، قراءة للمشرف)، العملة «$» في لوحة المستخدم ونموذج النشر |
+| P0-10 | `19_search_filter_events.sql`: جدولا `search_events` و`filter_events` بنفس نمط 17 (إدراج فقط، قراءة للمشرف عبر `search_term_counts()` و`filter_usage_counts()`)، وتبسيط التسجيل في `analytics.ts` إلى إدراج واحد يفشل بصمت |
 
 ## خطوات النشر (يجب أن تتم معاً)
 
@@ -27,6 +28,7 @@
    - `supabase/migrations/16_listing_views.sql`
    - `supabase/migrations/17_page_view_events.sql`
    - `supabase/migrations/18_admin_revenue.sql`
+   - `supabase/migrations/19_search_filter_events.sql`
 4. **Worker `carna-api`:** في لوحة Cloudflare أضف المتغيرات `SUPABASE_URL` و`SUPABASE_ANON_KEY` (ويمكن `ALLOWED_ORIGINS`)، ثم `npm run deploy` من `workers/`.
 5. **الواجهة مع migration 15:** إصلاح `users!wallet_transactions_user_id_fkey` في `fetchPendingTransactions` (P0-08) ضروري بعد migration 15، لأن العمود `reviewed_by` أضاف مفتاحاً ثانياً إلى `users` فصار الاستعلام القديم يعيد 300 وتظهر لوحة المشرف أصفاراً.
 6. **Cloudflare Pages:** أضف `SUPABASE_URL` و`SUPABASE_ANON_KEY` (اختياري، توجد قيم احتياطية)، ثم ادمج الفرع أو انشره.
@@ -41,7 +43,7 @@
 
 - **الواجهة:** أعد نشر آخر نسخة من `main` في Cloudflare Pages.
 - **Worker:** `wrangler rollback` أو أعد نشر النسخة السابقة.
-- **قاعدة البيانات:** كل migration فيه قسم `ROLLBACK` في آخره (في تعليقات). الترتيب العكسي: 18 ثم 17 ثم 16 ثم 15 ثم 14. الأعمدة والجداول المضافة لا تُحذف (لا حذف بيانات). الأسلم عند مشكلة كبيرة: الاستعادة من النسخة الاحتياطية في الخطوة 1.
+- **قاعدة البيانات:** كل migration فيه قسم `ROLLBACK` في آخره (في تعليقات). الترتيب العكسي: 19 ثم 18 ثم 17 ثم 16 ثم 15 ثم 14. الأعمدة والجداول المضافة لا تُحذف (لا حذف بيانات). الأسلم عند مشكلة كبيرة: الاستعادة من النسخة الاحتياطية في الخطوة 1.
 
 ## نتيجة التجربة (2026-12-12، مشروع تجريبي `neinzmxukefpsegjizrs`)
 
@@ -68,6 +70,8 @@
 
 طُبّق 17 و18 على `neinzmxukefpsegjizrs` بلا أخطاء: زائر يُدرج مشاهدة صفحة، و`admin_revenue_usd()` للمشرف = 10.00$ (شراء الباقة من تجربة P0-08؛ الشحنات المؤكدة لا تُحسب). لم يُطبَّق شيء على الإنتاج.
 
+P0-10: طُبّق 19 على المشروع التجريبي بلا أخطاء؛ زائر يُدرج بحثاً وفلتراً، والمشرف يقرأ المجاميع (داخل معاملة أُلغيت، فلا بيانات متبقية).
+
 ## ما لم يُختبر
 
 - **رفع الصور:** في التجربة وُجّه `VITE_R2_API_URL` إلى منفذ مغلق عمداً حتى لا يصل للـ Worker الإنتاجي. الـ Worker لم يُشغَّل بـ `wrangler dev`.
@@ -79,6 +83,6 @@
 - **الرسائل معطلة:** `src/lib/chat.ts` يستخدم `messages(listing_id, receiver_id, body)` بينما المخطط `messages(chat_id, sender_id, content)` + `chats`. خارج نطاق المرحلة 0.
 - `.github/workflows` في جذر المستودع لا تعمل على المجلد الفرعي `app_new_design`.
 - `purchase_plan` يدعم الورشات فقط؛ المعارض ومكاتب التأجير في المرحلة 3.
-- **`search_events` و`filter_events`** غير موجودين أيضاً في المخطط الحي، ويكتب فيهما `analytics.ts` (الأخطاء تُبلع بـ `console.warn`). يحتاجان migration بنفس نمط 17.
+- `trackSearch` غير مستدعى من أي صفحة بعد، فجدول `search_events` لن يمتلئ حتى يُربط بالبحث.
 - **«ل.س» ما زالت في صفحات أخرى:** `CarDetailPage`، `EditAdPage`، `FavoritesPage`، `WorkshopsDirectoryPage` (أسعار باقات ثابتة)، جداول المشرف (`Analytics`/`Listings`/`ServicesTabContent`)، ورسائل `src/lib/emails.ts`.
 - قائمة عمليات المحفظة لا تتحدث بعد إرسال طلب شحن حتى إعادة تحميل الصفحة. ومرجع الطلب يبقى «بانتظار التأكيد» بعد الموافقة.

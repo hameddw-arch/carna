@@ -1,6 +1,6 @@
 // Local SQL security tests on PGlite (no Docker / no production DDL — see DECISIONS.md).
 // Loads docs/live-schema.sql (live baseline), simulates Supabase roles, auth.uid() and
-// default privileges, applies supabase/migrations/14..18, then checks the rules.
+// default privileges, applies supabase/migrations/14..19, then checks the rules.
 // Run: node tests/sql/run.mjs
 import { PGlite } from '@electric-sql/pglite'
 import { readFileSync } from 'node:fs'
@@ -96,7 +96,7 @@ console.log('Loading schema and migrations…')
 await db.exec(PRELUDE)
 await db.exec(read('docs/live-schema.sql'))
 await db.exec(SUPABASE_DEFAULTS)
-for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql', '17_page_view_events.sql', '18_admin_revenue.sql']) {
+for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql', '17_page_view_events.sql', '18_admin_revenue.sql', '19_search_filter_events.sql']) {
   try {
     await db.exec(read(`supabase/migrations/${m}`))
     console.log(`  applied ${m}`)
@@ -242,6 +242,46 @@ await test('user cannot call page_view_counts', () =>
 await test('admin reads aggregated page views', async () => {
   const r = await as('authenticated', ADMIN, 'select * from public.page_view_counts()')
   eq(`${r.rows[0].page_path}:${r.rows[0].count}`, '/browse:2', 'path:count')
+})
+
+console.log('\nsearch_events / filter_events')
+await test('anon records searches', async () => {
+  await as('anon', null, `insert into public.search_events (search_term, results_count) values ('Kia', 3)`, [], { keep: true })
+  await as('authenticated', A, `insert into public.search_events (search_term) values (' kia ')`, [], { keep: true })
+})
+await test('anon records filters', async () => {
+  await as('anon', null, `insert into public.filter_events (filter_type, filter_value) values ('city', 'دمشق')`, [], { keep: true })
+  await as('authenticated', B, `insert into public.filter_events (filter_type, filter_value) values ('city', 'دمشق')`, [], { keep: true })
+})
+await test('anon cannot read search/filter events', async () => {
+  await expectError(as('anon', null, 'select * from public.search_events'), 'permission denied')
+  await expectError(as('anon', null, 'select * from public.filter_events'), 'permission denied')
+})
+await test('user sees no search/filter rows', async () => {
+  eq(await scalar('authenticated', A, 'select count(*) from public.search_events'), 0, 'search rows')
+  eq(await scalar('authenticated', A, 'select count(*) from public.filter_events'), 0, 'filter rows')
+})
+await test('user cannot update or delete events', async () => {
+  await expectError(as('authenticated', A, `update public.search_events set search_term = 'x'`), 'permission denied')
+  await expectError(as('authenticated', A, 'delete from public.filter_events'), 'permission denied')
+})
+await test('anon cannot set created_at on events', () =>
+  expectError(as('anon', null, `insert into public.search_events (search_term, created_at) values ('a', now())`), 'permission denied'))
+await test('empty or oversized values are rejected', async () => {
+  await expectError(as('anon', null, `insert into public.search_events (search_term) values ('   ')`), 'check constraint')
+  await expectError(as('anon', null, `insert into public.filter_events (filter_type, filter_value) values ('city', repeat('x', 201))`), 'check constraint')
+})
+await test('user cannot call search/filter aggregates', async () => {
+  await expectError(as('authenticated', A, 'select * from public.search_term_counts()'), 'admin only')
+  await expectError(as('authenticated', A, 'select * from public.filter_usage_counts()'), 'admin only')
+})
+await test('admin reads aggregated searches (case/space-insensitive)', async () => {
+  const r = await as('authenticated', ADMIN, 'select * from public.search_term_counts()')
+  eq(`${r.rows[0].search_term}:${r.rows[0].count}`, 'kia:2', 'term:count')
+})
+await test('admin reads aggregated filters', async () => {
+  const r = await as('authenticated', ADMIN, 'select * from public.filter_usage_counts()')
+  eq(`${r.rows[0].filter_type}:${r.rows[0].filter_value}:${r.rows[0].count}`, 'city:دمشق:2', 'type:value:count')
 })
 
 console.log('\nadmin revenue')
