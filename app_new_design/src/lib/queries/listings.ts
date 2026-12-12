@@ -17,7 +17,7 @@ export async function fetchListings(filters?: {
   const limit = filters?.limit ?? 12
   let query = supabase
     .from('listings')
-    .select(`*, listing_images(url, "order"), listing_tags(tag), users(name, phone, rating, rating_count)`)
+    .select(`*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count)`)
     .eq('status', 'active')
     .order('created_at', { ascending: false })
 
@@ -51,7 +51,7 @@ export async function fetchListings(filters?: {
 export async function fetchListing(id: string) {
   const { data, error } = await supabase
     .from('listings')
-    .select(`*, listing_images(url, "order"), listing_tags(tag), users(name, phone, rating, rating_count)`)
+    .select(`*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count)`)
     .eq('id', id)
     .single()
 
@@ -136,7 +136,7 @@ export async function incrementListingViews(listingId: string) {
 export async function fetchUserListings(userId: string, offset = 0, limit = 10, statusFilter = 'all') {
   let query = supabase
     .from('listings')
-    .select(`*, listing_images(url, "order"), listing_tags(tag), users(name, phone, rating, rating_count)`, { count: 'exact' })
+    .select(`*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count)`, { count: 'exact' })
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
 

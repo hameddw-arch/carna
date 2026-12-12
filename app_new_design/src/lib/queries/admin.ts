@@ -68,7 +68,7 @@ export async function insertAdminLog(logData: { action: string, type: string, co
 export async function fetchAllUsers(limit = 100) {
   const { data, error } = await supabase
     .from('users')
-    .select('id, name, phone, email, is_admin, is_banned, created_at, wallet_balance, rating, rating_count')
+    .select('id, name, phone, is_admin, is_banned, deactivated_at, created_at, wallet_balance, rating, rating_count')
     .order('created_at', { ascending: false })
     .limit(limit)
   if (error) throw error
@@ -76,25 +76,15 @@ export async function fetchAllUsers(limit = 100) {
 }
 
 export async function toggleUserAdmin(userId: string, isAdmin: boolean) {
-  const { data, error } = await supabase
-    .from('users')
-    .update({ is_admin: isAdmin })
-    .eq('id', userId)
-    .select()
-    .single()
+  const { error } = await supabase.rpc('admin_set_user_admin', { p_user_id: userId, p_value: isAdmin })
   if (error) throw error
-  return data
+  return { id: userId, is_admin: isAdmin }
 }
 
 export async function toggleUserBan(userId: string, isBanned: boolean) {
-  const { data, error } = await supabase
-    .from('users')
-    .update({ is_banned: isBanned })
-    .eq('id', userId)
-    .select()
-    .single()
+  const { error } = await supabase.rpc('admin_set_user_banned', { p_user_id: userId, p_value: isBanned })
   if (error) throw error
-  return data
+  return { id: userId, is_banned: isBanned }
 }
 
 export async function fetchGovernorates(activeOnly = false) {

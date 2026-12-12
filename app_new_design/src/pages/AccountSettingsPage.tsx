@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
-import { updateUserProfile, uploadAvatar } from '../lib/queries/index';
+import { updateUserProfile, uploadAvatar, deactivateMyAccount } from '../lib/queries/index';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from "react-router-dom";
 
@@ -129,9 +129,8 @@ export default function AccountSettingsPage() {
   const handleDeleteAccount = async () => {
     if (!user) return;
     try {
-      // For Supabase, complete deletion usually requires an edge function.
-      // We will sign out and soft-delete or disable the user.
-      await supabase.from('users').update({ verified: false, role: 'disabled' }).eq('id', user.id);
+      // Soft-deactivation on the server (migration 14); full deletion needs an admin action.
+      await deactivateMyAccount();
       await logout();
       navigate('/');
     } catch (error) {

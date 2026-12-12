@@ -3,7 +3,7 @@ import { supabase } from '../supabase'
 export async function fetchServiceReviews(serviceId: string) {
   const { data, error } = await supabase
     .from('reviews')
-    .select(`*, users(name)`)
+    .select(`*, users:public_profiles(name)`)
     .eq('service_id', serviceId)
     .order('created_at', { ascending: false })
 
@@ -35,7 +35,7 @@ export async function replyToReview(reviewId: string, replyText: string) {
 export async function fetchAllReviewsForAdmin(limit = 50) {
   const { data, error } = await supabase
     .from('reviews')
-    .select(`*, users(name), services(name)`)
+    .select(`*, users:public_profiles(name), services(name)`)
     .order('created_at', { ascending: false })
     .limit(limit)
 

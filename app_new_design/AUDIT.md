@@ -42,7 +42,8 @@
 | `src/pages/AccountSettingsPage.tsx:134` | `role:'disabled'` | لا عمود role |
 | `src/lib/queries/analytics.ts` | جداول search_events, page_view_events | غير موجودة |
 | `src/lib/queries/users.ts` updateUserProfile(updates:any) | تحديث أي عمود | يجب حصره في name, avatar_url |
-| `src/lib/chat.ts:87` | يقرأ phone لمستخدم آخر | يجب أن يمر عبر `get_listing_contact` |
+| `src/lib/chat.ts:87` | يقرأ phone لمستخدم آخر | أُزيل في P0-01 (يقرأ `public_profiles` بلا هاتف) |
+| `src/lib/chat.ts` (كامل) | messages(listing_id, receiver_id, body) | الجدول الحي messages(chat_id, sender_id, content) + جدول chats — **المراسلة لا تعمل** حتى تُعاد كتابتها على مخطط chats/messages (خارج نطاق المرحلة 0) |
 
 ## 4. ملاحظات إضافية
 
