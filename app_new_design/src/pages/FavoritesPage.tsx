@@ -76,7 +76,7 @@ export default function FavoritesPage() {
                   <div className="mt-auto pt-md border-t border-border-light flex justify-between items-center">
                     <div>
                       <p className="text-label-sm text-tertiary">السعر</p>
-                      <p className="font-headline-sm text-headline-sm font-bold text-on-surface">{Number(car.price).toLocaleString()} ل.س</p>
+                      <p className="font-headline-sm text-headline-sm font-bold text-on-surface">${Number(car.price).toLocaleString('en-US')}</p>
                     </div>
                     <label className="flex items-center gap-2 cursor-pointer group">
                       <span className="text-body-sm text-tertiary group-hover:text-primary transition-colors">مقارنة</span>

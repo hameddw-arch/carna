@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import CarCard, { type Car } from '../components/CarCard';
 import { fetchListings, fetchAvailableTags, fetchGovernorates, fetchTagStats } from '../lib/queries/index';
-import { usePageView, trackFilter } from '../hooks/useAnalytics';
+import { usePageView, trackFilter, trackSearch } from '../hooks/useAnalytics';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { localBusinessSchema } from '../lib/schemas';
@@ -42,7 +42,7 @@ export default function BrowseCarsPage() {
     if (currentFilters.max_price) dbFilters.priceMax = parseInt(currentFilters.max_price);
     if (currentFilters.tag) dbFilters.tag = currentFilters.tag;
 
-    fetchListings(dbFilters).then(data => {
+    return fetchListings(dbFilters).then(data => {
       const mapped = data.map(car => ({
         id: car.id,
         title: `${car.make} ${car.model || ''} ${car.year}`,
@@ -61,7 +61,8 @@ export default function BrowseCarsPage() {
         viewCount: car.views ?? 0
       }));
       setCars(mapped);
-    }).catch(console.error);
+      return mapped.length;
+    }).catch(err => { console.error(err); return null; });
   };
 
   useEffect(() => {
@@ -74,12 +75,18 @@ export default function BrowseCarsPage() {
 
   const applyFilters = () => {
     // Track filters being applied
+    const applied: string[] = [];
     Object.entries(filters).forEach(([key, value]) => {
       if (value && value !== '' && value !== 'كل المحافظات' && value !== 'جميع الفئات' && value !== 'الكل') {
         trackFilter(key, String(value)).catch(console.warn);
+        applied.push(`${key}=${value}`);
       }
     });
-    loadCars(filters);
+    // There is no free-text search box: one applied filter combination counts as one search,
+    // logged with its real result count so the admin can see combinations that find nothing.
+    loadCars(filters).then(count => {
+      if (applied.length > 0 && count !== null) trackSearch(applied.join(' · '), count).catch(console.warn);
+    });
   };
 
   return (

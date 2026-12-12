@@ -65,7 +65,7 @@ export default function CarDetailPage() {
 
   const title = listing.title || `${listing.make} ${listing.model} ${listing.year}`;
   const images = listing.images || [];
-  const description = `${listing.make} ${listing.model} سنة ${listing.year} - ${listing.price?.toLocaleString()} ل.س - ${listing.city}. ${listing.mileage} كم، ${listing.condition || 'مستعمل'}. شاهد صور وتفاصيل السيارة على كارنا.`;
+  const description = `${listing.make} ${listing.model} سنة ${listing.year} - $${listing.price?.toLocaleString('en-US')} - ${listing.city}. ${listing.mileage} كم، ${listing.condition || 'مستعمل'}. شاهد صور وتفاصيل السيارة على كارنا.`;
   const imageUrl = images[0] || '/placeholder-car.svg';
 
   const vehicleSchema = {
@@ -235,10 +235,9 @@ export default function CarDetailPage() {
               
               <h2 className="font-headline-md text-headline-md font-bold mb-xs">{title}</h2>
               <div className="flex items-baseline gap-xs mb-lg">
-                <span className="font-display-lg text-display-lg font-bold text-primary">
-                  {listing.price ? Number(listing.price).toLocaleString() : 'غير محدد'}
+                <span className="font-display-lg text-display-lg font-bold text-primary" dir="ltr">
+                  {listing.price ? `$${Number(listing.price).toLocaleString('en-US')}` : 'غير محدد'}
                 </span>
-                <span className="font-headline-sm text-headline-sm text-on-surface-variant">ل.س</span>
               </div>
               <div className="flex items-center gap-xs mb-lg text-text-muted font-body-sm text-body-sm">
                 <span className="material-symbols-outlined text-[16px]">visibility</span>

@@ -11,6 +11,12 @@ const TOPUP_METHODS = [
   { id: 'bank', name: 'تحويل بنكي', icon: '🏦', instructions: 'البنك التجاري السوري\nرقم الحساب: 000-000-000\nباسم: إدارة موقع كارنا' },
 ];
 
+function txTitle(tx: { type: string; method?: string | null; ref?: string | null }) {
+  if (tx.type === 'debit') return String(tx.ref ?? '').startsWith('plan:') ? 'شراء باقة' : 'خصم من المحفظة';
+  const m = TOPUP_METHODS.find(x => x.id === tx.method)?.name ?? tx.method ?? '';
+  return `شحن المحفظة${m ? ` عبر ${m}` : ''}`;
+}
+
 export default function WalletPage() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
@@ -24,16 +30,19 @@ export default function WalletPage() {
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  async function loadWallet(userId: string) {
+    const [bal, t] = await Promise.all([
+      supabase.from('users').select('wallet_balance').eq('id', userId).single(),
+      supabase.from('wallet_transactions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20),
+    ]);
+    setBalance(Number(bal.data?.wallet_balance ?? 0));
+    setTxs(t.data ?? []);
+    setLoading(false);
+  }
+
   useEffect(() => {
     if (!user) return;
-    Promise.all([
-      supabase.from('users').select('wallet_balance').eq('id', user.id).single(),
-      supabase.from('wallet_transactions').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20),
-    ]).then(([bal, t]) => {
-      setBalance(Number(bal.data?.wallet_balance ?? 0));
-      setTxs(t.data ?? []);
-      setLoading(false);
-    });
+    loadWallet(user.id);
   }, [user]);
 
   useEffect(() => {
@@ -47,8 +56,10 @@ export default function WalletPage() {
 
     setSending(true);
     try {
-      await requestWalletTopup(Number(amount), method, `طلب شحن ${method} — بانتظار التأكيد`);
+      // Status lives in `type`, not in `ref`, so the label stays correct after review.
+      await requestWalletTopup(Number(amount), method);
       setSent(true);
+      await loadWallet(user.id);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
       alert(msg === 'TOO_MANY_PENDING' ? 'لديك طلبات شحن كثيرة بانتظار التأكيد' : 'تعذّر إرسال طلب الشحن، حاول مجدداً');
@@ -125,7 +136,7 @@ export default function WalletPage() {
                       </span>
                     </div>
                     <div>
-                      <h4 className="font-label-lg text-label-lg font-bold text-on-surface">{tx.ref ?? tx.method}</h4>
+                      <h4 className="font-label-lg text-label-lg font-bold text-on-surface">{txTitle(tx)}</h4>
                       <div className="flex items-center gap-xs mt-1 text-tertiary font-body-sm text-[12px]">
                         <span>{new Date(tx.created_at).toLocaleDateString('ar-EG')}</span>
                         {tx.type === 'pending' && <span className="text-orange-500 font-bold bg-orange-50 px-2 py-0.5 rounded">بانتظار التأكيد</span>}

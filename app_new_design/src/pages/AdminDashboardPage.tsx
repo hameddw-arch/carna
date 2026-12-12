@@ -23,6 +23,7 @@ import {
   updateSystemSetting,
   fetchAllUsers,
   toggleUserAdmin,
+  toggleUserBan,
   fetchPendingWorkshops,
   approveWorkshop,
   rejectWorkshop
@@ -205,6 +206,18 @@ export default function AdminDashboardPage() {
       addLog(`${!currentIsAdmin ? 'منح' : 'سحب'} صلاحية الإدارة`, 'edit', 'blue', 'admin_panel_settings');
     } catch (error) {
       alert('حدث خطأ أثناء تحديث الصلاحيات');
+    }
+  };
+
+  // The server (admin_set_user_banned) checks is_admin; this only asks and updates the row.
+  const handleToggleUserBan = async (userId: string, currentIsBanned: boolean) => {
+    if (!window.confirm(currentIsBanned ? 'هل تريد رفع الحظر عن هذا المستخدم؟' : 'هل تريد حظر هذا المستخدم؟')) return;
+    try {
+      const updated = await toggleUserBan(userId, !currentIsBanned);
+      setAllUsers(prev => prev.map(u => u.id === userId ? { ...u, is_banned: updated.is_banned } : u));
+      addLog(`${!currentIsBanned ? 'حظر' : 'رفع حظر'} مستخدم`, 'edit', !currentIsBanned ? 'red' : 'green', 'block');
+    } catch (error) {
+      alert('حدث خطأ أثناء تحديث الحظر');
     }
   };
 
@@ -446,6 +459,7 @@ export default function AdminDashboardPage() {
               userSearch={userSearch}
               onUserSearchChange={setUserSearch}
               onToggleUserAdmin={handleToggleUserAdmin}
+              onToggleUserBan={handleToggleUserBan}
               onAddLog={addLog}
             />
           )}
