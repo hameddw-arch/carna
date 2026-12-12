@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
-import { updateUserProfile, uploadAvatar, deactivateMyAccount } from '../lib/queries/index';
+import { updateUserProfile, uploadAvatar, deactivateMyAccount, setMyPhone, toLocalPhone } from '../lib/queries/index';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from "react-router-dom";
 
@@ -42,7 +42,7 @@ export default function AccountSettingsPage() {
     if (user) {
       setFormData({
         name: user.name || '',
-        phone: user.phone || '',
+        phone: toLocalPhone(user.phone),
       });
       // Try to load notifications if they exist on the user object, else default
       if (user.email_notifications !== undefined) setEmailNotifications(user.email_notifications);
@@ -52,22 +52,19 @@ export default function AccountSettingsPage() {
 
   const handleSave = async () => {
     if (!user) return;
+    const phone = formData.phone.trim();
+    if (!/^09\d{8}$/.test(phone)) {
+      setMessage('حدث خطأ: الرقم يجب أن يبدأ بـ 09 ويتكون من 10 أرقام');
+      return;
+    }
     setIsSaving(true);
     setMessage('');
     try {
-      const updatedUser = await updateUserProfile(user.id, {
-        name: formData.name,
-        phone: formData.phone,
-        email_notifications: emailNotifications,
-        sms_notifications: smsNotifications
-      });
-      setUser({ 
-        ...user, 
-        name: updatedUser.name, 
-        phone: updatedUser.phone, 
-        email_notifications: updatedUser.email_notifications,
-        sms_notifications: updatedUser.sms_notifications 
-      });
+      // name goes through the column grant; phone only through set_my_phone (migration 21).
+      const updatedUser = await updateUserProfile(user.id, { name: formData.name });
+      let storedPhone = user.phone;
+      if (phone !== toLocalPhone(user.phone)) storedPhone = await setMyPhone(phone);
+      setUser({ ...user, name: updatedUser.name, phone: storedPhone });
       setMessage('تم حفظ التغييرات بنجاح');
     } catch (err: any) {
       setMessage('حدث خطأ: ' + err.message);
