@@ -106,7 +106,7 @@ export default function UserDashboard() {
               <p className="text-tertiary font-label-lg mb-xs">إعلانات نشطة</p>
               <h4 className="text-headline-md font-black text-on-surface">{activeCount}</h4>
             </div>
-            <div className="w-12 h-12 rounded-lg bg-green-50 flex items-center justify-center text-green-600">
+            <div className="w-12 h-12 rounded-lg bg-success-container flex items-center justify-center text-on-success-container">
               <span className="material-symbols-outlined" data-icon="check_circle">check_circle</span>
             </div>
           </div>
@@ -124,7 +124,7 @@ export default function UserDashboard() {
               <p className="text-tertiary font-label-lg mb-xs">إجمالي المشاهدات</p>
               <h4 className="text-headline-md font-black text-on-surface">{totalViews || 0}</h4>
             </div>
-            <div className="w-12 h-12 rounded-lg bg-secondary-container/10 flex items-center justify-center text-secondary">
+            <div className="w-12 h-12 rounded-lg bg-secondary-container/10 flex items-center justify-center text-secondary-bright">
               <span className="material-symbols-outlined" data-icon="visibility">visibility</span>
             </div>
           </div>
