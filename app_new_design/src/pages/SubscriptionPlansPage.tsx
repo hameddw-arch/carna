@@ -1,46 +1,45 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchUserService, fetchPlans, purchasePlan, InsufficientFundsError, type Plan } from '../lib/queries/index';
+import { fetchUserService, fetchMySubscriptions, purchasePlan, InsufficientFundsError, type Plan, type MySubscription } from '../lib/queries/index';
+import PlansTable from '../components/plans/PlansTable';
+import { usePlans } from '../hooks/usePlans';
+import { daysUntil, isLiveSubscription } from '../lib/planUtils';
 import { supabase } from '../lib/supabase';
 import SEO from '../components/SEO';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 
 export default function SubscriptionPlansPage() {
-  const supportPhone = useSiteSettings()?.support_phone ?? null;
+  const settings = useSiteSettings();
+  const supportPhone = settings?.support_phone ?? null;
+  const paymentMethods = settings?.payment_methods ?? [];
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { plans: loadedPlans } = usePlans('workshop');
+  const plans = loadedPlans ?? [];
   const [balance, setBalance] = useState(0);
   const [service, setService] = useState<any>(null);
-  const [_loading, setLoading] = useState(true);
-  const [plans, setPlans] = useState<Plan[]>([]);
+  const [subscription, setSubscription] = useState<MySubscription | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    fetchPlans('workshop').then(setPlans).catch(err => console.error('Error loading plans:', err));
-  }, []);
-
-  const planByCode = (code: string) => plans.find(p => p.code === code);
-  const priceLabel = (code: string) => {
-    const p = planByCode(code);
-    return p ? `${p.price_usd.toLocaleString('en-US')}$` : '—';
+  const loadAccount = async (uid: string) => {
+    const [balRes, servData, subs] = await Promise.all([
+      supabase.from('users').select('wallet_balance').eq('id', uid).single(),
+      fetchUserService(uid),
+      fetchMySubscriptions(uid).catch(() => [] as MySubscription[]),
+    ]);
+    setBalance(Number(balRes.data?.wallet_balance) || 0);
+    setService(servData);
+    setSubscription(
+      subs.find(s => isLiveSubscription(s) && s.target_type === 'workshop' && s.target_id === servData?.id) ?? null,
+    );
   };
 
   useEffect(() => {
-    if (user) {
-      Promise.all([
-        supabase.from('users').select('wallet_balance').eq('id', user.id).single(),
-        fetchUserService(user.id)
-      ]).then(([balRes, servData]) => {
-        setBalance(balRes.data?.wallet_balance || 0);
-        setService(servData);
-        setLoading(false);
-      });
-    } else {
-      setLoading(false);
-    }
+    if (user) loadAccount(user.id).catch(err => console.error(err));
   }, [user]);
 
-  const handlePurchase = async (planCode: string) => {
+  const handlePurchase = async (plan: Plan) => {
     if (!user) {
       alert('الرجاء تسجيل الدخول أولاً');
       navigate('/login');
@@ -55,19 +54,14 @@ export default function SubscriptionPlansPage() {
       alert('لا يمكن الاشتراك بباقة قبل موافقة فريق كارنا على ورشتك.');
       return;
     }
-    const plan = planByCode(planCode);
-    if (!plan) {
-      alert('الباقة غير متاحة حالياً');
-      return;
-    }
 
     // Price shown for confirmation only; the server charges the price stored in `plans`.
     if (!window.confirm(`هل أنت متأكد من خصم ${plan.price_usd}$ من محفظتك للاشتراك بباقة ${plan.name_ar}؟`)) return;
+    setBusy(true);
     try {
       const res = await purchasePlan(plan.id, 'workshop', service.id);
       setBalance(res.balance);
-      const tier = plan.code === 'ws_featured' ? 'premium' : plan.code === 'ws_gold' ? 'حصري' : 'free';
-      setService({ ...service, subscription_tier: tier });
+      await loadAccount(user.id).catch(() => undefined);
       alert('تم الاشتراك بالباقة بنجاح!');
     } catch (err) {
       if (err instanceof InsufficientFundsError) {
@@ -81,8 +75,13 @@ export default function SubscriptionPlansPage() {
         console.error(err);
         alert('حدث خطأ أثناء الشراء');
       }
+    } finally {
+      setBusy(false);
     }
   };
+
+  const daysLeft = daysUntil(subscription?.ends_at ?? null);
+  const currentPlanName = subscription?.plan?.name_ar ?? 'مجانية';
 
   const schemaData = {
     "@context": "https://schema.org/",
@@ -127,115 +126,69 @@ export default function SubscriptionPlansPage() {
               <p className="font-body-md text-body-md text-text-muted">اختر الباقة المناسبة لاحتياجاتك في سوق السيارات السوري</p>
             </div>
 
-            {/* Current Plan Status Card */}
-            <section className="bg-surface-white border border-border-light rounded-xl p-md mb-xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-2 h-full bg-accent-yellow"></div>
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-md">
-                <div className="flex items-center gap-md">
-                  <div className="w-16 h-16 bg-surface-container flex items-center justify-center rounded-full">
-                    <span className="material-symbols-outlined text-4xl text-primary">workspace_premium</span>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-xs">
-                      <h2 className="font-headline-sm text-headline-sm text-text-primary">
-                        {service ? `باقة الورشة: ${service.subscription_tier === 'premium' ? 'مميزة' : service.subscription_tier === 'حصري' ? 'ذهبية' : 'مجانية'}` : 'لا توجد ورشة مسجلة'}
-                      </h2>
-                      <span className="bg-verification-blue/10 text-verification-blue px-xs py-base rounded-full text-[10px] font-bold">نشطة حالياً</span>
+            {/* Current plan: read from `subscriptions`, not assumed */}
+            {user && (
+              <section className="bg-surface-white border border-border-light rounded-xl p-md mb-xl relative overflow-hidden">
+                <div className="absolute top-0 start-0 w-2 h-full bg-accent-yellow"></div>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-md">
+                  <div className="flex items-center gap-md">
+                    <div className="w-16 h-16 bg-surface-container flex items-center justify-center rounded-full shrink-0">
+                      <span className="material-symbols-outlined text-4xl text-primary">workspace_premium</span>
                     </div>
-                    {service && <p className="font-body-sm text-body-sm text-text-muted">الرصيد المتاح: <span className="text-text-primary font-bold">{balance.toLocaleString('en-US')}$</span></p>}
-                  </div>
-                </div>
-                <div className="flex flex-col md:items-end gap-xs">
-                  <div className="w-full md:w-48 bg-surface-container h-2 rounded-full overflow-hidden">
-                    <div className="bg-accent-yellow h-full w-full"></div>
-                  </div>
-
-                </div>
-                <button className="bg-primary text-on-primary font-label-lg text-label-lg px-lg py-sm rounded-lg hover:brightness-110 transition-all active:scale-95">
-                  تجديد الاشتراك
-                </button>
-              </div>
-            </section>
-
-            {/* Subscription Plans Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-md mb-xl">
-              {/* Cards come from the plans table so name, price and features match what the server charges */}
-              {plans.length === 0 && <p className="md:col-span-3 text-center text-text-muted">جاري تحميل الباقات...</p>}
-              {plans.map(plan => (
-                <div
-                  key={plan.id}
-                  className={plan.is_highlighted
-                    ? 'bg-surface-white border-2 border-accent-yellow rounded-xl p-md flex flex-col relative shadow-lg z-10'
-                    : 'bg-surface-white border border-border-light rounded-xl p-md flex flex-col plan-card-hover transition-all duration-200'}
-                >
-                  <div className="mb-md">
-                    <h3 className="font-headline-sm text-headline-sm text-text-primary mb-xs">باقة {plan.name_ar}</h3>
-                    <div className="flex items-baseline gap-xs">
-                      <span className="font-headline-lg text-headline-lg text-text-primary">{priceLabel(plan.code)}</span>
-                      <span className="font-label-lg text-label-lg text-text-muted">/ {plan.duration_days} يوم</span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-xs">
+                        <h2 className="font-headline-sm text-headline-sm text-text-primary">
+                          {service ? `باقة الورشة: ${currentPlanName}` : 'لا توجد ورشة مسجلة'}
+                        </h2>
+                        {subscription && (
+                          <span className="bg-verification-blue/10 text-verification-blue px-xs py-base rounded-full text-[10px] font-bold">نشطة</span>
+                        )}
+                      </div>
+                      {subscription?.ends_at && daysLeft !== null && (
+                        <p className="font-body-sm text-body-sm text-text-muted">
+                          تنتهي في {new Date(subscription.ends_at).toLocaleDateString('ar-SY', { year: 'numeric', month: 'long', day: 'numeric' })} (متبقٍ {daysLeft} يوماً)
+                        </p>
+                      )}
+                      <p className="font-body-sm text-body-sm text-text-muted">الرصيد المتاح: <span className="text-text-primary font-bold" dir="ltr">{balance.toLocaleString('en-US')}$</span></p>
                     </div>
                   </div>
-                  <ul className="space-y-sm flex-1 mb-lg">
-                    {(plan.features || []).map((feat, i) => (
-                      <li key={i} className={`flex items-center gap-sm font-body-sm text-body-sm ${feat.included ? 'text-text-primary' : 'text-text-muted'}`}>
-                        <span className={`material-symbols-outlined ${feat.included ? 'text-verification-blue fill' : ''}`}>{feat.included ? 'check_circle' : 'cancel'}</span>
-                        {feat.text}
-                      </li>
-                    ))}
-                  </ul>
-                  {plan.price_usd > 0 ? (
-                    <button onClick={() => handlePurchase(plan.code)} className={`block text-center w-full font-label-lg text-label-lg py-sm rounded-lg transition-all active:scale-95 ${plan.is_highlighted ? 'bg-accent-yellow text-black hover:brightness-95' : 'bg-on-background text-on-primary hover:bg-tertiary'}`}>
-                      اشترك الآن
-                    </button>
-                  ) : (
-                    <Link to="/workshop-registration?tier=عادي" className="block text-center w-full border font-label-lg text-label-lg py-sm rounded-lg hover:bg-surface-container-high transition-colors border-primary text-primary active:scale-95">الباقة المجانية</Link>
-                  )}
+                  <div className="flex flex-wrap gap-sm">
+                    <Link to="/wallet" className="px-md py-sm rounded-lg border border-border-light font-label-lg text-label-lg hover:bg-surface-container transition-all">شحن المحفظة</Link>
+                    <Link to="/subscription" className="px-md py-sm rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:brightness-110 transition-all">سجل الاشتراكات</Link>
+                  </div>
                 </div>
-              ))}
+              </section>
+            )}
+
+            <div className="mb-xl">
+              <PlansTable
+                audience="workshop"
+                onSelect={handlePurchase}
+                freeTo="/workshop-registration"
+                currentPlanId={subscription?.plan?.id ?? null}
+                busy={busy}
+              />
             </div>
 
             {/* Payment Methods Section */}
             <section className="bg-surface-container/50 border border-border-light rounded-xl p-lg z-10 relative">
-              <h2 className="font-headline-sm text-headline-sm text-text-primary mb-md">طرق الدفع المتاحة في سوريا</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-sm">
-                <div className="bg-surface-white p-sm rounded-lg border border-border-light flex items-center gap-sm hover:shadow-sm transition-shadow">
-                  <div className="w-10 h-10 bg-[#E21F26]/10 flex items-center justify-center rounded">
-                    <span className="material-symbols-outlined text-[#E21F26]">payments</span>
-                  </div>
-                  <div>
-                    <p className="font-label-lg text-label-lg font-bold">سيريتل كاش</p>
-                    <p className="font-label-sm text-label-sm text-text-muted">تحويل رقمي سريع</p>
-                  </div>
+              <h2 className="font-headline-sm text-headline-sm text-text-primary mb-md">طرق شحن المحفظة</h2>
+              <p className="font-body-sm text-body-sm text-text-muted mb-md">تدفع الباقة من رصيد محفظتك في كارنا. اشحن المحفظة أولاً بإحدى الطرق التالية.</p>
+              {paymentMethods.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-sm">
+                  {paymentMethods.map(m => (
+                    <div key={m.id} className="bg-surface-white p-sm rounded-lg border border-border-light flex items-center gap-sm">
+                      <div className="w-10 h-10 bg-surface-container flex items-center justify-center rounded shrink-0">
+                        {m.icon ? <span className="text-[20px]">{m.icon}</span> : <span className="material-symbols-outlined text-primary">payments</span>}
+                      </div>
+                      <p className="font-label-lg text-label-lg font-bold">{m.name}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="bg-surface-white p-sm rounded-lg border border-border-light flex items-center gap-sm hover:shadow-sm transition-shadow">
-                  <div className="w-10 h-10 bg-[#FFD400]/10 flex items-center justify-center rounded">
-                    <span className="material-symbols-outlined text-primary">wallet</span>
-                  </div>
-                  <div>
-                    <p className="font-label-lg text-label-lg font-bold">MTN كاش</p>
-                    <p className="font-label-sm text-label-sm text-text-muted">محفظة إلكترونية</p>
-                  </div>
-                </div>
-                <div className="bg-surface-white p-sm rounded-lg border border-border-light flex items-center gap-sm hover:shadow-sm transition-shadow">
-                  <div className="w-10 h-10 bg-verification-blue/10 flex items-center justify-center rounded">
-                    <span className="material-symbols-outlined text-verification-blue">account_balance</span>
-                  </div>
-                  <div>
-                    <p className="font-label-lg text-label-lg font-bold">حوالة بنكية</p>
-                    <p className="font-label-sm text-label-sm text-text-muted">بيمو / البركة</p>
-                  </div>
-                </div>
-                <div className="bg-surface-white p-sm rounded-lg border border-border-light flex items-center gap-sm hover:shadow-sm transition-shadow">
-                  <div className="w-10 h-10 bg-tertiary/10 flex items-center justify-center rounded">
-                    <span className="material-symbols-outlined text-tertiary">support_agent</span>
-                  </div>
-                  <div>
-                    <p className="font-label-lg text-label-lg font-bold">تواصل مباشر</p>
-                    <p className="font-label-sm text-label-sm text-text-muted">عبر مندوبينا</p>
-                  </div>
-                </div>
-              </div>
-              
+              ) : settings ? (
+                <p className="font-body-sm text-body-sm text-text-muted">لا توجد طرق شحن متاحة حالياً. سيتم إضافتها قريباً.</p>
+              ) : null}
+
               <div className="mt-lg flex flex-col md:flex-row md:items-center justify-between gap-sm p-sm bg-primary-container/20 rounded-lg">
                 <div className="flex items-center gap-sm">
                   <span className="material-symbols-outlined text-primary">info</span>
@@ -251,10 +204,10 @@ export default function SubscriptionPlansPage() {
             <div className="mt-xl text-center mb-xl z-10 relative">
               <p className="font-body-md text-body-md text-text-muted mb-sm">تحتاج مساعدة في اختيار الباقة؟</p>
               <div className="flex justify-center gap-md">
-                <button className="flex items-center gap-xs text-primary font-bold hover:gap-sm transition-all active:scale-95 group">
-                  <span className="font-label-lg text-label-lg">تحدث مع مستشار كارنا</span>
+                <Link to="/contact" className="flex items-center gap-xs text-primary font-bold hover:gap-sm transition-all active:scale-95 group">
+                  <span className="font-label-lg text-label-lg">تواصل مع فريق كارنا</span>
                   <span className="material-symbols-outlined rotate-180 group-hover:-translate-x-1 transition-transform">arrow_back</span>
-                </button>
+                </Link>
               </div>
             </div>
           </div>

@@ -88,3 +88,40 @@ export async function purchasePlan(planId: string, targetType: Plan['audience'],
   const res = data as { balance: number; subscription_id: string; ends_at: string }
   return { ...res, balance: Number(res.balance) }
 }
+
+export interface MySubscription {
+  id: string
+  target_type: Plan['audience']
+  target_id: string
+  starts_at: string
+  ends_at: string | null
+  status: 'active' | 'expired' | 'cancelled'
+  plan: Pick<Plan, 'id' | 'code' | 'name_ar' | 'price_usd' | 'duration_days' | 'limits'> | null
+}
+
+/** The signed-in user's subscriptions, newest first (RLS: own rows only). */
+export async function fetchMySubscriptions(userId: string) {
+  const { data, error } = await supabase
+    .from('subscriptions')
+    .select('id, target_type, target_id, starts_at, ends_at, status, plan:plans(id, code, name_ar, price_usd, duration_days, limits)')
+    .eq('user_id', userId)
+    .order('starts_at', { ascending: false })
+  if (error) throw error
+  return (data || []).map((s: any) => ({
+    ...s,
+    plan: s.plan ? { ...s.plan, price_usd: Number(s.plan.price_usd) } : null,
+  })) as MySubscription[]
+}
+
+/** Wallet debits (plan purchases and other charges) of the signed-in user. */
+export async function fetchMyWalletDebits(userId: string) {
+  const { data, error } = await supabase
+    .from('wallet_transactions')
+    .select('id, amount, ref, created_at')
+    .eq('user_id', userId)
+    .eq('type', 'debit')
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (error) throw error
+  return (data || []).map(t => ({ ...t, amount: Number(t.amount) })) as { id: string; amount: number; ref: string | null; created_at: string }[]
+}
