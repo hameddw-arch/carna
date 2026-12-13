@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserService, updateService, uploadServiceImage, deleteServiceImage, fetchServiceReviews, replyToReview, fetchGovernorates } from '../lib/queries/index';
 import logoDark from '../assets/carna logo.svg';
+import OpeningHoursPicker from '../components/OpeningHoursPicker';
 
 export default function WorkshopDashboardPage() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -499,7 +500,11 @@ export default function WorkshopDashboardPage() {
                   </div>
                   <div>
                     <label className="block font-label-sm text-label-sm text-on-surface-variant mb-xs">أوقات العمل</label>
-                    <input type="text" name="opening_hours" value={formData.opening_hours} onChange={handleInputChange} placeholder="مثال: من 9 صباحاً حتى 6 مساءً" className="w-full bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" />
+                    <OpeningHoursPicker
+                      value={formData.opening_hours}
+                      onChange={v => setFormData(prev => ({ ...prev, opening_hours: v }))}
+                      selectClassName="bg-surface-container-low border border-border-light rounded-lg px-sm py-1 font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none"
+                    />
                   </div>
                   <button onClick={handleSave} disabled={isSaving} className="self-start text-primary font-bold font-label-lg text-label-lg hover:underline disabled:opacity-50">
                     {isSaving ? 'جاري الحفظ...' : 'حفظ التغييرات'}

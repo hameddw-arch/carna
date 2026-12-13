@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { insertService, fetchGovernorates, uploadServiceImage, checkWorkshopStatus } from '../lib/queries/index';
 import SEO from '../components/SEO';
+import OpeningHoursPicker, { formatHours } from '../components/OpeningHoursPicker';
 
 const MAX_PHOTOS = 5;
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -19,6 +20,9 @@ export default function WorkshopRegistrationPage() {
   const [dbGovernorates, setDbGovernorates] = useState<string[]>([]);
   const [existing, setExisting] = useState<{ id: string; name: string } | null>(null);
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
+  const [openingHours, setOpeningHours] = useState(() => formatHours({ days: [true, true, true, true, true, true, false], from: 540, to: 1080, allDay: false }));
+  const photosRef = useRef(photos);
+  photosRef.current = photos;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -32,8 +36,8 @@ export default function WorkshopRegistrationPage() {
     if (user) checkWorkshopStatus().then(setExisting).catch(console.error);
   }, [user]);
 
-  // Free the preview URLs when the photos change or the page closes.
-  useEffect(() => () => photos.forEach(p => URL.revokeObjectURL(p.url)), [photos]);
+  // Free the preview URLs when the page closes (removed photos are freed in removePhoto).
+  useEffect(() => () => photosRef.current.forEach(p => URL.revokeObjectURL(p.url)), []);
 
   const handlePhotoPick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(e.target.files || []);
@@ -59,6 +63,7 @@ export default function WorkshopRegistrationPage() {
   };
 
   const removePhoto = (index: number) => {
+    URL.revokeObjectURL(photos[index].url);
     setPhotos(photos.filter((_, i) => i !== index));
   };
 
@@ -66,6 +71,10 @@ export default function WorkshopRegistrationPage() {
     e.preventDefault();
     if (!user) {
       setError('يجب تسجيل الدخول لتسجيل ورشة');
+      return;
+    }
+    if (!openingHours) {
+      setError('اختر يوم عمل واحداً على الأقل في أوقات العمل');
       return;
     }
 
@@ -85,7 +94,7 @@ export default function WorkshopRegistrationPage() {
       city: text('city'),
       address: text('address'),
       phone: text('phone'),
-      opening_hours: text('opening_hours'),
+      opening_hours: openingHours,
       maps_url: text('maps_url'),
     };
 
@@ -221,9 +230,13 @@ export default function WorkshopRegistrationPage() {
                   <label className="font-label-lg text-label-lg text-on-surface-variant">رقم الهاتف للعملاء</label>
                   <input name="phone" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: 0912345678" type="tel" dir="ltr" />
                 </div>
-                <div className="flex flex-col gap-xs">
+                <div className="flex flex-col gap-xs md:col-span-2">
                   <label className="font-label-lg text-label-lg text-on-surface-variant">أوقات العمل</label>
-                  <input name="opening_hours" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: من 9 صباحاً حتى 6 مساءً" type="text" />
+                  <OpeningHoursPicker
+                    value={openingHours}
+                    onChange={setOpeningHours}
+                    selectClassName="bg-surface border border-border-light rounded-lg px-sm py-1 font-body-md text-body-md focus:border-accent-yellow outline-none"
+                  />
                 </div>
                 <div className="flex flex-col gap-xs md:col-span-2">
                   <label className="font-label-lg text-label-lg text-on-surface-variant flex justify-between">
