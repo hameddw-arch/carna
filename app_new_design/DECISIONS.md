@@ -247,3 +247,14 @@
 - **robots.txt:** لم يكن الملف في git، لأن `.gitignore` في جذر المستودع يتجاهل `*.txt`، فكان الموقع المنشور يأخذ نسخة السكربت التي تسمح بكل شيء. أُضيف استثناء `!public/robots.txt`. الملف يمنع قائمة المواصفات، ومعها `/complete-profile` و`/workshop-registration` و`/account-settings` و`/favorites` و`/subscription`، وكلها صفحات خاصة.
 - **ملفات غير مستخدمة:** حُذفت `AboutCARNAPage.tsx` و`AboutPage.tsx` و`src/data/mock.ts`، لأنه لا يستوردها أي ملف. ما زالت موجودة في تاريخ git.
 - **غير مشمول:** المسار غير المعروف (مثل `/no-such-page`) يرجع 200 من Pages، لأنه SPA fallback، والصفحة تحمل `noindex`. و`og-default.jpg` المستخدمة صورةً افتراضية غير موجودة في `public/` (من مهام P1-15).
+
+## 2026-12-13 — P1-13: الـ PWA
+
+- **خطأ تسجيل الـ SW على الموقع المنشور:** خطأ «An unknown error occurred when fetching the script» يظهر في المتصفح المدمج في تطبيق Claude فقط. المتصفح نفسه يعطي الخطأ ذاته على `squoosh.app`، وهو موقع معروف أن الـ SW فيه يعمل. في Chrome الحقيقي (headless) سُجّل الـ SW على `carna.online` وفُعّل، وصار `controller` غير فارغ بعد التحميل. لذلك لم يكن العطل في `sw.js` ولا في ترويسات Cloudflare: الملف يرجع 200 بنوع `application/javascript`. التفعيل يحتاج نحو 20 ثانية، لأن الـ precache نحو 1MB.
+- **صفحة عدم الاتصال:** كان `navigateFallback: index.html` يعرض هيكل التطبيق دون اتصال، فلم تكن `offline.html` تظهر أبداً. صار التنقل `NetworkOnly` مع `precacheFallback` إلى `offline.html`. ميزة جانبية: `/car/:id` و`/workshop/:id` تصل دائماً إلى الـ Pages Function، فلا يحل محلها `index.html` من الكاش. الثمن: لا يعمل التطبيق دون اتصال، وهذا مطلوب في المواصفات.
+- **ملاحظة:** ‏Pages يحوّل `/offline.html` و`/index.html` إلى المسار بدون امتداد بالرمز 308. ‏Workbox يتبع التحويل ويخزّن الصفحة، وقد اختُبر ذلك فعلاً.
+- **الأيقونات:** ولّدها السكربت `scripts/gen-pwa-icons.mjs` بـ `sharp`، وهي حزمة مثبتة أصلاً لأن `wrangler` يعتمد عليها، فلم تُضف تبعية جديدة. ملفات PNG محفوظة في git، فالبناء لا يحتاج `sharp`. الشعار أسود على خلفية بيضاء. الأيقونة maskable تضع الشعار في 60% من المساحة، داخل المنطقة الآمنة.
+- **نطاق صور R2:** ‏`images.carna.online`، قيمة `R2_PUBLIC_URL` في `workers/wrangler.toml`.
+- أُزيل `<link rel="manifest">` اليدوي من `index.html`، لأن `vite-plugin-pwa` يضيفه، فكان مكرراً.
+- **نافذة التثبيت:** «الزيارة» جلسة متصفح جديدة. عددها محفوظ في `localStorage`، والجلسة الحالية في `sessionStorage`. رفض نافذة المتصفح الأصلية يُعامل كالإغلاق، فلا تعود قبل 30 يوماً.
+- **غير مشمول:** قاعدة `supabase-cache` القديمة (NetworkFirst) تخزّن ردود GET من Supabase، ومنها ردود فيها بيانات المستخدم. لم أغيّرها لأنها خارج نطاق المهمة، لكنها تستحق المراجعة.
