@@ -1,29 +1,66 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchServices, fetchGovernorates } from '../lib/queries/index';
+import { fetchServices, fetchGovernorates, fetchServiceCategories } from '../lib/queries/index';
 import PlansTable from '../components/plans/PlansTable';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { localBusinessSchema } from '../lib/schemas';
 import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 import Icon from '../components/Icon';
+import { SkeletonGrid } from '../components/ui/Skeletons';
+import LoadError from '../components/ui/LoadError';
+import { formatNumber } from '../lib/format';
+
+// P1-04: the directory shows this many rows, then «مشاهدة المزيد» adds the same again.
+const WORKSHOPS_PAGE_SIZE = 12;
 
 export default function WorkshopsDirectoryPage() {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [dbGovernorates, setDbGovernorates] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  // Nothing is selected by default: every active workshop shows until the visitor narrows it.
+  const [city, setCity] = useState('');
+  const [types, setTypes] = useState<Set<string>>(new Set());
+  const [shown, setShown] = useState(WORKSHOPS_PAGE_SIZE);
+
   useEffect(() => {
     setLoading(true);
+    setError(false);
     fetchServices()
       .then(data => setServices(data))
-      .catch(console.error)
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
+  }, [retry]);
 
-    fetchGovernorates().then(data => {
-      setDbGovernorates(data.filter(g => g.is_active).map(g => g.name));
-    }).catch(console.error);
+  // Filter options only; if they fail the list still works, just without that filter.
+  useEffect(() => {
+    fetchGovernorates()
+      .then(data => setDbGovernorates(data.filter(g => g.is_active).map(g => g.name)))
+      .catch(() => setDbGovernorates([]));
+    fetchServiceCategories()
+      .then(data => setCategories(data.map(c => c.name)))
+      .catch(() => setCategories([]));
   }, []);
+
+  const filtered = useMemo(
+    () => services.filter(s => (!city || s.city === city) && (types.size === 0 || types.has(s.category))),
+    [services, city, types],
+  );
+  const featured = services.filter(s => s.subscription_tier === 'premium' || s.subscription_tier === 'حصري');
+
+  const toggleType = (name: string) => {
+    setTypes(prev => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+    setShown(WORKSHOPS_PAGE_SIZE);
+  };
 
   const scrollSlider = (distance: number) => {
     if (sliderRef.current) {
@@ -54,6 +91,7 @@ export default function WorkshopsDirectoryPage() {
       </section>
 
       {/* Featured Workshops Section */}
+      {(loading || featured.length > 0) && (
       <section className="mb-xl">
         <div className="flex justify-between items-center mb-md">
           <h3 className="font-headline-md text-headline-md">ورشات مميزة (Featured)</h3>
@@ -69,9 +107,11 @@ export default function WorkshopsDirectoryPage() {
         
         <div ref={sliderRef} className="flex gap-md overflow-x-auto scrollbar-hide scroll-smooth pb-md px-1">
           {loading ? (
-            <div className="py-md text-center w-full">جاري تحميل الورشات المميزة...</div>
+            Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="min-w-[280px] md:min-w-[320px] h-72 bg-surface-white dark:bg-surface border border-border-light rounded-xl animate-pulse" aria-hidden="true" />
+            ))
           ) : (
-            services.filter(s => s.subscription_tier === 'premium' || s.subscription_tier === 'حصري').map(service => {
+            featured.map(service => {
               const isInspectionCenter = service.category?.includes('فحص') || (service.specialties && service.specialties.includes('فحص فني'));
               return (
               <Link to={`/workshop/${service.id}`} key={service.id} className={`min-w-[280px] md:min-w-[320px] bg-surface-white border ${isInspectionCenter ? 'border-[#2196F3] shadow-[0_0_10px_rgba(33,150,243,0.2)]' : 'border-border-light'} rounded-xl overflow-hidden cursor-pointer active:scale-95 transition-transform block`}>
@@ -110,6 +150,7 @@ export default function WorkshopsDirectoryPage() {
           )}
         </div>
       </section>
+      )}
 
       {/* Sponsorship Banner */}
       <section className="mb-xl">
@@ -135,41 +176,42 @@ export default function WorkshopsDirectoryPage() {
             </h4>
             <div className="mb-md">
               <label className="font-label-lg text-label-lg block mb-sm">المدينة (مدن سوريا)</label>
-              <select className="w-full bg-surface-container-low border-border-light rounded-lg p-sm font-body-sm text-body-sm outline-none focus:border-primary">
-                <option>كل المحافظات</option>
+              <select
+                value={city}
+                onChange={e => { setCity(e.target.value); setShown(WORKSHOPS_PAGE_SIZE); }}
+                className="w-full min-h-11 bg-surface-container-low border-border-light rounded-lg p-sm font-body-sm text-body-sm outline-none focus:border-primary"
+              >
+                <option value="">كل المحافظات</option>
                 {dbGovernorates.map(gov => <option key={gov} value={gov}>{gov}</option>)}
               </select>
             </div>
-            <div className="mb-md">
-              <label className="font-label-lg text-label-lg block mb-sm">نوع الورشة</label>
-              <div className="space-y-sm">
-                <label className="flex items-center gap-xs cursor-pointer group">
-                  <input className="rounded text-primary focus:ring-primary h-4 w-4 border-border-light" type="checkbox" />
-                  <span className="font-body-sm text-body-sm group-hover:text-primary transition-colors">فحص فني</span>
-                </label>
-                <label className="flex items-center gap-xs cursor-pointer group">
-                  <input defaultChecked className="rounded text-primary focus:ring-primary h-4 w-4 border-border-light" type="checkbox" />
-                  <span className="font-body-sm text-body-sm group-hover:text-primary transition-colors">ميكانيك</span>
-                </label>
-                <label className="flex items-center gap-xs cursor-pointer group">
-                  <input className="rounded text-primary focus:ring-primary h-4 w-4 border-border-light" type="checkbox" />
-                  <span className="font-body-sm text-body-sm group-hover:text-primary transition-colors">كهرباء وبرمجة</span>
-                </label>
-                <label className="flex items-center gap-xs cursor-pointer group">
-                  <input className="rounded text-primary focus:ring-primary h-4 w-4 border-border-light" type="checkbox" />
-                  <span className="font-body-sm text-body-sm group-hover:text-primary transition-colors">تجليس ودهان</span>
-                </label>
-                <label className="flex items-center gap-xs cursor-pointer group">
-                  <input className="rounded text-primary focus:ring-primary h-4 w-4 border-border-light" type="checkbox" />
-                  <span className="font-body-sm text-body-sm group-hover:text-primary transition-colors">تصليح هيكل</span>
-                </label>
-                <label className="flex items-center gap-xs cursor-pointer group">
-                  <input className="rounded text-primary focus:ring-primary h-4 w-4 border-border-light" type="checkbox" />
-                  <span className="font-body-sm text-body-sm group-hover:text-primary transition-colors">صيانة سريعة</span>
-                </label>
+            {categories.length > 0 && (
+              <div className="mb-md">
+                <span className="font-label-lg text-label-lg block mb-sm">نوع الورشة</span>
+                <div className="space-y-xs">
+                  {categories.map(name => (
+                    <label key={name} className="flex items-center gap-xs min-h-11 cursor-pointer group">
+                      <input
+                        type="checkbox"
+                        checked={types.has(name)}
+                        onChange={() => toggleType(name)}
+                        className="rounded text-primary focus:ring-primary h-5 w-5 border-border-light"
+                      />
+                      <span className="font-body-sm text-body-sm group-hover:text-primary transition-colors">{name}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
-            </div>
-            <button className="w-full py-sm bg-primary text-on-primary rounded-lg font-label-lg text-label-lg hover:opacity-90 transition-all">تطبيق الفلاتر</button>
+            )}
+            {(city || types.size > 0) && (
+              <button
+                type="button"
+                onClick={() => { setCity(''); setTypes(new Set()); setShown(WORKSHOPS_PAGE_SIZE); }}
+                className="w-full min-h-11 border border-border-light rounded-lg font-label-lg text-label-lg hover:bg-surface-container transition-all"
+              >
+                مسح الفلاتر
+              </button>
+            )}
           </div>
           <div className="bg-surface-container p-md rounded-lg">
             <p className="font-body-sm text-body-sm text-tertiary">هل أنت صاحب ورشة؟</p>
@@ -180,15 +222,19 @@ export default function WorkshopsDirectoryPage() {
         {/* Main List */}
         <div className="lg:col-span-3">
           <div className="flex justify-between items-center mb-md">
-            <h3 className="font-headline-sm text-headline-sm">نتائج البحث ({services.length} ورشة)</h3>
+            <h3 className="font-headline-sm text-headline-sm">
+              نتائج البحث{!loading && !error && ` (${formatNumber(filtered.length)} ورشة)`}
+            </h3>
           </div>
+          {loading ? (
+            <SkeletonGrid workshop className="grid grid-cols-1 md:grid-cols-2 gap-md" />
+          ) : error ? (
+            <LoadError onRetry={() => setRetry(r => r + 1)} />
+          ) : filtered.length === 0 ? (
+            <div className="text-center py-xl text-tertiary font-body-md">لم يتم العثور على ورشات.</div>
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-            {loading ? (
-              <div className="col-span-2 text-center py-xl text-tertiary font-body-md">جاري التحميل...</div>
-            ) : services.length === 0 ? (
-              <div className="col-span-2 text-center py-xl text-tertiary font-body-md">لم يتم العثور على ورشات.</div>
-            ) : (
-              services.map(service => {
+            {filtered.slice(0, shown).map(service => {
                 const isInspectionCenter = service.category?.includes('فحص') || (service.specialties && service.specialties.includes('فحص فني'));
                 return (
                 <Link to={`/workshop/${service.id}`} key={service.id} className={`bg-surface-white border ${isInspectionCenter ? 'border-[#2196F3] shadow-[0_0_10px_rgba(33,150,243,0.2)]' : 'border-border-light'} rounded-lg flex overflow-hidden hover:border-primary transition-all group cursor-pointer h-24 block relative`}>
@@ -231,17 +277,26 @@ export default function WorkshopsDirectoryPage() {
                   </div>
                 </Link>
                 );
-              })
-            )}
+              })}
           </div>
-          
-          <div className="mt-lg flex justify-center gap-sm">
-            <button className="w-10 h-10 flex items-center justify-center bg-primary text-on-primary rounded font-bold">١</button>
-            <button className="w-10 h-10 flex items-center justify-center bg-surface-white border border-border-light rounded hover:bg-surface-container">٢</button>
-            <button className="w-10 h-10 flex items-center justify-center bg-surface-white border border-border-light rounded hover:bg-surface-container">٣</button>
-            <span className="w-10 h-10 flex items-center justify-center">...</span>
-            <button className="w-10 h-10 flex items-center justify-center bg-surface-white border border-border-light rounded hover:bg-surface-container"><Icon name="chevron_left" /></button>
-          </div>
+          )}
+
+          {!loading && !error && filtered.length > 0 && (
+            <div className="mt-lg flex flex-col items-center gap-sm">
+              <p className="font-label-lg text-label-lg text-tertiary">
+                عرض {formatNumber(Math.min(shown, filtered.length))} من أصل {formatNumber(filtered.length)}
+              </p>
+              {shown < filtered.length && (
+                <button
+                  type="button"
+                  onClick={() => setShown(n => n + WORKSHOPS_PAGE_SIZE)}
+                  className="min-h-11 px-xl border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-yellow-500/10 transition-all"
+                >
+                  مشاهدة المزيد
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
