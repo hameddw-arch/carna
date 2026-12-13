@@ -129,7 +129,7 @@ export async function verifyOTP(phone: string, code: string): Promise<AuthUser> 
   // Wait a small bit to allow the database trigger to create the profile row
   await new Promise(resolve => setTimeout(resolve, 500));
 
-  const { data: profile, error: profileErr } = await supabase
+  const { data: profile } = await supabase
     .from('users')
     .select('*')
     .eq('id', data.user.id)

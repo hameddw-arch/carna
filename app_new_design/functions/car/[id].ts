@@ -78,7 +78,6 @@ export const onRequest = async (context: { params: { id: string }; env: Env; req
     <meta name="twitter:title" content="${esc(title)}">
     <meta name="twitter:description" content="${esc(desc)}">
     <meta name="twitter:image" content="${esc(img)}">
-    <meta name="description" content="${esc(desc)}">
     <link rel="canonical" href="${esc(url)}">
     <script type="application/ld+json">${jsonLd}</script>
   `
@@ -86,6 +85,8 @@ export const onRequest = async (context: { params: { id: string }; env: Env; req
   // @ts-expect-error — HTMLRewriter متاح في بيئة Cloudflare Workers
   return new HTMLRewriter()
     .on('title', { element(el: any) { el.setInnerContent(title) } })
+    // Fill the existing default description instead of adding a second one.
+    .on('meta[name="description"]', { element(el: any) { el.setAttribute('content', desc) } })
     .on('head', { element(el: any) { el.append(head, { html: true }) } })
     .transform(shell)
 }

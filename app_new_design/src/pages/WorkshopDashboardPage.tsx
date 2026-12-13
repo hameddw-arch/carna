@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserService, updateService, uploadServiceImage, deleteServiceImage, fetchServiceReviews, replyToReview, fetchGovernorates, fetchServiceCategories, fetchServiceMaxImages, workshopErrorMessage } from '../lib/queries/index';
-import logoDark from '../assets/carna logo.svg';
+import logoDark from '../assets/carna-logo.svg';
 import OpeningHoursPicker from '../components/OpeningHoursPicker';
 import NotificationBell from '../components/NotificationBell';
 import Icon from '../components/Icon';

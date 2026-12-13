@@ -2,8 +2,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CarSearchBox from './CarSearchBox';
 import { useAuth } from '../contexts/AuthContext';
 import { useState, useEffect } from 'react';
-import logoDark from '../assets/carna logo.svg';
-import logoLight from '../assets/carna logo W.svg';
+import logoDark from '../assets/carna-logo.svg';
+import logoLight from '../assets/carna-logo-white.svg';
 import NotificationBell from './NotificationBell';
 import Icon from './Icon';
 
@@ -12,7 +12,8 @@ export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  // Read the theme on the first render so only the right logo is requested.
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
 
   useEffect(() => {
     const isDarkMode = document.documentElement.classList.contains('dark');

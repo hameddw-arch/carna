@@ -27,7 +27,7 @@ async function seedGovernorates() {
 
   try {
     // Check if governorates table exists
-    const { data: existingData, error: selectError } = await supabase
+    const { error: selectError } = await supabase
       .from('governorates')
       .select('name')
       .limit(1)

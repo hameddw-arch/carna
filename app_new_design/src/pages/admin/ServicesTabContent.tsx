@@ -10,8 +10,7 @@ interface ServicesTabContentProps {
 export function ServicesTabContent({
   services,
   onToggleService,
-  onDeleteService,
-  onAddLog
+  onDeleteService
 }: ServicesTabContentProps) {
   return (
     <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden shadow-sm">

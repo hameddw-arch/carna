@@ -2,14 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import { useFavorites } from '../hooks/useFavorites';
-import { useAuth } from '../contexts/AuthContext';
 import { formatKm, formatPrice } from '../lib/format';
 import { fetchListingsByIds } from '../lib/queries/index';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import Icon from '../components/Icon';
 
 export default function FavoritesPage() {
-  const { user } = useAuth();
   const { favorites, removeFavorite } = useFavorites();
   const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
   const [fresh, setFresh] = useState<Map<string, CarCardData>>(new Map());
