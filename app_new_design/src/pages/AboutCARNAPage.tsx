@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePageView } from '../hooks/useAnalytics'
+import Icon from '../components/Icon';
 
 function useInView(ref: React.RefObject<HTMLElement | null>, options = { threshold: 0.1 }) {
   const [isInView, setIsInView] = useState(false)
@@ -171,7 +172,7 @@ export default function AboutCARNAPage() {
                 className="bg-surface-white dark:bg-surface-white p-8 rounded-xl border border-border-light dark:border-border-light hover:shadow-lg dark:hover:shadow-xl transition-all duration-300"
                 style={{ animationDelay: `${idx * 100}ms` }}
               >
-                <span className="material-symbols-outlined text-5xl text-primary dark:text-yellow-400 flex justify-center mb-4">{value.iconName}</span>
+                <Icon name={value.iconName} className="text-5xl text-primary dark:text-yellow-400 mx-auto block mb-4" />
                 <h3 className="font-bold text-lg dark:text-white mb-3">{value.title}</h3>
                 <p className="text-on-surface-variant dark:text-on-surface-variant">{value.desc}</p>
               </div>
@@ -194,7 +195,7 @@ export default function AboutCARNAPage() {
                 style={{ animationDelay: `${idx * 150}ms` }}
               >
                 <div className="flex-shrink-0 md:w-1/4 flex justify-center">
-                  <span className="material-symbols-outlined text-7xl text-primary dark:text-yellow-400">{service.iconName}</span>
+                  <Icon name={service.iconName} className="text-7xl text-primary dark:text-yellow-400" />
                 </div>
                 <div className="flex-1">
                   <h3 className="text-2xl font-bold dark:text-white mb-4">{service.title}</h3>
@@ -212,7 +213,7 @@ export default function AboutCARNAPage() {
           <div className={`grid grid-cols-1 md:grid-cols-3 gap-8 text-center ${statsInView ? 'animate-in' : 'opacity-0'}`}>
             {stats.map((stat, idx) => (
               <div key={idx} style={{ animationDelay: `${idx * 100}ms` }}>
-                <span className="material-symbols-outlined text-5xl text-yellow-400 flex justify-center mb-4">{stat.iconName}</span>
+                <Icon name={stat.iconName} className="text-5xl text-yellow-400 mx-auto block mb-4" />
                 <div className="text-5xl font-bold text-yellow-400 mb-2">{stat.value}</div>
                 <div className="text-lg dark:text-on-surface-variant">{stat.label}</div>
               </div>

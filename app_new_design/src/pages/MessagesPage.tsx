@@ -4,6 +4,7 @@ import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { fetchUserChats, fetchChatMessages, sendMessage, markChatAsRead, chatErrorMessage, MESSAGE_MAX_LENGTH } from '../lib/queries/index';
+import Icon from '../components/Icon';
 
 export default function MessagesPage() {
   const { user } = useAuth();
@@ -180,17 +181,17 @@ export default function MessagesPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <span className="material-symbols-outlined absolute right-4 top-3.5 text-tertiary group-focus-within:text-accent-yellow transition-colors">search</span>
+              <Icon name="search" className="absolute right-4 top-3.5 text-tertiary group-focus-within:text-accent-yellow transition-colors" />
             </div>
           </div>
           
           <div className="flex-grow overflow-y-auto message-scrollbar">
             {loadingChats ? (
-              <div className="flex justify-center p-xl"><span className="material-symbols-outlined animate-spin text-primary text-4xl">progress_activity</span></div>
+              <div className="flex justify-center p-xl"><Icon name="progress_activity" className="animate-spin text-primary text-4xl" /></div>
             ) : chats.length === 0 ? (
               <div className="flex flex-col items-center justify-center p-xl text-center h-full opacity-80">
                 <div className="w-24 h-24 bg-primary-container/30 rounded-full flex items-center justify-center mb-md">
-                  <span className="material-symbols-outlined text-5xl text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>forum</span>
+                  <Icon name="forum" className="text-5xl text-primary" fill />
                 </div>
                 <h3 className="font-bold text-headline-sm text-on-surface mb-xs">لا توجد رسائل بعد</h3>
                 <p className="text-body-md text-tertiary max-w-[250px]">تواصل مع البائعين أو استقبل استفسارات حول إعلاناتك هنا.</p>
@@ -220,7 +221,7 @@ export default function MessagesPage() {
                       <div>
                         <h4 className="font-bold text-label-lg text-on-surface">{chat.other_user?.name || 'مستخدم'}</h4>
                         <div className="flex items-center gap-xs mt-1 bg-surface-container-low px-2 py-1 rounded text-xs w-fit">
-                          <span className="material-symbols-outlined text-[14px] text-tertiary">directions_car</span>
+                          <Icon name="directions_car" className="text-[14px] text-tertiary" />
                           <span className="text-tertiary truncate max-w-[120px] font-medium">{chat.listing_title}</span>
                         </div>
                       </div>
@@ -251,7 +252,7 @@ export default function MessagesPage() {
           {!activeChat ? (
             <div className="text-center relative z-10 flex flex-col items-center opacity-70">
                <div className="w-32 h-32 bg-surface-container-low rounded-full flex items-center justify-center mb-lg shadow-sm">
-                 <span className="material-symbols-outlined text-7xl text-tertiary" style={{ fontVariationSettings: "'FILL' 0, 'wght' 200" }}>chat_bubble</span>
+                 <Icon name="chat_bubble" className="text-7xl text-tertiary" />
                </div>
                <h3 className="font-bold text-display-sm text-tertiary">اختر محادثة للبدء</h3>
                <p className="text-body-lg text-tertiary/70 mt-2">اختر إحدى المحادثات من القائمة الجانبية لعرض الرسائل</p>
@@ -262,7 +263,7 @@ export default function MessagesPage() {
               <header className="p-md bg-surface-white border-b border-border-light flex justify-between items-center z-10 shrink-0 shadow-sm">
                 <div className="flex items-center gap-md">
                   <button className="md:hidden p-2 text-tertiary hover:bg-surface-container-low rounded-full transition-colors" aria-label="رجوع إلى المحادثات" onClick={() => setActiveChat(null)}>
-                    <span className="material-symbols-outlined">arrow_forward</span>
+                    <Icon name="arrow_forward" />
                   </button>
                   <div className="w-12 h-12 rounded-full bg-surface-container-high overflow-hidden shrink-0 flex items-center justify-center text-primary font-bold shadow-sm border border-border-light">
                      {activeChat.other_user?.avatar_url ? (
@@ -289,14 +290,14 @@ export default function MessagesPage() {
 
               {/* Disclaimer Banner */}
               <div className="bg-primary-container/20 border-b border-primary/10 px-md py-sm flex items-center justify-center gap-xs shrink-0 z-10 backdrop-blur-sm">
-                <span className="material-symbols-outlined text-primary text-[16px]">security</span>
+                <Icon name="security" className="text-primary text-[16px]" />
                 <p className="text-[13px] font-medium text-on-surface text-center">تنبيه: كارنا منصة عرض فقط، تأكد من فحص السيارة بنفسك قبل الدفع.</p>
               </div>
 
               {/* Messages Area */}
               <div className="flex-grow overflow-y-auto p-4 md:p-6 space-y-4 message-scrollbar flex flex-col z-10">
                 {loadingMessages ? (
-                  <div className="flex justify-center my-8"><span className="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span></div>
+                  <div className="flex justify-center my-8"><Icon name="progress_activity" className="animate-spin text-primary text-3xl" /></div>
                 ) : (
                   messages.map((msg, idx) => {
                     const isSent = msg.sender_id === user?.id;
@@ -328,9 +329,7 @@ export default function MessagesPage() {
                           <div className="flex items-center gap-1 mt-1.5 px-1 opacity-70">
                             <span className="text-[11px] font-medium">{formatTime(msg.created_at)}</span>
                             {isSent && (
-                              <span className={`material-symbols-outlined text-[14px] ${msg.is_read ? 'text-verification-blue' : ''}`}>
-                                {msg.is_read ? 'done_all' : 'check'}
-                              </span>
+                              <Icon name={msg.is_read ? 'done_all' : 'check'} className={`text-[14px] ${msg.is_read ? 'text-verification-blue' : ''}`} />
                             )}
                           </div>
                         </div>
@@ -366,7 +365,7 @@ export default function MessagesPage() {
                     disabled={!newMessage.trim()}
                     className="w-12 h-12 flex items-center justify-center bg-accent-yellow text-black rounded-full font-bold transition-all hover:scale-105 active:scale-95 shadow-md shrink-0 disabled:opacity-50 disabled:hover:scale-100 disabled:shadow-none"
                   >
-                    <span className="material-symbols-outlined transform rtl:-scale-x-100" style={{ fontVariationSettings: "'FILL' 1" }}>send</span>
+                    <Icon name="send" className="transform rtl:-scale-x-100" fill />
                   </button>
                 </div>
               </footer>

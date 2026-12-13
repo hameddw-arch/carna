@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePageView } from '../hooks/useAnalytics'
+import Icon from '../components/Icon';
 
 function useInView(ref: React.RefObject<HTMLElement | null>, options = { threshold: 0.1 }) {
   const [isInView, setIsInView] = useState(false)
@@ -120,21 +121,21 @@ export default function AboutCARNAPageNew() {
           <h2 className="text-3xl md:text-4xl font-bold text-primary dark:text-yellow-400 mb-12">مهمتنا</h2>
           <div className="grid md:grid-cols-3 gap-8">
             <div className="bg-surface-white dark:bg-surface-white p-8 rounded-xl border border-border-light dark:border-border-light hover:shadow-lg dark:hover:shadow-xl transition-all">
-              <span className="material-symbols-outlined text-5xl text-verification-blue dark:text-yellow-400 flex justify-center mb-4">verified</span>
+              <Icon name="verified" className="text-5xl text-verification-blue dark:text-yellow-400 mx-auto block mb-4" />
               <h3 className="font-bold text-lg dark:text-white mb-3">الشفافية</h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant">
                 نسعى لترسيخ الصدق في التعامل من خلال أنظمة فحص وتوثيق دقيقة تضمن حقوق الجميع.
               </p>
             </div>
             <div className="bg-surface-white dark:bg-surface-white p-8 rounded-xl border border-border-light dark:border-border-light hover:shadow-lg dark:hover:shadow-xl transition-all">
-              <span className="material-symbols-outlined text-5xl text-accent-yellow dark:text-yellow-400 flex justify-center mb-4">bolt</span>
+              <Icon name="bolt" className="text-5xl text-accent-yellow dark:text-yellow-400 mx-auto block mb-4" />
               <h3 className="font-bold text-lg dark:text-white mb-3">السرعة</h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant">
                 منصة تقنية متطورة تتيح لك الوصول إلى ما تحتاجه في ثوانٍ معدودة، سواء كان سيارة أحلامك أو ورشة صيانة.
               </p>
             </div>
             <div className="bg-surface-white dark:bg-surface-white p-8 rounded-xl border border-border-light dark:border-border-light hover:shadow-lg dark:hover:shadow-xl transition-all">
-              <span className="material-symbols-outlined text-5xl text-primary dark:text-yellow-400 flex justify-center mb-4">handshake</span>
+              <Icon name="handshake" className="text-5xl text-primary dark:text-yellow-400 mx-auto block mb-4" />
               <h3 className="font-bold text-lg dark:text-white mb-3">الثقة</h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant">
                 بناء مجتمع آمن يجمع بين أفضل التجار والورشات الموثوقة في جميع أنحاء سوريا.
@@ -159,7 +160,7 @@ export default function AboutCARNAPageNew() {
             </div>
             <div className="flex-1">
               <h3 className="text-2xl font-bold dark:text-white mb-4 flex items-center gap-2">
-                <span className="material-symbols-outlined text-accent-yellow dark:text-yellow-400">directions_car</span>
+                <Icon name="directions_car" className="text-accent-yellow dark:text-yellow-400" />
                 سوق السيارات
               </h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant text-lg">
@@ -179,7 +180,7 @@ export default function AboutCARNAPageNew() {
             </div>
             <div className="flex-1">
               <h3 className="text-2xl font-bold dark:text-white mb-4 flex items-center gap-2">
-                <span className="material-symbols-outlined text-accent-yellow dark:text-yellow-400">handyman</span>
+                <Icon name="handyman" className="text-accent-yellow dark:text-yellow-400" />
                 دليل الورشات
               </h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant text-lg">
@@ -199,7 +200,7 @@ export default function AboutCARNAPageNew() {
             </div>
             <div className="flex-1">
               <h3 className="text-2xl font-bold dark:text-white mb-4 flex items-center gap-2">
-                <span className="material-symbols-outlined text-accent-yellow dark:text-yellow-400">description</span>
+                <Icon name="description" className="text-accent-yellow dark:text-yellow-400" />
                 الشفافية والتوثيق
               </h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant text-lg">

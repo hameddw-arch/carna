@@ -1,3 +1,5 @@
+import Icon from '../../components/Icon';
+
 interface LogsTabContentProps {
   activityLogs: any[];
 }
@@ -19,7 +21,7 @@ export function LogsTabContent({ activityLogs }: LogsTabContentProps) {
             return (
               <div key={log.id} className={`p-md flex gap-md ${bgColor}`}>
                 <div className={`p-2 rounded-lg ${iconColor}`}>
-                  <span className="material-symbols-outlined text-lg">{log.icon}</span>
+                  <Icon name={log.icon} className="text-lg" />
                 </div>
                 <div className="flex-grow">
                   <p className="font-label-lg font-bold">{log.action}</p>

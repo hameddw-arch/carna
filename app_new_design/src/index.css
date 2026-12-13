@@ -174,15 +174,14 @@
     -webkit-font-smoothing: antialiased;
   }
 }
-@layer utilities {
-  .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+/* P1-11: lucide icons (src/components/Icon.tsx). Size follows font-size, so
+   text-[20px] and similar utilities still set it; 24px when none is given. */
+@layer components {
+  .icon {
+      font-size: 24px;
       display: inline-block;
-      line-height: 1;
       vertical-align: middle;
-  }
-  .material-symbols-outlined.fill {
-      font-variation-settings: 'FILL' 1;
+      flex-shrink: 0;
   }
 }
 ::-webkit-scrollbar { width: 6px; }

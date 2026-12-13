@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { updateUserProfile, uploadAvatar, deactivateMyAccount, setMyPhone, toLocalPhone } from '../lib/queries/index';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from "react-router-dom";
+import Icon from '../components/Icon';
 
 export default function AccountSettingsPage() {
   const { user, setUser, loading, logout } = useAuth();
@@ -151,7 +152,7 @@ export default function AccountSettingsPage() {
             {/* 1. Profile Section */}
             <section className="bg-surface-white border border-border-light rounded-xl p-md">
               <div className="flex items-center gap-md mb-lg">
-                <span className="material-symbols-outlined text-primary text-3xl">account_circle</span>
+                <Icon name="account_circle" className="text-primary text-3xl" />
                 <h2 className="font-headline-sm text-headline-sm">الملف الشخصي</h2>
               </div>
               <div className="flex flex-col md:flex-row gap-lg">
@@ -160,16 +161,16 @@ export default function AccountSettingsPage() {
                     <img alt="صورة الملف الشخصي" className={`w-full h-full object-cover rounded-full border-2 border-border-light transition-opacity ${isUploadingAvatar ? 'opacity-50' : 'group-hover:opacity-75'}`} src={user.avatar_url} />
                   ) : (
                     <div className={`w-full h-full bg-surface-container rounded-full border-2 border-border-light flex items-center justify-center text-primary transition-opacity ${isUploadingAvatar ? 'opacity-50' : 'group-hover:opacity-75'}`}>
-                      <span className="material-symbols-outlined text-[64px]">person</span>
+                      <Icon name="person" className="text-[64px]" />
                     </div>
                   )}
                   {isUploadingAvatar ? (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full">
-                      <span className="material-symbols-outlined text-white animate-spin">progress_activity</span>
+                      <Icon name="progress_activity" className="text-white animate-spin" />
                     </div>
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 rounded-full">
-                      <span className="material-symbols-outlined text-white">edit</span>
+                      <Icon name="edit" className="text-white" />
                     </div>
                   )}
                   <input 
@@ -194,7 +195,7 @@ export default function AccountSettingsPage() {
                     <label className="font-label-lg text-label-lg text-text-muted">البريد الإلكتروني</label>
                     <div className="relative transition-transform duration-200 focus-within:scale-[1.01]">
                       <input className="w-full border border-border-light bg-surface-container-low rounded-lg px-sm py-xs font-body-md text-text-muted cursor-not-allowed" disabled type="email" value={user.email || ''} />
-                      <span className="absolute left-3 top-2.5 material-symbols-outlined text-verification-blue text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+                      <Icon name="verified" className="absolute left-3 top-2.5 text-verification-blue text-sm" fill />
                     </div>
                   </div>
                   <div className="flex flex-col gap-xs group">
@@ -224,7 +225,7 @@ export default function AccountSettingsPage() {
             {/* 2. Security Section */}
             <section className="bg-surface-white border border-border-light rounded-xl p-md">
               <div className="flex items-center gap-md mb-lg">
-                <span className="material-symbols-outlined text-primary text-3xl">security</span>
+                <Icon name="security" className="text-primary text-3xl" />
                 <h2 className="font-headline-sm text-headline-sm">الأمان وكلمة المرور</h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
@@ -264,7 +265,7 @@ export default function AccountSettingsPage() {
             {/* 3. Notifications Section */}
             <section className="bg-surface-white border border-border-light rounded-xl p-md">
               <div className="flex items-center gap-md mb-lg">
-                <span className="material-symbols-outlined text-primary text-3xl">notifications_active</span>
+                <Icon name="notifications_active" className="text-primary text-3xl" />
                 <h2 className="font-headline-sm text-headline-sm">التنبيهات</h2>
               </div>
               <div className="divide-y divide-border-light">
@@ -304,14 +305,14 @@ export default function AccountSettingsPage() {
             {/* 4. Social Accounts */}
             <section className="bg-surface-white border border-border-light rounded-xl p-md">
               <div className="flex items-center gap-md mb-lg">
-                <span className="material-symbols-outlined text-primary text-3xl">share</span>
+                <Icon name="share" className="text-primary text-3xl" />
                 <h2 className="font-headline-sm text-headline-sm">الحسابات المرتبطة</h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
                 <div className="flex items-center justify-between p-sm border border-border-light rounded-lg">
                   <div className="flex items-center gap-sm">
                     <div className="w-10 h-10 bg-blue-50 flex items-center justify-center rounded-lg">
-                      <span className="material-symbols-outlined text-blue-600">social_leaderboard</span>
+                      <Icon name="social_leaderboard" className="text-blue-600" />
                     </div>
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">فيسبوك</p>
@@ -323,7 +324,7 @@ export default function AccountSettingsPage() {
                 <div className="flex items-center justify-between p-sm border border-border-light rounded-lg">
                   <div className="flex items-center gap-sm">
                     <div className="w-10 h-10 bg-red-50 flex items-center justify-center rounded-lg">
-                      <span className="material-symbols-outlined text-red-600">mail</span>
+                      <Icon name="mail" className="text-red-600" />
                     </div>
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">جوجل</p>
@@ -338,7 +339,7 @@ export default function AccountSettingsPage() {
             {/* 5. Account Management */}
             <section className="bg-surface-white border border-error/20 rounded-xl p-md">
               <div className="flex items-center gap-md mb-lg">
-                <span className="material-symbols-outlined text-error text-3xl">no_accounts</span>
+                <Icon name="no_accounts" className="text-error text-3xl" />
                 <h2 className="font-headline-sm text-headline-sm text-error">إدارة الحساب</h2>
               </div>
               <div className="bg-error-container/20 p-md rounded-lg mb-md">
@@ -369,7 +370,7 @@ export default function AccountSettingsPage() {
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-md">
             <div className="bg-surface-white rounded-2xl p-xl max-w-sm w-full">
               <div className="w-16 h-16 bg-error-container/20 text-error rounded-full flex items-center justify-center mx-auto mb-md">
-                <span className="material-symbols-outlined text-[32px]">warning</span>
+                <Icon name="warning" className="text-[32px]" />
               </div>
               <h3 className="font-headline-sm text-headline-sm font-bold text-center mb-sm">تأكيد إغلاق الحساب</h3>
               <p className="text-body-md text-tertiary text-center mb-lg">

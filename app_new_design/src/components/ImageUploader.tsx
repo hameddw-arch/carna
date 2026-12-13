@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import { uploadImage, validateImage, fileToBase64, deleteImage } from '../lib/imageUpload'
+import Icon from './Icon';
 
 interface ImageUploaderProps {
   onImageUpload: (url: string, key?: string) => void
@@ -114,7 +115,7 @@ export default function ImageUploader({
           />
 
           <div className="flex flex-col items-center gap-sm">
-            <span className="material-symbols-outlined text-3xl text-tertiary">cloud_upload</span>
+            <Icon name="cloud_upload" className="text-3xl text-tertiary" />
             <div>
               <p className="font-label-lg text-label-lg text-text-primary">
                 {uploading ? 'جارٍ الرفع...' : 'اضغط أو أفلت الصور هنا'}
@@ -156,14 +157,14 @@ export default function ImageUploader({
                   className="absolute top-1 end-1 bg-error text-on-error rounded-full p-1 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-opacity"
                   title="حذف الصورة"
                 >
-                  <span className="material-symbols-outlined text-lg">close</span>
+                  <Icon name="close" className="text-lg" />
                 </button>
 
                 {/* Loading Indicator */}
                 {uploading && (
                   <div className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center">
                     <div className="animate-spin">
-                      <span className="material-symbols-outlined text-white">hourglass_empty</span>
+                      <Icon name="hourglass_empty" className="text-white" />
                     </div>
                   </div>
                 )}

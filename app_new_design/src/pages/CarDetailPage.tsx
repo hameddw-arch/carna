@@ -16,6 +16,7 @@ import {
   PLATE_TYPE_LABELS,
   labelOf,
 } from '../lib/listingFields';
+import Icon from '../components/Icon';
 
 export default function CarDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -232,7 +233,7 @@ export default function CarDetailPage() {
             {/* Safety Tips */}
             <section className="bg-surface-container-low border border-border-light rounded-lg p-md">
               <div className="flex items-center gap-xs mb-sm">
-                <span className="material-symbols-outlined text-verification-blue">shield</span>
+                <Icon name="shield" className="text-verification-blue" />
                 <h3 className="font-headline-sm text-headline-sm">نصائح الأمان</h3>
               </div>
               <ul className="space-y-xs list-disc pr-md font-body-sm text-body-sm text-on-surface-variant">
@@ -252,12 +253,12 @@ export default function CarDetailPage() {
               <div className="flex justify-between items-start mb-sm">
                 {listing.inspected_at ? (
                   <span className="bg-secondary-container text-on-secondary-container px-xs py-1 rounded font-label-sm text-label-sm flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+                    <Icon name="verified" className="text-[16px]" fill />
                     مفحوصة
                   </span>
                 ) : <span />}
                 <button className="text-text-muted hover:text-error transition-colors flex items-center gap-1 font-label-sm text-label-sm">
-                  <span className="material-symbols-outlined text-[18px]">report</span>
+                  <Icon name="report" className="text-[18px]" />
                   تبليغ عن الإعلان
                 </button>
               </div>
@@ -276,7 +277,7 @@ export default function CarDetailPage() {
                 </div>
               )}
               <div className="flex items-center gap-xs mb-lg text-text-muted font-body-sm text-body-sm">
-                <span className="material-symbols-outlined text-[16px]">visibility</span>
+                <Icon name="visibility" className="text-[16px]" />
                 <span>{listing.views || 0} عرض</span>
               </div>
               
@@ -298,7 +299,7 @@ export default function CarDetailPage() {
               <h3 className="font-label-sm text-label-sm text-text-muted mb-md">معلومات البائع</h3>
               <div className="flex items-center gap-md mb-md">
                 <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center">
-                  <span className="material-symbols-outlined text-on-surface-variant">person</span>
+                  <Icon name="person" className="text-on-surface-variant" />
                 </div>
                 <div>
                   <p className="font-headline-sm text-headline-sm font-bold">{listing.users?.name || 'مالك خاص'}</p>
@@ -308,7 +309,7 @@ export default function CarDetailPage() {
                 </div>
               </div>
               <div className="flex items-center gap-xs text-text-muted font-body-sm text-body-sm">
-                <span className="material-symbols-outlined text-[16px]">calendar_today</span>
+                <Icon name="calendar_today" className="text-[16px]" />
                 {listing.users?.created_at ? `عضو منذ ${new Date(listing.users.created_at).getFullYear()}` : 'عضو في كارنا'}
               </div>
             </section>

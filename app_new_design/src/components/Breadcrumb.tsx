@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Icon from './Icon';
 
 interface BreadcrumbItem {
   label: string
@@ -38,7 +39,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
               <span className="text-text-primary">{item.label}</span>
             )}
             {idx < items.length - 1 && (
-              <span className="material-symbols-outlined text-[16px]">chevron_left</span>
+              <Icon name="chevron_left" className="text-[16px]" />
             )}
           </div>
         ))}

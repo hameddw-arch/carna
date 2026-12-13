@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { requestWalletTopup } from '../lib/queries/transactions';
 import { useSiteSettings, type PaymentMethod } from '../hooks/useSiteSettings';
+import Icon from '../components/Icon';
 
 // Top-up methods and their numbers come from system_settings.payment_methods
 // (P1-06). These names only label old transactions; they carry no numbers.
@@ -89,7 +90,7 @@ export default function WalletPage() {
         <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
           <div className="flex items-center gap-xs text-tertiary mb-sm font-label-sm">
             <Link to="/dashboard" className="hover:text-primary transition-colors">حسابي</Link>
-            <span className="material-symbols-outlined text-[14px]">chevron_left</span>
+            <Icon name="chevron_left" className="text-[14px]" />
             <span className="text-on-surface">محفظتي</span>
           </div>
           <h1 className="font-headline-lg text-headline-lg font-black text-on-surface mb-sm">المحفظة الإلكترونية</h1>
@@ -111,7 +112,7 @@ export default function WalletPage() {
           {/* Information Banner */}
           <div className="bg-primary-container/10 border border-primary-container/30 rounded-xl p-md flex gap-md items-start">
             <div className="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined">lightbulb</span>
+              <Icon name="lightbulb" />
             </div>
             <div>
               <h3 className="font-label-lg font-bold text-on-surface mb-xs">ما هي فائدة رصيد المحفظة؟</h3>
@@ -135,9 +136,7 @@ export default function WalletPage() {
                       tx.type === 'credit' ? 'bg-green-50 text-green-600' :
                       tx.type === 'pending' ? 'bg-orange-50 text-orange-500' : 'bg-red-50 text-red-600'
                     }`}>
-                      <span className="material-symbols-outlined">
-                        {tx.type === 'credit' ? 'call_received' : tx.type === 'pending' ? 'hourglass_empty' : 'call_made'}
-                      </span>
+                      <Icon name={tx.type === 'credit' ? 'call_received' : tx.type === 'pending' ? 'hourglass_empty' : 'call_made'} />
                     </div>
                     <div>
                       <h4 className="font-label-lg text-label-lg font-bold text-on-surface">{txTitle(tx, methods)}</h4>
@@ -166,7 +165,7 @@ export default function WalletPage() {
             {sent ? (
               <div className="text-center py-lg flex flex-col items-center gap-md">
                 <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center text-green-600">
-                  <span className="material-symbols-outlined text-[32px]">check_circle</span>
+                  <Icon name="check_circle" className="text-[32px]" />
                 </div>
                 <div>
                   <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface mb-xs">تم إرسال طلب الشحن بنجاح</h3>
@@ -177,7 +176,7 @@ export default function WalletPage() {
             ) : (
               <>
                 <div className="flex items-center gap-xs text-primary mb-xs">
-                  <span className="material-symbols-outlined">add_circle</span>
+                  <Icon name="add_circle" />
                   <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">شحن المحفظة</h2>
                 </div>
 
@@ -196,7 +195,7 @@ export default function WalletPage() {
                           <span className="text-[20px]">{m.icon}</span>
                           <span className={`font-label-md text-label-md ${selectedMethod?.id === m.id ? 'font-bold text-on-surface' : 'text-tertiary'}`}>{m.name}</span>
                         </div>
-                        {selectedMethod?.id === m.id && <span className="material-symbols-outlined text-accent-yellow text-[18px]">check_circle</span>}
+                        {selectedMethod?.id === m.id && <Icon name="check_circle" className="text-accent-yellow text-[18px]" />}
                       </button>
                     ))}
                   </div>
@@ -206,7 +205,7 @@ export default function WalletPage() {
                   <div className="font-label-sm text-label-sm font-bold text-tertiary mb-xs">تعليمات التحويل:</div>
                   <pre className="font-body-sm text-body-sm text-on-surface whitespace-pre-wrap font-sans">{selectedMethod.instructions}</pre>
                   <button onClick={() => copy(selectedMethod.instructions)} className="mt-sm flex items-center gap-xs text-primary font-label-sm hover:underline">
-                    <span className="material-symbols-outlined text-[16px]">{copied ? 'done' : 'content_copy'}</span>
+                    <Icon name={copied ? 'done' : 'content_copy'} className="text-[16px]" />
                     {copied ? 'تم نسخ التعليمات' : 'نسخ التعليمات'}
                   </button>
                 </div>
@@ -224,7 +223,7 @@ export default function WalletPage() {
                 </div>
 
                 <button onClick={requestTopup} disabled={sending} className="w-full bg-accent-yellow text-black font-label-lg text-label-lg font-bold py-md rounded-lg shadow-sm hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-sm disabled:opacity-70">
-                  {sending ? <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span> : <span className="material-symbols-outlined text-[20px]">send</span>}
+                  {sending ? <Icon name="progress_activity" className="animate-spin text-[20px]" /> : <Icon name="send" className="text-[20px]" />}
                   إرسال طلب الشحن
                 </button>
                 <p className="text-[12px] text-tertiary text-center leading-relaxed">

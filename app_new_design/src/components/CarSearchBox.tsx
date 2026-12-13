@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import Icon from './Icon';
 
 interface CarSearchBoxProps {
   className?: string;
@@ -48,7 +49,7 @@ export default function CarSearchBox({ className = '', onSearch }: CarSearchBoxP
         aria-label="بحث"
         className="absolute inset-y-0 end-0 w-10 flex items-center justify-center text-text-muted dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400"
       >
-        <span className="material-symbols-outlined text-[20px]">search</span>
+        <Icon name="search" className="text-[20px]" />
       </button>
     </form>
   );

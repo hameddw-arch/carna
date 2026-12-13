@@ -5,6 +5,7 @@ import { insertService, fetchGovernorates, uploadServiceImage, checkWorkshopStat
 import SEO from '../components/SEO';
 import OpeningHoursPicker from '../components/OpeningHoursPicker';
 import { formatHours } from '../lib/openingHours';
+import Icon from '../components/Icon';
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -167,7 +168,7 @@ export default function WorkshopRegistrationPage() {
         <div className="bg-background min-h-screen">
         <main className="mt-24 mb-16 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full flex flex-col gap-lg">
           <div className="bg-verification-blue/10 border border-verification-blue rounded-xl p-xl flex flex-col items-center justify-center text-center py-20">
-            <span className="material-symbols-outlined text-[64px] text-verification-blue mb-md">check_circle</span>
+            <Icon name="check_circle" className="text-[64px] text-verification-blue mb-md" />
             <h2 className="font-headline-md text-headline-md text-primary mb-sm font-bold">تم إرسال طلب تسجيل الورشة بنجاح!</h2>
             <p className="font-body-md text-body-md text-on-surface-variant">سيقوم فريقنا بمراجعة طلبك، وستظهر ورشتك في الدليل بعد الموافقة. يمكنك متابعة الطلب من لوحة الورشة.</p>
             {photoWarning && <p className="font-body-md text-body-md text-error mt-sm">{photoWarning}</p>}
@@ -183,7 +184,7 @@ export default function WorkshopRegistrationPage() {
       <div className="bg-background min-h-screen">
         <main className="mt-24 mb-16 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full">
           <div className="bg-surface-white border border-border-light rounded-xl p-xl flex flex-col items-center text-center gap-sm py-20">
-            <span className="material-symbols-outlined text-[64px] text-primary">storefront</span>
+            <Icon name="storefront" className="text-[64px] text-primary" />
             <h2 className="font-headline-md text-headline-md text-on-surface font-bold">لديك ورشة مسجلة: {existing.name}</h2>
             <p className="font-body-md text-body-md text-on-surface-variant">يمكنك تعديل بياناتها وصورها ومتابعة حالة الطلب من لوحة الورشة.</p>
             <Link to="/workshop-admin" className="mt-sm bg-accent-yellow text-black font-bold px-lg py-sm rounded-lg hover:brightness-105">الذهاب إلى لوحة الورشة</Link>
@@ -218,7 +219,7 @@ export default function WorkshopRegistrationPage() {
             {/* Basic Info */}
             <div className="bg-surface-white border border-border-light rounded-xl p-lg flex flex-col gap-md">
               <div className="flex items-center gap-xs text-primary">
-                <span className="material-symbols-outlined">storefront</span>
+                <Icon name="storefront" />
                 <h2 className="font-headline-sm text-headline-sm">معلومات الورشة</h2>
               </div>
               <div className="grid grid-cols-1 gap-md">
@@ -243,7 +244,7 @@ export default function WorkshopRegistrationPage() {
             {/* Location & Contact */}
             <div className="bg-surface-white border border-border-light rounded-xl p-lg flex flex-col gap-md">
               <div className="flex items-center gap-xs text-primary">
-                <span className="material-symbols-outlined">location_on</span>
+                <Icon name="location_on" />
                 <h2 className="font-headline-sm text-headline-sm">الموقع والتواصل</h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
@@ -283,7 +284,7 @@ export default function WorkshopRegistrationPage() {
             {/* Photos */}
             <div className="bg-surface-white border border-border-light rounded-xl p-lg flex flex-col gap-md">
               <div className="flex items-center gap-xs text-primary">
-                <span className="material-symbols-outlined">photo_camera</span>
+                <Icon name="photo_camera" />
                 <h2 className="font-headline-sm text-headline-sm">صور الورشة</h2>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant">{MAX_PHOTOS === 1 ? 'أضف صورة واحدة' : `أضف حتى ${MAX_PHOTOS} صور`} (JPG أو PNG أو WEBP، حتى 5 ميغابايت للصورة). الصورة الأولى هي الغلاف. اختياري، ويمكنك إضافة المزيد بعد ترقية الباقة.</p>
@@ -293,13 +294,13 @@ export default function WorkshopRegistrationPage() {
                     <img src={p.url} alt={`صورة ${i + 1}`} className="w-full h-full object-cover" />
                     {i === 0 && <span className="absolute top-1 right-1 bg-primary text-white text-[10px] px-2 py-0.5 rounded">الغلاف</span>}
                     <button type="button" onClick={() => removePhoto(i)} aria-label="حذف الصورة" className="absolute top-1 left-1 w-7 h-7 rounded-full bg-error text-white flex items-center justify-center shadow">
-                      <span className="material-symbols-outlined text-[16px]">close</span>
+                      <Icon name="close" className="text-[16px]" />
                     </button>
                   </div>
                 ))}
                 {photos.length < MAX_PHOTOS && (
                   <button type="button" onClick={() => fileInputRef.current?.click()} className="aspect-square bg-surface-container-low border-2 border-dashed border-outline-variant rounded-lg flex flex-col items-center justify-center hover:border-accent-yellow transition-all gap-xs">
-                    <span className="material-symbols-outlined text-outline text-[32px]">add_a_photo</span>
+                    <Icon name="add_a_photo" className="text-outline text-[32px]" />
                     <span className="font-label-sm text-label-sm text-on-surface-variant">{photos.length === 0 ? 'صورة الواجهة' : 'إضافة صورة'}</span>
                   </button>
                 )}
@@ -312,7 +313,7 @@ export default function WorkshopRegistrationPage() {
           <div className="lg:col-span-4 flex flex-col gap-lg">
             <div className="bg-surface-white border border-border-light rounded-xl p-lg flex flex-col gap-md sticky top-24">
               <div className="flex items-center gap-xs text-primary">
-                <span className="material-symbols-outlined">workspace_premium</span>
+                <Icon name="workspace_premium" />
                 <h2 className="font-headline-sm text-headline-sm">باقة الاشتراك</h2>
               </div>
               <div className="flex flex-col gap-sm">
@@ -329,7 +330,7 @@ export default function WorkshopRegistrationPage() {
                 <button disabled={isSubmitting} className="w-full bg-accent-yellow text-black font-headline-sm text-headline-sm py-sm rounded-lg shadow-sm hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70" type="submit">
                   {isSubmitting ? (
                     <>
-                      <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+                      <Icon name="progress_activity" className="animate-spin text-[20px]" />
                       جاري الإرسال...
                     </>
                   ) : (

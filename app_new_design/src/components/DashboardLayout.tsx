@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { checkWorkshopStatus } from '../lib/queries/index';
+import Icon from './Icon';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -51,7 +52,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               {user?.avatar_url ? (
                 <img alt={user.name || 'مستخدم'} className="w-full h-full object-cover" src={user.avatar_url} />
               ) : (
-                <span className="material-symbols-outlined text-[24px]">person</span>
+                <Icon name="person" className="text-[24px]" />
               )}
             </div>
             <div>
@@ -76,7 +77,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     : 'text-tertiary hover:bg-surface-container-high'
                 }`}
               >
-                <span className="material-symbols-outlined" style={active ? { fontVariationSettings: "'FILL' 1" } : {}}>{item.icon}</span>
+                <Icon name={item.icon} fill={active} />
                 {item.label}
               </Link>
             );
@@ -86,7 +87,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               onClick={handleLogout} 
               className="flex items-center gap-3 text-error px-4 py-3 mt-4 font-label-lg text-label-lg hover:bg-error-container/50 transition-all duration-200 w-full text-right"
             >
-              <span className="material-symbols-outlined">logout</span>
+              <Icon name="logout" />
               تسجيل الخروج
             </button>
           </div>
@@ -108,7 +109,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   : 'text-tertiary hover:bg-surface-container border-transparent'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]" style={active ? { fontVariationSettings: "'FILL' 1" } : {}}>{item.icon}</span>
+              <Icon name={item.icon} className="text-[18px]" fill={active} />
               {item.label}
             </Link>
           );
@@ -118,7 +119,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           onClick={handleLogout}
           className="whitespace-nowrap flex items-center gap-1 text-error font-bold hover:bg-error-container/20 px-4 py-2 rounded-full border border-transparent transition-colors"
         >
-          <span className="material-symbols-outlined text-[18px]">logout</span>
+          <Icon name="logout" className="text-[18px]" />
           خروج
         </button>
       </nav>

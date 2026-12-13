@@ -1,3 +1,5 @@
+import Icon from '../../components/Icon';
+
 interface ReviewsTabContentProps {
   reviews: any[];
   onDeleteReview: (id: string) => void;
@@ -24,9 +26,7 @@ export function ReviewsTabContent({ reviews, onDeleteReview }: ReviewsTabContent
                 </div>
                 <div className="flex items-center gap-1">
                   {[...Array(5)].map((_, i) => (
-                    <span key={i} className={`material-symbols-outlined text-sm ${i < review.rating ? 'text-yellow-500' : 'text-gray-300'}`}>
-                      star
-                    </span>
+                    <Icon name="star" className={`text-sm ${i < review.rating ? 'text-yellow-500' : 'text-gray-300'}`} key={i} />
                   ))}
                 </div>
               </div>
@@ -38,7 +38,7 @@ export function ReviewsTabContent({ reviews, onDeleteReview }: ReviewsTabContent
                   className="p-1 text-tertiary hover:text-error transition-colors"
                   title="حذف"
                 >
-                  <span className="material-symbols-outlined text-sm">delete</span>
+                  <Icon name="delete" className="text-sm" />
                 </button>
               </div>
             </div>

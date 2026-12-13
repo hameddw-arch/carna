@@ -4,6 +4,7 @@ import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserListings, deleteListing, updateListingStatus } from '../lib/queries/index';
 import { formatKm, formatPrice } from '../lib/format';
+import Icon from '../components/Icon';
 
 export default function UserDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -95,7 +96,7 @@ export default function UserDashboard() {
             <p className="text-tertiary font-body-md">إدارة وتتبع أداء سياراتك المعروضة للبيع</p>
           </div>
           <Link to="/post-ad" className="flex items-center gap-xs bg-primary-container text-on-primary-container px-lg py-md rounded-lg font-label-lg font-bold transition-all active:scale-95 shadow-sm">
-            <span className="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+            <Icon name="add_circle" />
             أضف إعلان جديد
           </Link>
         </div>
@@ -108,7 +109,7 @@ export default function UserDashboard() {
               <h4 className="text-headline-md font-black text-on-surface">{activeCount}</h4>
             </div>
             <div className="w-12 h-12 rounded-lg bg-success-container flex items-center justify-center text-on-success-container">
-              <span className="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+              <Icon name="check_circle" />
             </div>
           </div>
           <div className="bg-surface-white border border-border-light rounded-xl p-md flex items-center justify-between">
@@ -117,7 +118,7 @@ export default function UserDashboard() {
               <h4 className="text-headline-md font-black text-on-surface">{soldCount}</h4>
             </div>
             <div className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-tertiary">
-              <span className="material-symbols-outlined" data-icon="draft">draft</span>
+              <Icon name="draft" />
             </div>
           </div>
           <div className="bg-surface-white border border-border-light rounded-xl p-md flex items-center justify-between">
@@ -126,7 +127,7 @@ export default function UserDashboard() {
               <h4 className="text-headline-md font-black text-on-surface">{totalViews || 0}</h4>
             </div>
             <div className="w-12 h-12 rounded-lg bg-secondary-container/10 flex items-center justify-center text-secondary-bright">
-              <span className="material-symbols-outlined" data-icon="visibility">visibility</span>
+              <Icon name="visibility" />
             </div>
           </div>
         </div>
@@ -154,7 +155,7 @@ export default function UserDashboard() {
             </button>
           </div>
           <div className="flex items-center gap-xs text-tertiary cursor-pointer hover:text-on-surface transition-colors">
-            <span className="material-symbols-outlined text-[20px]" data-icon="filter_list">filter_list</span>
+            <Icon name="filter_list" className="text-[20px]" />
             <span className="font-label-sm">تصفية</span>
           </div>
         </div>
@@ -193,9 +194,9 @@ export default function UserDashboard() {
                         </span>
                       </div>
                       <div className={`flex items-center gap-md font-body-sm mb-md ${listing.status === 'sold' ? 'text-tertiary/60' : 'text-tertiary'}`}>
-                        <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">calendar_today</span> {listing.year}</span>
-                        <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">speed</span> {formatKm(listing.km)}</span>
-                        <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">location_on</span> {listing.city}</span>
+                        <span className="flex items-center gap-1"><Icon name="calendar_today" className="text-[16px]" /> {listing.year}</span>
+                        <span className="flex items-center gap-1"><Icon name="speed" className="text-[16px]" /> {formatKm(listing.km)}</span>
+                        <span className="flex items-center gap-1"><Icon name="location_on" className="text-[16px]" /> {listing.city}</span>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-sm pt-md border-t border-border-light">
@@ -204,12 +205,12 @@ export default function UserDashboard() {
                       </span>
                       <div className="flex flex-wrap gap-xs mt-2 sm:mt-0">
                         <Link to={`/car/${listing.id}`} className="flex items-center gap-1 px-md py-xs border border-border-light rounded-lg hover:bg-surface-container transition-all">
-                          <span className="material-symbols-outlined text-[18px]">visibility</span>
+                          <Icon name="visibility" className="text-[18px]" />
                           عرض التفاصيل
                         </Link>
                         {listing.status === 'active' && (
                           <Link to={`/edit-ad/${listing.id}`} className="flex items-center gap-1 px-md py-xs border border-border-light rounded-lg hover:bg-surface-container transition-all">
-                            <span className="material-symbols-outlined text-[18px]">edit</span>
+                            <Icon name="edit" className="text-[18px]" />
                             تعديل
                           </Link>
                         )}
@@ -219,7 +220,7 @@ export default function UserDashboard() {
                             onClick={() => handleMarkSold(listing.id)}
                             className="flex items-center gap-1 px-md py-xs border border-border-light rounded-lg transition-all hover:bg-tertiary hover:text-white"
                           >
-                            <span className="material-symbols-outlined text-[18px]">sell</span>
+                            <Icon name="sell" className="text-[18px]" />
                             تحديد كمباع
                           </button>
                         )}
@@ -229,7 +230,7 @@ export default function UserDashboard() {
                           className="flex items-center justify-center w-10 h-10 border border-border-light rounded-lg text-error hover:bg-error-container/20 transition-all"
                           title="حذف"
                         >
-                          <span className="material-symbols-outlined text-[20px]">delete</span>
+                          <Icon name="delete" className="text-[20px]" />
                         </button>
                       </div>
                     </div>
@@ -246,12 +247,12 @@ export default function UserDashboard() {
                   >
                     {loadingMore ? (
                       <>
-                        <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+                        <Icon name="progress_activity" className="animate-spin text-[20px]" />
                         جاري التحميل...
                       </>
                     ) : (
                       <>
-                        <span className="material-symbols-outlined text-[20px]">expand_more</span>
+                        <Icon name="expand_more" className="text-[20px]" />
                         عرض المزيد
                       </>
                     )}

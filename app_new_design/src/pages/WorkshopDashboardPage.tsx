@@ -5,6 +5,7 @@ import { fetchUserService, updateService, uploadServiceImage, deleteServiceImage
 import logoDark from '../assets/carna logo.svg';
 import OpeningHoursPicker from '../components/OpeningHoursPicker';
 import NotificationBell from '../components/NotificationBell';
+import Icon from '../components/Icon';
 
 export default function WorkshopDashboardPage() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -202,7 +203,7 @@ export default function WorkshopDashboardPage() {
     return (
       <div className="bg-background min-h-screen flex items-center justify-center p-xl rtl">
         <div className="bg-surface-white border border-border-light rounded-xl p-xl text-center flex flex-col items-center gap-sm max-w-md">
-          <span className="material-symbols-outlined text-[56px] text-primary">storefront</span>
+          <Icon name="storefront" className="text-[56px] text-primary" />
           <h1 className="font-headline-md text-headline-md text-on-surface font-bold">لا توجد ورشة مسجلة على حسابك</h1>
           <p className="font-body-md text-body-md text-on-surface-variant">سجّل ورشتك لتظهر في دليل الورشات بعد موافقة فريق كارنا.</p>
           <Link to="/workshop-registration" className="mt-sm bg-accent-yellow text-black font-bold px-lg py-sm rounded-lg hover:brightness-105">تسجيل ورشة</Link>
@@ -234,14 +235,14 @@ export default function WorkshopDashboardPage() {
                 {coverUrl ? (
                   <img alt={service.name} className="w-full h-full object-cover" src={coverUrl} />
                 ) : (
-                  <span className="material-symbols-outlined">storefront</span>
+                  <Icon name="storefront" />
                 )}
               </div>
             </div>
             <div className="h-8 w-px bg-border-light mx-xs"></div>
             <NotificationBell />
             <Link to="/contact" aria-label="المساعدة" className="relative p-2 text-on-surface-variant hover:bg-surface-container transition-colors rounded-full active:scale-95">
-              <span className="material-symbols-outlined">help</span>
+              <Icon name="help" />
             </Link>
           </div>
           <div className="flex items-center gap-md">
@@ -263,30 +264,30 @@ export default function WorkshopDashboardPage() {
           <div className="flex flex-col gap-2 flex-grow">
             <a onClick={(e) => { e.preventDefault(); setActiveTab('dashboard'); }} className={`flex items-center gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 cursor-pointer ${activeTab === 'dashboard' ? 'bg-white/10 text-white font-bold border-r-2 border-accent-yellow' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined">storefront</span>
+                <Icon name="storefront" />
                 <span className="font-label-lg text-label-lg">لوحة الورشة</span>
               </div>
             </a>
             <a onClick={(e) => { e.preventDefault(); setActiveTab('reviews'); }} className={`flex items-center gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 cursor-pointer ${activeTab === 'reviews' ? 'bg-white/10 text-white font-bold border-r-2 border-accent-yellow' : 'text-white/70 hover:bg-white/10'}`}>
-              <span className="material-symbols-outlined">star_rate</span>
+              <Icon name="star_rate" />
               <span className="font-label-lg text-label-lg">التقييمات</span>
             </a>
             <Link to="/plans" className="flex items-center gap-xs px-sm py-3 text-white/70 hover:bg-white/10 rounded-lg transition-all active:scale-95">
-              <span className="material-symbols-outlined">workspace_premium</span>
+              <Icon name="workspace_premium" />
               <span className="font-label-lg text-label-lg">الباقات والاشتراكات</span>
             </Link>
             <Link to={`/workshop/${service.id}`} className="flex items-center gap-xs px-sm py-3 text-white/70 hover:bg-white/10 rounded-lg transition-all active:scale-95">
-              <span className="material-symbols-outlined">open_in_new</span>
+              <Icon name="open_in_new" />
               <span className="font-label-lg text-label-lg">صفحة الورشة كما يراها العملاء</span>
             </Link>
             <Link to="/account-settings" className="flex items-center gap-xs px-sm py-3 text-white/70 hover:bg-white/10 rounded-lg transition-all active:scale-95">
-              <span className="material-symbols-outlined">settings</span>
+              <Icon name="settings" />
               <span className="font-label-lg text-label-lg">إعدادات الحساب</span>
             </Link>
           </div>
           <div className="border-t border-white/10 pt-4">
             <button type="button" onClick={handleLogout} className="w-full flex items-center gap-xs px-sm py-3 text-white/60 hover:text-white transition-all active:scale-95">
-              <span className="material-symbols-outlined">logout</span>
+              <Icon name="logout" />
               <span className="font-label-lg text-label-lg">تسجيل الخروج</span>
             </button>
           </div>
@@ -303,13 +304,13 @@ export default function WorkshopDashboardPage() {
 
           {service.status === 'pending' && (
             <div className="mb-lg flex items-start gap-sm p-md rounded-xl border border-accent-yellow bg-accent-yellow/10">
-              <span className="material-symbols-outlined text-accent-yellow">hourglass_top</span>
+              <Icon name="hourglass_top" className="text-accent-yellow" />
               <p className="font-body-md text-body-md text-on-surface">طلبك قيد المراجعة. لن تظهر الورشة في الدليل قبل موافقة فريق كارنا، ويمكنك إكمال البيانات والصور الآن.</p>
             </div>
           )}
           {service.status === 'rejected' && (
             <div className="mb-lg flex items-start gap-sm p-md rounded-xl border border-error bg-error/10">
-              <span className="material-symbols-outlined text-error">block</span>
+              <Icon name="block" className="text-error" />
               <p className="font-body-md text-body-md text-on-surface">لم تتم الموافقة على الورشة. راجع البيانات وتواصل مع فريق كارنا.</p>
             </div>
           )}
@@ -318,21 +319,21 @@ export default function WorkshopDashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-sm mb-lg">
             <div className="bg-surface-white border border-border-light p-md rounded-xl col-span-1 hover:shadow-sm hover:-translate-y-0.5 transition-all">
               <div className="flex justify-between items-start mb-base">
-                <span className="material-symbols-outlined text-secondary">visibility</span>
+                <Icon name="visibility" className="text-secondary" />
               </div>
               <p className="font-body-sm text-body-sm text-tertiary">إجمالي المشاهدات</p>
               <h2 className="font-headline-sm text-headline-sm font-bold">{service?.views_count || 0}</h2>
             </div>
             <div className="bg-surface-white border border-border-light p-md rounded-xl col-span-1 hover:shadow-sm hover:-translate-y-0.5 transition-all">
               <div className="flex justify-between items-start mb-base">
-                <span className="material-symbols-outlined text-verification-blue">chat</span>
+                <Icon name="chat" className="text-verification-blue" />
               </div>
               <p className="font-body-sm text-body-sm text-tertiary">نقرات واتساب</p>
               <h2 className="font-headline-sm text-headline-sm font-bold">{service?.whatsapp_clicks || 0}</h2>
             </div>
             <div className="bg-surface-white border border-border-light p-md rounded-xl col-span-1 hover:shadow-sm hover:-translate-y-0.5 transition-all">
               <div className="flex justify-between items-start mb-base">
-                <span className="material-symbols-outlined text-accent-yellow fill">star</span>
+                <Icon name="star" className="text-accent-yellow fill" />
                 <span className="text-tertiary text-xs font-bold font-label-sm text-label-sm">من {service?.reviews_count || 0} تقييم</span>
               </div>
               <p className="font-body-sm text-body-sm text-tertiary">متوسط التقييم</p>
@@ -340,7 +341,7 @@ export default function WorkshopDashboardPage() {
             </div>
             <div className="bg-surface-white border border-border-light p-md rounded-xl col-span-1 hover:shadow-sm hover:-translate-y-0.5 transition-all">
               <div className="flex justify-between items-start mb-base">
-                <span className="material-symbols-outlined text-error">share</span>
+                <Icon name="share" className="text-error" />
               </div>
               <p className="font-body-sm text-body-sm text-tertiary">عدد المشاركات</p>
               <h2 className="font-headline-sm text-headline-sm font-bold">{service?.shares_count || 0}</h2>
@@ -383,7 +384,7 @@ export default function WorkshopDashboardPage() {
                       {specialties.map(spec => (
                         <span key={spec} className="bg-primary-container text-on-primary-container px-sm py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1 hover:opacity-80 transition-opacity">
                           {spec} 
-                          <span onClick={() => removeSpecialty(spec)} className="material-symbols-outlined text-[14px] cursor-pointer">close</span>
+                          <button type="button" onClick={() => removeSpecialty(spec)} aria-label={`إزالة ${spec}`} className="leading-none"><Icon name="close" className="text-[14px]" /></button>
                         </span>
                       ))}
                     </div>
@@ -405,7 +406,7 @@ export default function WorkshopDashboardPage() {
                           <img alt={`Workshop ${index + 1}`} className="w-full h-full object-cover" src={img.url} />
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-sm">
                             <button onClick={() => handleImageDelete(img.id)} className="w-8 h-8 rounded-full bg-error text-white flex items-center justify-center hover:scale-110 transition-transform shadow-md">
-                              <span className="material-symbols-outlined text-[18px]">delete</span>
+                              <Icon name="delete" className="text-[18px]" />
                             </button>
                           </div>
                           {index === 0 && (
@@ -417,7 +418,7 @@ export default function WorkshopDashboardPage() {
                       ))}
                       {(!service?.images || service.images.length < 5) && (
                         <div onClick={() => !isSaving && fileInputRef.current?.click()} className={`aspect-square border-2 border-dashed border-border-light rounded-lg flex flex-col items-center justify-center text-tertiary cursor-pointer hover:bg-surface-container-low transition-colors ${isSaving ? 'opacity-50 pointer-events-none' : 'active:scale-95'}`}>
-                          <span className="material-symbols-outlined text-[32px] mb-xs">add_a_photo</span>
+                          <Icon name="add_a_photo" className="text-[32px] mb-xs" />
                           <span className="font-label-sm text-label-sm">رفع صورة</span>
                           <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleImageUpload} disabled={isSaving} />
                         </div>
@@ -448,7 +449,7 @@ export default function WorkshopDashboardPage() {
                           </div>
                           <div className="flex text-accent-yellow">
                             {[...Array(5)].map((_, i) => (
-                              <span key={i} className={`material-symbols-outlined text-sm ${i < review.rating ? 'fill' : ''}`}>star</span>
+                              <Icon name="star" className={`text-sm ${i < review.rating ? 'fill' : ''}`} key={i} />
                             ))}
                           </div>
                         </div>
@@ -486,21 +487,21 @@ export default function WorkshopDashboardPage() {
                 <h2 className="font-headline-sm text-headline-sm mb-md">إجراءات سريعة</h2>
                 <div className="grid grid-cols-1 gap-sm">
                   <button onClick={() => alert('هذه الميزة قيد التطوير وقريباً سيتم إطلاقها')} className="flex items-center gap-sm p-sm rounded-lg hover:bg-surface-container-low border border-border-light transition-colors group active:scale-95 text-right w-full">
-                    <span className="material-symbols-outlined p-2 rounded bg-surface-container text-primary group-hover:bg-primary group-hover:text-white transition-colors">campaign</span>
+                    <span className="p-2 rounded bg-surface-container text-primary group-hover:bg-primary group-hover:text-white transition-colors inline-flex"><Icon name="campaign" /></span>
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">إنشاء إعلان ترويجي</p>
                       <p className="font-body-sm text-body-sm text-tertiary">زيادة ظهور ورشتك (قريباً)</p>
                     </div>
                   </button>
                   <button onClick={() => alert('هذه الميزة قيد التطوير وقريباً سيتم إطلاقها')} className="flex items-center gap-sm p-sm rounded-lg hover:bg-surface-container-low border border-border-light transition-colors group active:scale-95 text-right w-full">
-                    <span className="material-symbols-outlined p-2 rounded bg-surface-container text-verification-blue group-hover:bg-verification-blue group-hover:text-white transition-colors">verified</span>
+                    <span className="p-2 rounded bg-surface-container text-verification-blue group-hover:bg-verification-blue group-hover:text-white transition-colors inline-flex"><Icon name="verified" /></span>
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">توثيق الحساب</p>
                       <p className="font-body-sm text-body-sm text-tertiary">احصل على شارة التوثيق (قريباً)</p>
                     </div>
                   </button>
                   <button onClick={() => alert('هذه الميزة قيد التطوير وقريباً سيتم إطلاقها')} className="flex items-center gap-sm p-sm rounded-lg hover:bg-surface-container-low border border-border-light transition-colors group active:scale-95 text-right w-full">
-                    <span className="material-symbols-outlined p-2 rounded bg-surface-container text-error group-hover:bg-error group-hover:text-white transition-colors">analytics</span>
+                    <span className="p-2 rounded bg-surface-container text-error group-hover:bg-error group-hover:text-white transition-colors inline-flex"><Icon name="analytics" /></span>
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">تقرير شهري</p>
                       <p className="font-body-sm text-body-sm text-tertiary">تحميل إحصائيات مفصلة (قريباً)</p>
@@ -534,7 +535,7 @@ export default function WorkshopDashboardPage() {
                     <div className="flex gap-2">
                       <input type="url" name="maps_url" value={formData.maps_url} onChange={handleInputChange} placeholder="https://maps.google.com/..." className="flex-grow bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" dir="ltr" />
                       <a href="https://www.google.com/maps" target="_blank" rel="noreferrer" className="flex items-center justify-center bg-surface-container border border-border-light rounded-lg px-sm hover:bg-surface-container-high transition-colors text-primary" title="افتح الخرائط لتحديد الموقع">
-                        <span className="material-symbols-outlined text-[20px]">map</span>
+                        <Icon name="map" className="text-[20px]" />
                       </a>
                     </div>
                     <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">يساعد هذا الرابط الزبائن في الوصول إلى ورشتك مباشرة باستخدام خرائط جوجل.</p>
@@ -569,7 +570,7 @@ export default function WorkshopDashboardPage() {
               <div className="mt-md space-y-md">
                 {reviews.length === 0 ? (
                   <div className="bg-surface-white border border-border-light p-xl rounded-xl text-center">
-                    <span className="material-symbols-outlined text-[48px] text-tertiary mb-sm">star_rate</span>
+                    <Icon name="star_rate" className="text-[48px] text-tertiary mb-sm" />
                     <h3 className="font-headline-sm text-headline-sm text-text-primary">لا توجد تقييمات حتى الآن</h3>
                     <p className="text-body-md text-tertiary mt-2">ستظهر هنا تقييمات العملاء فور إضافتها.</p>
                   </div>
@@ -583,7 +584,7 @@ export default function WorkshopDashboardPage() {
                         </div>
                         <div className="flex text-accent-yellow">
                           {[...Array(5)].map((_, i) => (
-                            <span key={i} className={`material-symbols-outlined text-[16px] ${i < review.rating ? 'fill' : ''}`}>star</span>
+                            <Icon name="star" className={`text-[16px] ${i < review.rating ? 'fill' : ''}`} key={i} />
                           ))}
                         </div>
                       </div>
@@ -635,23 +636,23 @@ export default function WorkshopDashboardPage() {
       {/* Mobile Bottom NavBar (Workshop Specific) */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-surface-white border-t border-border-light flex justify-around items-center py-xs z-50">
         <button onClick={() => setActiveTab('dashboard')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'dashboard' ? 'text-primary' : 'text-tertiary'}`}>
-          <span className="material-symbols-outlined">storefront</span>
+          <Icon name="storefront" />
           <span className="text-[10px] font-label-sm">الورشة</span>
         </button>
         <button onClick={() => setActiveTab('reviews')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'reviews' ? 'text-primary' : 'text-tertiary'}`}>
-          <span className="material-symbols-outlined">star_rate</span>
+          <Icon name="star_rate" />
           <span className="text-[10px] font-label-sm">التقييمات</span>
         </button>
         <button onClick={() => navigate('/plans')} className="flex flex-col items-center text-tertiary active:scale-95 transition-transform">
-          <span className="material-symbols-outlined">workspace_premium</span>
+          <Icon name="workspace_premium" />
           <span className="text-[10px] font-label-sm">الباقات</span>
         </button>
         <button onClick={() => navigate('/dashboard')} className="flex flex-col items-center text-tertiary active:scale-95 transition-transform">
-          <span className="material-symbols-outlined">person</span>
+          <Icon name="person" />
           <span className="text-[10px] font-label-sm">حسابي</span>
         </button>
         <button onClick={handleLogout} className="flex flex-col items-center text-tertiary active:scale-95 transition-transform">
-          <span className="material-symbols-outlined">logout</span>
+          <Icon name="logout" />
           <span className="text-[10px] font-label-sm">خروج</span>
         </button>
       </div>

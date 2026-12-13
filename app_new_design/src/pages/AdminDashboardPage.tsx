@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
   fetchAdminStats,
@@ -38,10 +39,12 @@ import { WorkshopApprovalsTabContent } from './admin/WorkshopApprovalsTabContent
 import { UsersTabContent } from './admin/UsersTabContent';
 import { ServicesTabContent } from './admin/ServicesTabContent';
 import { AnalyticsTabContent } from './admin/AnalyticsTabContent';
+import Icon from '../components/Icon';
 
 
 export default function AdminDashboardPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
+  const navigate = useNavigate();
   const [stats, setStats] = useState<any>(null);
   const [listings, setListings] = useState<any[]>([]);
   const [services, setServices] = useState<any[]>([]);
@@ -282,18 +285,18 @@ export default function AdminDashboardPage() {
               <img src={logoDark} alt="CARNA" className="h-8 w-auto" />
             </div>
             <div className="hidden md:flex items-center gap-md mr-10">
-              <a className="text-on-primary-container font-medium hover:opacity-80 active:scale-95 transition-transform" href="#">الرئيسية</a>
-              <a className="text-on-primary-container font-medium hover:opacity-80 active:scale-95 transition-transform" href="#">سوق السيارات</a>
-              <a className="text-on-primary-container font-medium hover:opacity-80 active:scale-95 transition-transform" href="#">ورشات الصيانة</a>
+              <Link className="text-on-primary-container font-medium hover:opacity-80 active:scale-95 transition-transform" to="/">الرئيسية</Link>
+              <Link className="text-on-primary-container font-medium hover:opacity-80 active:scale-95 transition-transform" to="/browse">سوق السيارات</Link>
+              <Link className="text-on-primary-container font-medium hover:opacity-80 active:scale-95 transition-transform" to="/workshops">ورشات الصيانة</Link>
             </div>
           </div>
           <div className="flex items-center gap-sm">
             <div className="hidden md:flex items-center bg-white/20 px-sm py-1.5 rounded-lg border border-white/30 w-64 focus-within:border-white focus-within:ring-2 focus-within:ring-white/30 transition-all">
-              <span className="material-symbols-outlined text-on-primary-container">search</span>
+              <Icon name="search" className="text-on-primary-container" />
               <input className="bg-transparent border-none outline-none focus:ring-0 text-body-sm w-full px-xs placeholder-on-primary-container/70 text-on-primary-container" placeholder="البحث..." type="text" />
             </div>
             <button className="relative p-2 text-on-primary-container hover:bg-white/10 transition-colors rounded-full active:scale-95">
-              <span className="material-symbols-outlined">notifications</span>
+              <Icon name="notifications" />
               <span className="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border border-primary-container"></span>
             </button>
             <div className="h-8 w-px bg-on-primary-container/20 mx-xs"></div>
@@ -318,43 +321,43 @@ export default function AdminDashboardPage() {
           <div className="flex flex-col gap-2 flex-grow">
             <button onClick={() => setActiveTab('dashboard')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'dashboard' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-xs">
-                <span className="material-symbols-outlined">dashboard</span>
+                <Icon name="dashboard" />
                 <span className="font-label-lg text-label-lg">لوحة القيادة</span>
               </div>
             </button>
             <button onClick={() => setActiveTab('settings')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'settings' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-xs">
-                <span className="material-symbols-outlined">settings</span>
+                <Icon name="settings" />
                 <span className="font-label-lg text-label-lg">الإعدادات</span>
               </div>
             </button>
             <button onClick={() => setActiveTab('logs')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'logs' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-xs">
-                <span className="material-symbols-outlined">list_alt</span>
+                <Icon name="list_alt" />
                 <span className="font-label-lg text-label-lg">سجلات النشاط</span>
               </div>
             </button>
             <button onClick={() => setActiveTab('analytics')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'analytics' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-xs">
-                <span className="material-symbols-outlined">analytics</span>
+                <Icon name="analytics" />
                 <span className="font-label-lg text-label-lg">التحليلات</span>
               </div>
             </button>
             <button onClick={() => setActiveTab('reviews')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'reviews' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-xs">
-                <span className="material-symbols-outlined">star_rate</span>
+                <Icon name="star_rate" />
                 <span className="font-label-lg text-label-lg">مراجعة التقييمات</span>
               </div>
             </button>
             <button onClick={() => setActiveTab('workshops')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'workshops' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-xs">
-                <span className="material-symbols-outlined">handyman</span>
+                <Icon name="handyman" />
                 <span className="font-label-lg text-label-lg">الورشات</span>
               </div>
             </button>
             <button onClick={() => setActiveTab('workshop-approvals')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'workshop-approvals' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-xs">
-                <span className="material-symbols-outlined">pending_actions</span>
+                <Icon name="pending_actions" />
                 <span className="font-label-lg text-label-lg">طلبات الورشات</span>
               </div>
               {pendingWorkshops.length > 0 && (
@@ -363,16 +366,20 @@ export default function AdminDashboardPage() {
             </button>
             <button onClick={() => setActiveTab('users')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'users' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-xs">
-                <span className="material-symbols-outlined">group</span>
+                <Icon name="group" />
                 <span className="font-label-lg text-label-lg">إدارة المستخدمين</span>
               </div>
             </button>
           </div>
           <div className="border-t border-white/10 pt-4 flex flex-col gap-1">
-            <a className="flex items-center gap-xs px-sm py-3 text-error/80 hover:bg-error/10 transition-all rounded-lg active:scale-95" href="#">
-              <span className="material-symbols-outlined">logout</span>
+            <button
+              type="button"
+              onClick={async () => { await logout(); navigate('/login'); }}
+              className="flex items-center gap-xs px-sm py-3 text-error/80 hover:bg-error/10 transition-all rounded-lg active:scale-95 w-full text-right"
+            >
+              <Icon name="logout" />
               <span className="font-label-lg text-label-lg">تسجيل الخروج</span>
-            </a>
+            </button>
           </div>
         </aside>
 
@@ -470,24 +477,24 @@ export default function AdminDashboardPage() {
       {/* Mobile Bottom NavBar */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-surface-white border-t border-border-light flex justify-around items-center h-16 px-4 z-50">
         <button onClick={() => setActiveTab('dashboard')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'dashboard' ? 'text-primary' : 'text-tertiary'}`}>
-          <span className="material-symbols-outlined">dashboard</span>
+          <Icon name="dashboard" />
           <span className="text-[10px]">الرئيسية</span>
         </button>
         <button onClick={() => setActiveTab('workshops')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'workshops' ? 'text-primary' : 'text-tertiary'}`}>
-          <span className="material-symbols-outlined">handyman</span>
+          <Icon name="handyman" />
           <span className="text-[10px]">الورشات</span>
         </button>
         <button onClick={() => setActiveTab('workshop-approvals')} className={`relative flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'workshop-approvals' ? 'text-primary' : 'text-tertiary'}`}>
-          <span className="material-symbols-outlined">pending_actions</span>
+          <Icon name="pending_actions" />
           {pendingWorkshops.length > 0 && <span className="absolute -top-1 -right-1 bg-error text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">{pendingWorkshops.length}</span>}
           <span className="text-[10px]">الطلبات</span>
         </button>
         <button onClick={() => setActiveTab('users')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'users' ? 'text-primary' : 'text-tertiary'}`}>
-          <span className="material-symbols-outlined">group</span>
+          <Icon name="group" />
           <span className="text-[10px]">المستخدمون</span>
         </button>
         <button onClick={() => setActiveTab('analytics')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'analytics' ? 'text-primary' : 'text-tertiary'}`}>
-          <span className="material-symbols-outlined">analytics</span>
+          <Icon name="analytics" />
           <span className="text-[10px]">التحليلات</span>
         </button>
       </nav>

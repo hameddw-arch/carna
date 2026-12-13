@@ -6,6 +6,7 @@ import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { localBusinessSchema } from '../lib/schemas';
 import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
+import Icon from '../components/Icon';
 
 export default function WorkshopsDirectoryPage() {
   const sliderRef = useRef<HTMLDivElement>(null);
@@ -58,10 +59,10 @@ export default function WorkshopsDirectoryPage() {
           <h3 className="font-headline-md text-headline-md">ورشات مميزة (Featured)</h3>
           <div className="flex gap-xs">
             <button className="p-2 border border-border-light rounded-full hover:bg-surface-container transition-all" onClick={() => scrollSlider(-300)}>
-              <span className="material-symbols-outlined">arrow_forward</span>
+              <Icon name="arrow_forward" />
             </button>
             <button className="p-2 border border-border-light rounded-full hover:bg-surface-container transition-all" onClick={() => scrollSlider(300)}>
-              <span className="material-symbols-outlined">arrow_back</span>
+              <Icon name="arrow_back" />
             </button>
           </div>
         </div>
@@ -79,7 +80,7 @@ export default function WorkshopsDirectoryPage() {
                   <span className="absolute top-sm right-sm bg-accent-yellow text-on-primary-container px-sm py-1 rounded font-label-sm text-label-sm font-bold">مميزة</span>
                   {isInspectionCenter && (
                     <span className="absolute top-sm left-sm bg-[#E3F2FD] text-[#1976D2] px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1 border border-[#90CAF9]">
-                      <span className="material-symbols-outlined text-[14px]">plumbing</span>
+                      <Icon name="plumbing" className="text-[14px]" />
                       فحص قبل الشراء
                     </span>
                   )}
@@ -87,14 +88,14 @@ export default function WorkshopsDirectoryPage() {
                 <div className="p-md">
                   <h4 className="font-headline-sm text-headline-sm mb-xs">{service.name}</h4>
                   <div className="flex items-center gap-xs text-tertiary mb-base">
-                    <span className="material-symbols-outlined text-[18px]">location_on</span>
+                    <Icon name="location_on" className="text-[18px]" />
                     <span className="font-body-sm text-body-sm">{service.city || 'غير محدد'}</span>
                   </div>
                   {(() => {
                     const r = workshopRating(service);
                     return r ? (
                       <div className="flex items-center gap-xs">
-                        <span className="material-symbols-outlined text-accent-yellow text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                        <Icon name="star" className="text-accent-yellow text-[20px]" fill />
                         <span className="font-label-lg text-label-lg">{r.value}</span>
                         <span className="text-tertiary font-body-sm text-body-sm">({r.count} تقييم)</span>
                       </div>
@@ -114,11 +115,11 @@ export default function WorkshopsDirectoryPage() {
       <section className="mb-xl">
         <div className="w-full h-32 md:h-48 bg-surface-container-highest rounded-xl flex items-center justify-between px-lg overflow-hidden relative border border-border-light">
           <div className="z-10 text-right">
-            <h3 className="font-headline-md text-headline-md text-text-primary mb-xs">إعلانك هنا يراه آلاف المهتمين</h3>
+            <h3 className="font-headline-md text-headline-md text-text-primary mb-xs">أعلن هنا لمن يبحث عن سيارة أو ورشة</h3>
             <p className="font-body-md text-body-md text-tertiary">روّج لورشتك أو قطع غيارك بأقل التكاليف.</p>
           </div>
           <div className="hidden md:flex flex-col items-center justify-center bg-accent-yellow px-xl py-md transform rotate-12 -ml-20">
-            <span className="font-headline-lg text-headline-lg font-black text-on-primary-container">AD SPACE</span>
+            <Link to="/contact" className="font-headline-lg text-headline-lg font-black text-on-primary-container">أعلن هنا</Link>
           </div>
           <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent"></div>
         </div>
@@ -130,7 +131,7 @@ export default function WorkshopsDirectoryPage() {
         <aside className="lg:col-span-1 space-y-lg">
           <div className="bg-surface-white border border-border-light p-md rounded-lg">
             <h4 className="font-headline-sm text-headline-sm mb-md flex items-center gap-xs">
-              <span className="material-symbols-outlined">filter_list</span> الفلترة
+              <Icon name="filter_list" /> الفلترة
             </h4>
             <div className="mb-md">
               <label className="font-label-lg text-label-lg block mb-sm">المدينة (مدن سوريا)</label>
@@ -172,7 +173,7 @@ export default function WorkshopsDirectoryPage() {
           </div>
           <div className="bg-surface-container p-md rounded-lg">
             <p className="font-body-sm text-body-sm text-tertiary">هل أنت صاحب ورشة؟</p>
-            <a className="text-primary font-bold font-label-lg text-label-lg hover:underline" href="#">سجل ورشتك اليوم مجاناً</a>
+            <Link className="text-primary font-bold font-label-lg text-label-lg hover:underline" to="/workshop-registration">سجل ورشتك اليوم مجاناً</Link>
           </div>
         </aside>
 
@@ -180,10 +181,6 @@ export default function WorkshopsDirectoryPage() {
         <div className="lg:col-span-3">
           <div className="flex justify-between items-center mb-md">
             <h3 className="font-headline-sm text-headline-sm">نتائج البحث ({services.length} ورشة)</h3>
-            <div className="flex gap-xs">
-              <span className="material-symbols-outlined cursor-pointer p-xs text-primary bg-primary-container/20 rounded">grid_view</span>
-              <span className="material-symbols-outlined cursor-pointer p-xs text-tertiary hover:bg-surface-container rounded">list</span>
-            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
             {loading ? (
@@ -204,7 +201,7 @@ export default function WorkshopsDirectoryPage() {
                         <h5 className="font-label-lg text-label-lg font-bold group-hover:text-primary transition-colors">{service.name}</h5>
                         {isInspectionCenter && (
                           <span className="bg-[#E3F2FD] text-[#1976D2] px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 border border-[#90CAF9]">
-                            <span className="material-symbols-outlined text-[12px]">plumbing</span>
+                            <Icon name="plumbing" className="text-[12px]" />
                             فحص قبل الشراء
                           </span>
                         )}
@@ -216,14 +213,14 @@ export default function WorkshopsDirectoryPage() {
                       )}
                     </div>
                     <div className="flex gap-md mb-xs">
-                      <span className="text-tertiary text-[12px] flex items-center gap-xs"><span className="material-symbols-outlined text-[14px]">location_on</span> {service.city || 'غير محدد'}</span>
-                      <span className="text-tertiary text-[12px] flex items-center gap-xs"><span className="material-symbols-outlined text-[14px]">build</span> {service.category || 'صيانة عامة'}</span>
+                      <span className="text-tertiary text-[12px] flex items-center gap-xs"><Icon name="location_on" className="text-[14px]" /> {service.city || 'غير محدد'}</span>
+                      <span className="text-tertiary text-[12px] flex items-center gap-xs"><Icon name="build" className="text-[14px]" /> {service.category || 'صيانة عامة'}</span>
                     </div>
                     {(() => {
                       const r = workshopRating(service);
                       return r ? (
                         <div className="flex items-center gap-xs">
-                          <span className="material-symbols-outlined text-accent-yellow text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                          <Icon name="star" className="text-accent-yellow text-[16px]" fill />
                           <span className="font-label-sm text-label-sm">{r.value}</span>
                           <span className="text-tertiary text-[12px]">({r.count})</span>
                         </div>
@@ -243,7 +240,7 @@ export default function WorkshopsDirectoryPage() {
             <button className="w-10 h-10 flex items-center justify-center bg-surface-white border border-border-light rounded hover:bg-surface-container">٢</button>
             <button className="w-10 h-10 flex items-center justify-center bg-surface-white border border-border-light rounded hover:bg-surface-container">٣</button>
             <span className="w-10 h-10 flex items-center justify-center">...</span>
-            <button className="w-10 h-10 flex items-center justify-center bg-surface-white border border-border-light rounded hover:bg-surface-container"><span className="material-symbols-outlined">chevron_left</span></button>
+            <button className="w-10 h-10 flex items-center justify-center bg-surface-white border border-border-light rounded hover:bg-surface-container"><Icon name="chevron_left" /></button>
           </div>
         </div>
       </section>

@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import logoDark from '../assets/carna logo.svg';
 import logoLight from '../assets/carna logo W.svg';
 import NotificationBell from './NotificationBell';
+import Icon from './Icon';
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -70,7 +71,7 @@ export default function Header() {
             aria-label={isMobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
             aria-expanded={isMobileMenuOpen}
           >
-            <span className="material-symbols-outlined">{isMobileMenuOpen ? 'close' : 'menu'}</span>
+            <Icon name={isMobileMenuOpen ? 'close' : 'menu'} />
           </button>
           <Link to="/">
             <img alt="CARNA" className="h-8" src={isDark ? logoLight : logoDark} />
@@ -90,9 +91,7 @@ export default function Header() {
             title={isDark ? "الوضع الفاتح" : "الوضع الليلي"}
             aria-label={isDark ? "تبديل إلى الوضع الفاتح" : "تبديل إلى الوضع الليلي"}
           >
-            <span className="material-symbols-outlined text-[24px]">
-              {isDark ? 'light_mode' : 'dark_mode'}
-            </span>
+            <Icon name={isDark ? 'light_mode' : 'dark_mode'} className="text-[24px]" />
           </button>
 
           <Link to={sellTo} state={sellState} className="hidden md:inline-flex items-center bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-sm py-xs rounded-lg font-label-lg text-label-lg hover:bg-inverse-primary dark:hover:bg-yellow-400 transition-all active:scale-95">
@@ -106,7 +105,7 @@ export default function Header() {
                 className="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95"
                 title="الرسائل"
               >
-                <span className="material-symbols-outlined text-[24px]">chat</span>
+                <Icon name="chat" className="text-[24px]" />
               </Link>
               {/* Notification Bell */}
               <NotificationBell />
@@ -116,16 +115,16 @@ export default function Header() {
                 title="تسجيل الخروج"
                 aria-label="تسجيل الخروج"
               >
-                <span className="material-symbols-outlined text-[18px]">logout</span>
+                <Icon name="logout" className="text-[18px]" />
                 <span className="hidden md:inline">خروج</span>
               </button>
               <Link to="/dashboard" className="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95" title="لوحة التحكم">
-                <span className="material-symbols-outlined text-[28px]">account_circle</span>
+                <Icon name="account_circle" className="text-[28px]" />
               </Link>
             </>
           ) : (
             <Link to="/login" className="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95" title="تسجيل الدخول / حساب جديد">
-              <span className="material-symbols-outlined text-[28px]">account_circle</span>
+              <Icon name="account_circle" className="text-[28px]" />
             </Link>
           )}
         </div>
@@ -145,14 +144,14 @@ export default function Header() {
             {user && (
               <>
                 <Link onClick={() => setIsMobileMenuOpen(false)} to="/messages" className="text-center bg-surface-container-low dark:bg-surface text-on-surface dark:text-on-surface px-sm py-xs rounded-lg font-label-lg hover:bg-surface-container dark:hover:bg-surface transition-all flex items-center justify-center gap-2">
-                  <span className="material-symbols-outlined text-[18px]">chat</span>
+                  <Icon name="chat" className="text-[18px]" />
                   الرسائل
                 </Link>
                 <button
                   onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }}
                   className="flex items-center justify-center gap-2 bg-error-container/20 dark:bg-red-900/30 text-error dark:text-red-400 px-sm py-xs rounded-lg font-label-lg hover:bg-error-container/40 dark:hover:bg-red-900/50 transition-all mt-2"
                 >
-                  <span className="material-symbols-outlined">logout</span>
+                  <Icon name="logout" />
                   تسجيل الخروج
                 </button>
               </>
@@ -170,7 +169,7 @@ export default function Header() {
           title="بيع سيارتك"
           className="sell-fab md:hidden fixed end-4 z-40 w-14 h-14 rounded-full bg-[#FDB700] text-black shadow-lg flex items-center justify-center active:scale-95 transition-transform"
         >
-          <span className="material-symbols-outlined text-[32px]" aria-hidden>add</span>
+          <Icon name="add" className="text-[32px]" />
         </Link>
       )}
     </header>

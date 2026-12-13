@@ -1,6 +1,7 @@
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { organizationSchema } from '../lib/schemas';
+import Icon from '../components/Icon';
 
 export default function AboutPage() {
   return (
@@ -94,28 +95,28 @@ export default function AboutPage() {
                 <h3 className="font-headline-sm text-headline-sm mb-4">مكاتبنا الرئيسية</h3>
                 <div className="space-y-6">
                   <div className="flex gap-4">
-                    <span className="material-symbols-outlined text-primary">location_on</span>
+                    <Icon name="location_on" className="text-primary" />
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">دمشق</p>
                       <p className="font-body-sm text-body-sm text-on-surface-variant">المالكي، بناء برج دمشق، الطابق الرابع</p>
                     </div>
                   </div>
                   <div className="flex gap-4">
-                    <span className="material-symbols-outlined text-primary">location_on</span>
+                    <Icon name="location_on" className="text-primary" />
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">حلب</p>
                       <p className="font-body-sm text-body-sm text-on-surface-variant">الموكمبو، شارع البنوك، مجمع السلام</p>
                     </div>
                   </div>
                   <div className="flex gap-4">
-                    <span className="material-symbols-outlined text-primary">location_on</span>
+                    <Icon name="location_on" className="text-primary" />
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">حمص</p>
                       <p className="font-body-sm text-body-sm text-on-surface-variant">حي الحمراء، ساحة النهضة</p>
                     </div>
                   </div>
                   <div className="flex gap-4">
-                    <span className="material-symbols-outlined text-primary">location_on</span>
+                    <Icon name="location_on" className="text-primary" />
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">اللاذقية</p>
                       <p className="font-body-sm text-body-sm text-on-surface-variant">شارع الجمهورية، مقابل المرفأ</p>
@@ -143,28 +144,28 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
             <div className="flat-card p-lg">
               <div className="flex items-center gap-md mb-md">
-                <span className="material-symbols-outlined text-[32px] text-primary">shield_verified</span>
+                <Icon name="shield_verified" className="text-[32px] text-primary" />
                 <h3 className="font-headline-sm text-headline-sm">الثقة</h3>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant">نبني علاقات قائمة على الشفافية والصدق مع جميع مستخدمينا</p>
             </div>
             <div className="flat-card p-lg">
               <div className="flex items-center gap-md mb-md">
-                <span className="material-symbols-outlined text-[32px] text-accent-yellow">check_circle</span>
+                <Icon name="check_circle" className="text-[32px] text-accent-yellow" />
                 <h3 className="font-headline-sm text-headline-sm">الجودة</h3>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant">نلتزم بأعلى معايير الجودة في كل جانب من جوانب الخدمة</p>
             </div>
             <div className="flat-card p-lg">
               <div className="flex items-center gap-md mb-md">
-                <span className="material-symbols-outlined text-[32px] text-verification-blue">lightbulb</span>
+                <Icon name="lightbulb" className="text-[32px] text-verification-blue" />
                 <h3 className="font-headline-sm text-headline-sm">الابتكار</h3>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant">نستمر في تحسين وتطوير الخدمات لتلبية احتياجاتك</p>
             </div>
             <div className="flat-card p-lg">
               <div className="flex items-center gap-md mb-md">
-                <span className="material-symbols-outlined text-[32px] text-secondary">lock</span>
+                <Icon name="lock" className="text-[32px] text-secondary" />
                 <h3 className="font-headline-sm text-headline-sm">الأمان</h3>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant">نحمي بيانات مستخدمينا بأعلى معايير الحماية</p>
@@ -182,7 +183,7 @@ export default function AboutPage() {
             {/* Buyers FAQ */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-6">
-                <span className="material-symbols-outlined text-secondary">shopping_cart</span>
+                <Icon name="shopping_cart" className="text-secondary" />
                 <h3 className="font-headline-sm text-headline-sm">للمشترين</h3>
               </div>
               <div className="p-4 flat-card">
@@ -197,7 +198,7 @@ export default function AboutPage() {
             {/* Sellers FAQ */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-6">
-                <span className="material-symbols-outlined text-primary">sell</span>
+                <Icon name="sell" className="text-primary" />
                 <h3 className="font-headline-sm text-headline-sm">للبائعين</h3>
               </div>
               <div className="p-4 flat-card">
@@ -212,7 +213,7 @@ export default function AboutPage() {
             {/* Workshops FAQ */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-6">
-                <span className="material-symbols-outlined text-verification-blue">build</span>
+                <Icon name="build" className="text-verification-blue" />
                 <h3 className="font-headline-sm text-headline-sm">للورش والفنيين</h3>
               </div>
               <div className="p-4 flat-card">

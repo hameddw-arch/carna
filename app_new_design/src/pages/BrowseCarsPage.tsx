@@ -13,6 +13,7 @@ import { usePageView, trackFilter, trackSearch } from '../hooks/useAnalytics';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { localBusinessSchema } from '../lib/schemas';
+import Icon from '../components/Icon';
 
 export default function BrowseCarsPage() {
   usePageView('/browse');
@@ -141,13 +142,13 @@ export default function BrowseCarsPage() {
                 </div>
               ) : error ? (
                 <div className="flex flex-col items-center justify-center bg-surface-white dark:bg-surface border border-border-light rounded-lg py-xl px-md">
-                  <span className="material-symbols-outlined text-[48px] text-text-muted opacity-50 mb-sm">cloud_off</span>
+                  <Icon name="cloud_off" className="text-[48px] text-text-muted opacity-50 mb-sm" />
                   <p className="font-body-md text-body-md text-text-muted dark:text-on-surface-variant mb-md">تعذر تحميل السيارات، حاول مرة أخرى.</p>
                   <button onClick={() => go({})} className="px-lg py-xs border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg">إعادة المحاولة</button>
                 </div>
               ) : cars.length === 0 ? (
                 <div className="flex flex-col items-center justify-center bg-surface-white dark:bg-surface border border-border-light rounded-lg py-xl px-md">
-                  <span className="material-symbols-outlined text-[64px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm">search_off</span>
+                  <Icon name="search_off" className="text-[64px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm" />
                   <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">لا توجد سيارات مطابقة</h3>
                   <p className="font-body-md text-body-md text-text-muted dark:text-on-surface-variant text-center max-w-[384px] mb-md">
                     حاول تغيير خيارات الفلترة أو التوسّع في نطاق البحث لرؤية المزيد من النتائج.
