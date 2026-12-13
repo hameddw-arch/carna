@@ -14,6 +14,8 @@ import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { localBusinessSchema } from '../lib/schemas';
 import Icon from '../components/Icon';
+import { SkeletonGrid } from '../components/ui/Skeletons';
+import LoadError from '../components/ui/LoadError';
 
 export default function BrowseCarsPage() {
   usePageView('/browse');
@@ -26,21 +28,29 @@ export default function BrowseCarsPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  // «مشاهدة المزيد»: pages appended after the one in the URL.
+  const [lastPage, setLastPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
   const [tagStats, setTagStats] = useState<Array<{ tag: string; count: number }>>([]);
   const [dbGovernorates, setDbGovernorates] = useState<string[]>([]);
   const lastTracked = useRef('');
 
   useEffect(() => {
-    fetchTagStats().then(setTagStats).catch(console.error);
+    // Filter options only: on failure the filters show without counts/governorates, the list still loads.
+    fetchTagStats().then(setTagStats).catch(() => setTagStats([]));
     fetchGovernorates().then(data => {
       setDbGovernorates(data.filter(g => g.is_active).map(g => g.name));
-    }).catch(console.error);
+    }).catch(() => setDbGovernorates([]));
   }, []);
 
   useEffect(() => {
     let alive = true;
     setLoading(true);
     setError(false);
+    setMoreError(false);
+    setLastPage(filters.page ?? 1);
     fetchListings(filters)
       .then(({ rows, total }) => {
         if (!alive) return;
@@ -69,10 +79,29 @@ export default function BrowseCarsPage() {
       })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [filters, setSearchParams]);
+  }, [filters, setSearchParams, retry]);
 
   const page = filters.page ?? 1;
   const pageCount = Math.max(1, Math.ceil(total / LISTINGS_PAGE_SIZE));
+  const hasMore = lastPage < pageCount;
+  // Cars before the URL's page are not on screen when the visitor arrived on ?page=N.
+  const shownUntil = Math.min(total, (page - 1) * LISTINGS_PAGE_SIZE + cars.length);
+
+  const loadMore = () => {
+    const next = lastPage + 1;
+    setLoadingMore(true);
+    setMoreError(false);
+    fetchListings({ ...filters, page: next })
+      .then(({ rows, total }) => {
+        const seen = new Set(cars.map(c => c.id));
+        // A listing published meanwhile shifts the pages by one; skip what is already shown.
+        setCars(prev => [...prev, ...rows.map(toCarCard).filter(c => !seen.has(c.id))]);
+        setTotal(total);
+        setLastPage(next);
+      })
+      .catch(() => setMoreError(true))
+      .finally(() => setLoadingMore(false));
+  };
 
   const go = (changes: Partial<typeof filters>) => {
     setSearchParams(paramsFromFilters({ ...filters, ...changes }));
@@ -135,17 +164,9 @@ export default function BrowseCarsPage() {
             </aside>
             <main className="w-full md:w-3/4">
               {loading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md" aria-busy="true">
-                  {Array.from({ length: 6 }, (_, i) => (
-                    <div key={i} className="h-72 rounded-xl bg-surface-white dark:bg-surface border border-border-light animate-pulse" />
-                  ))}
-                </div>
+                <SkeletonGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md" />
               ) : error ? (
-                <div className="flex flex-col items-center justify-center bg-surface-white dark:bg-surface border border-border-light rounded-lg py-xl px-md">
-                  <Icon name="cloud_off" className="text-[48px] text-text-muted opacity-50 mb-sm" />
-                  <p className="font-body-md text-body-md text-text-muted dark:text-on-surface-variant mb-md">تعذر تحميل السيارات، حاول مرة أخرى.</p>
-                  <button onClick={() => go({})} className="px-lg py-xs border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg">إعادة المحاولة</button>
-                </div>
+                <LoadError onRetry={() => setRetry(r => r + 1)} />
               ) : cars.length === 0 ? (
                 <div className="flex flex-col items-center justify-center bg-surface-white dark:bg-surface border border-border-light rounded-lg py-xl px-md">
                   <Icon name="search_off" className="text-[64px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm" />
@@ -166,27 +187,28 @@ export default function BrowseCarsPage() {
                       <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} />
                     ))}
                   </div>
-                  {pageCount > 1 && (
-                    <nav aria-label="الصفحات" className="mt-xl flex items-center justify-center gap-sm">
+                  <div className="mt-xl flex flex-col items-center gap-sm">
+                    <p className="font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">
+                      عرض {formatNumber(shownUntil)} من أصل {formatNumber(total)}
+                    </p>
+                    {moreError ? (
+                      <LoadError onRetry={loadMore} className="w-full" />
+                    ) : hasMore && (
                       <button
-                        disabled={page <= 1}
-                        onClick={() => go({ page: page - 1 })}
-                        className="px-md py-xs border border-border-light rounded-lg font-label-lg disabled:opacity-40 hover:border-primary dark:hover:border-yellow-400 dark:text-on-surface"
+                        type="button"
+                        onClick={loadMore}
+                        disabled={loadingMore}
+                        className="min-h-11 px-xl border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-yellow-500/10 transition-all disabled:opacity-60"
                       >
-                        السابق
+                        {loadingMore ? 'جاري التحميل...' : 'مشاهدة المزيد'}
                       </button>
-                      <span className="font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">
-                        صفحة {formatNumber(page)} من {formatNumber(pageCount)}
-                      </span>
-                      <button
-                        disabled={page >= pageCount}
-                        onClick={() => go({ page: page + 1 })}
-                        className="px-md py-xs border border-border-light rounded-lg font-label-lg disabled:opacity-40 hover:border-primary dark:hover:border-yellow-400 dark:text-on-surface"
-                      >
-                        التالي
+                    )}
+                    {page > 1 && (
+                      <button type="button" onClick={() => go({ page: 1 })} className="min-h-11 px-md font-label-lg text-primary dark:text-yellow-400 hover:underline">
+                        العودة إلى أول النتائج
                       </button>
-                    </nav>
-                  )}
+                    )}
+                  </div>
                 </>
               )}
             </main>

@@ -13,6 +13,8 @@ import SEO from '../components/SEO';
 import { organizationSchema, websiteSchema } from '../lib/schemas';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 import Icon from '../components/Icon';
+import { SkeletonGrid } from '../components/ui/Skeletons';
+import LoadError from '../components/ui/LoadError';
 
 export default function HomePage() {
   usePageView('/');
@@ -34,6 +36,8 @@ export default function HomePage() {
 
   // null while loading, so the grid can show placeholders instead of "no cars".
   const [latestCars, setLatestCars] = useState<CarCardData[] | null>(null);
+  const [latestError, setLatestError] = useState(false);
+  const [latestRetry, setLatestRetry] = useState(0);
   const [urgentCars, setUrgentCars] = useState<CarCardData[]>([]);
   // real active workshops; the section is hidden when there are none
   const [topWorkshops, setTopWorkshops] = useState<any[] | null>(null);
@@ -56,8 +60,14 @@ export default function HomePage() {
         const score = (w: any) => (w.verified ? 2 : 0) + (workshopRating(w) ? 1 : 0);
         setTopWorkshops([...list].sort((a, b) => score(b) - score(a)).slice(0, 6));
       })
-      .catch(err => { console.error(err); setTopWorkshops([]); });
+      // Secondary section: on failure it is hidden rather than shown empty.
+      .catch(() => setTopWorkshops([]));
+  }, []);
 
+  // Latest cars: a failed request shows «إعادة المحاولة», never the "no cars yet" message.
+  useEffect(() => {
+    setLatestCars(null);
+    setLatestError(false);
     Promise.all([
       fetchListings({ pageSize: 12 }),
       fetchListings({ tag: 'عاجل', pageSize: 4 }),
@@ -66,8 +76,8 @@ export default function HomePage() {
       setLatestCars(mapped);
       const urgentMapped = urgent.rows.map(toCarCard);
       setUrgentCars(urgentMapped.length ? urgentMapped : mapped.slice(0, 4));
-    }).catch(err => { console.error(err); setLatestCars([]); });
-  }, []);
+    }).catch(() => setLatestError(true));
+  }, [latestRetry]);
 
   useEffect(() => {
     if (!heroMake) { setHeroModels([]); return; }
@@ -199,12 +209,10 @@ export default function HomePage() {
               <CarFilters governorates={dbGovernorates} />
             </aside>
             <main className="w-full md:w-3/4">
-              {latestCars === null ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md" aria-busy="true">
-                  {Array.from({ length: 6 }, (_, i) => (
-                    <div key={i} className="h-72 rounded-xl bg-surface-white dark:bg-surface border border-border-light animate-pulse" />
-                  ))}
-                </div>
+              {latestError ? (
+                <LoadError onRetry={() => setLatestRetry(r => r + 1)} />
+              ) : latestCars === null ? (
+                <SkeletonGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md" />
               ) : latestCars.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
                   {latestCars.map(car => (
