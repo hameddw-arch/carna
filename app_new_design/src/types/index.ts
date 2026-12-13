@@ -1,26 +1,59 @@
 // Core Domain Types
 
-// Cars & Listings
-export interface Car {
+// Cars & Listings — mirrors public.listings (migrations 14, 24)
+export type ListingCurrency = 'USD' | 'SYP';
+export type CustomsStatus = 'cleared' | 'not_cleared' | 'temporary';
+export type PlateType = 'private' | 'public' | 'none';
+export type PaintStatus = 'original' | 'partial' | 'full';
+export type AccidentHistory = 'none' | 'minor' | 'major';
+export type BodyType = 'sedan' | 'suv' | 'pickup' | 'van' | 'hatchback' | 'coupe';
+export type CarCondition = 'new' | 'used';
+export type SellerType = 'individual' | 'dealer';
+
+export interface ListingRow {
   id: string;
-  title: string;
-  make: string;
-  model?: string;
-  year: number;
-  price: number;
-  city: string;
-  mileage: number;
-  image?: string;
-  body_type?: string;
-  condition?: string;
-  status?: string;
   user_id?: string;
-  views?: number;
+  title: string | null;
+  description?: string | null;
+  price: number | null;
+  price_currency?: ListingCurrency;
+  price_needs_review?: boolean;
+  price_legacy_old_syp?: number | null;
+  city: string | null;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  km: number | null;
+  fuel?: string | null;
+  transmission?: string | null;
+  color?: string | null;
+  body_type?: BodyType | null;
+  condition?: CarCondition | null;
+  customs_status?: CustomsStatus | null;
+  plate_type?: PlateType | null;
+  plate_governorate?: string | null;
+  paint_status?: PaintStatus | null;
+  painted_parts?: string[] | null;
+  owners_count?: number | null;
+  accident_history?: AccidentHistory | null;
+  is_negotiable?: boolean;
+  accepts_swap?: boolean;
+  status?: string;
+  seller_type?: SellerType | null;
+  hide_phone?: boolean;
+  views?: number | null;
+  view_count?: number | null;
+  reject_reason?: string | null;
   created_at?: string;
-  [key: string]: any; // For additional fields
+  listing_images?: { url: string; order?: number | null }[];
+  listing_tags?: { tag: string }[];
+  users?: { name: string | null; rating: number | null; rating_count: number | null } | null;
 }
 
-export interface Listing extends Car {
+/** @deprecated use ListingRow */
+export type Car = ListingRow;
+
+export interface Listing extends ListingRow {
   car_make?: string;
 }
 

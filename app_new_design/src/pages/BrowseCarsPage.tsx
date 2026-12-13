@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import CarCard, { type Car } from '../components/CarCard';
+import CarCard from '../components/CarCard';
+import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import { fetchListings, fetchAvailableTags, fetchGovernorates, fetchTagStats } from '../lib/queries/index';
 import { usePageView, trackFilter, trackSearch } from '../hooks/useAnalytics';
 import SEO from '../components/SEO';
@@ -9,7 +10,7 @@ import { localBusinessSchema } from '../lib/schemas';
 export default function BrowseCarsPage() {
   usePageView('/browse');
 
-  const [cars, setCars] = useState<Car[]>([]);
+  const [cars, setCars] = useState<CarCardData[]>([]);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [tagStats, setTagStats] = useState<Array<{tag: string; count: number}>>([]);
   const [dbGovernorates, setDbGovernorates] = useState<string[]>([]);
@@ -43,23 +44,7 @@ export default function BrowseCarsPage() {
     if (currentFilters.tag) dbFilters.tag = currentFilters.tag;
 
     return fetchListings(dbFilters).then(data => {
-      const mapped = data.map(car => ({
-        id: car.id,
-        title: `${car.make} ${car.model || ''} ${car.year}`,
-        numericPrice: car.price,
-        price: `$${car.price?.toLocaleString()}`,
-        location: car.city,
-        year: String(car.year),
-        mileage: `${car.mileage} كم`,
-        image: car.image,
-        brand: car.make,
-        bodyType: car.body_type || 'سيدان',
-        condition: car.condition || 'مستعمل',
-        fuelType: car.fuel_type || 'بنزين',
-        transmission: car.transmission || 'أوتوماتيك',
-        urgent: car.tags?.includes('عاجل'),
-        viewCount: car.views ?? 0
-      }));
+      const mapped = data.map(toCarCard);
       setCars(mapped);
       return mapped.length;
     }).catch(err => { console.error(err); return null; });
@@ -255,7 +240,7 @@ export default function BrowseCarsPage() {
             <main className="w-full md:w-3/4">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
                 {cars.map((car, idx) => (
-                  <CarCard key={idx} car={car} urgent={car.urgent} />
+                  <CarCard key={idx} car={car} urgent={car.tags.includes('عاجل')} />
                 ))}
               </div>
               <div className="mt-xl flex justify-center">

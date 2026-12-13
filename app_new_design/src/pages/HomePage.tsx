@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import CarCard from '../components/CarCard';
+import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import { fetchListings, fetchGovernorates } from '../lib/queries/index';
 import { usePageView } from '../hooks/useAnalytics';
 import SEO from '../components/SEO';
@@ -23,8 +24,7 @@ export default function HomePage() {
     { name: 'فورد',     img: '/brands/ford.svg',       color: '#003478' },
   ];
 
-  const [urgentCars, setUrgentCars] = useState<any[]>([]);
-  // removed allCarsData state
+  const [urgentCars, setUrgentCars] = useState<CarCardData[]>([]);
 
   useEffect(() => {
     fetchGovernorates().then(data => {
@@ -32,23 +32,8 @@ export default function HomePage() {
     }).catch(console.error);
 
     fetchListings().then(data => {
-      const mapped = data.map(car => ({
-        id: car.id,
-        title: `${car.make} ${car.model || ''} ${car.year}`,
-        numericPrice: car.price,
-        price: `$${car.price?.toLocaleString()}`,
-        location: car.city,
-        year: String(car.year),
-        mileage: `${car.mileage} كم`,
-        image: car.image,
-        brand: car.make,
-        bodyType: car.body_type || 'سيدان',
-        condition: car.condition || 'مستعمل',
-        fuelType: car.fuel_type || 'بنزين',
-        transmission: car.transmission || 'أوتوماتيك',
-        urgent: car.tags?.includes('عاجل')
-      }));
-      const urgent = mapped.filter(c => c.urgent).slice(0, 4);
+      const mapped = data.map(toCarCard);
+      const urgent = mapped.filter(c => c.tags.includes('عاجل')).slice(0, 4);
       setUrgentCars(urgent.length ? urgent : mapped.slice(0, 4));
     }).catch(console.error);
   }, []);
@@ -68,7 +53,7 @@ export default function HomePage() {
   const [fuelTypeFilter, setFuelTypeFilter] = useState('الكل');
   const [transmissionFilter, setTransmissionFilter] = useState('الكل');
 
-  const [filteredCars, setFilteredCars] = useState<any[]>([]);
+  const [filteredCars, setFilteredCars] = useState<CarCardData[]>([]);
 
   const applyFilters = () => {
     const dbFilters: any = {};
@@ -84,28 +69,13 @@ export default function HomePage() {
     if (heroCity && heroCity !== 'كل المدن') dbFilters.city = heroCity;
 
     fetchListings(dbFilters).then(data => {
-      let mapped = data.map(car => ({
-        id: car.id,
-        title: `${car.make} ${car.model || ''} ${car.year}`,
-        numericPrice: car.price,
-        price: `$${car.price?.toLocaleString()}`,
-        location: car.city,
-        year: String(car.year),
-        mileage: `${car.mileage} كم`,
-        image: car.image,
-        brand: car.make,
-        bodyType: car.body_type || 'سيدان',
-        condition: car.condition || 'مستعمل',
-        fuelType: car.fuel_type || 'بنزين',
-        transmission: car.transmission || 'أوتوماتيك',
-        urgent: car.tags?.includes('عاجل')
-      }));
+      const mapped = data.map(toCarCard);
 
       // In-memory sort since supabase query doesn't handle all complex sorts directly yet
       if (sortOrder === 'السعر: من الأقل للأعلى') {
-        mapped.sort((a, b) => a.numericPrice - b.numericPrice);
+        mapped.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
       } else if (sortOrder === 'السعر: من الأعلى للأقل') {
-        mapped.sort((a, b) => b.numericPrice - a.numericPrice);
+        mapped.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
       }
       setFilteredCars(mapped);
     }).catch(console.error);
@@ -401,7 +371,7 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
             {urgentCars.map((car, idx) => (
-              <CarCard key={idx} car={car} urgent={car.urgent} />
+              <CarCard key={car.id ?? idx} car={car} urgent={car.tags.includes('عاجل')} />
             ))}
           </div>
         </div>

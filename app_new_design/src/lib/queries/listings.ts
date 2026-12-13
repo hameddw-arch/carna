@@ -1,5 +1,8 @@
 import { supabase } from '../supabase'
 import { PLACEHOLDER } from './utils'
+import type { ListingRow } from '../../types'
+
+export const LISTING_SELECT = `*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count)`
 
 export async function fetchListings(filters?: {
   city?: string
@@ -127,6 +130,17 @@ export async function incrementListingViews(listingId: string) {
   }
   try { localStorage.setItem(storageKey, String(Date.now())) } catch { /* ignore */ }
   return true
+}
+
+/** Current rows for a set of listing ids (RLS still hides non-active listings of others). */
+export async function fetchListingsByIds(ids: string[]): Promise<ListingRow[]> {
+  if (!ids.length) return []
+  const { data, error } = await supabase
+    .from('listings')
+    .select(LISTING_SELECT)
+    .in('id', ids.slice(0, 200))
+  if (error) throw error
+  return (data ?? []) as unknown as ListingRow[]
 }
 
 export async function fetchUserListings(userId: string, offset = 0, limit = 10, statusFilter = 'all') {
