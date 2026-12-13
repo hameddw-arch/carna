@@ -6,21 +6,22 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
-import BrowseCarsPage from './pages/BrowseCarsPage';
-import CarDetailPage from './pages/CarDetailPage';
-import WorkshopsDirectoryPage from './pages/WorkshopsDirectoryPage';
-import SubscriptionPlansPage from './pages/SubscriptionPlansPage';
-import AboutCARNAPage from './pages/AboutCARNAPageNew';
-import Login from './pages/Login';
-import Contact from './pages/Contact';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
-import NotFound from './pages/NotFound';
 import InstallPrompt from './components/InstallPrompt';
 import './App.css';
 
 const LoadingPage = () => <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
 
+// P1-16: every page except HomePage loads on demand.
+const BrowseCarsPage = lazy(() => import('./pages/BrowseCarsPage'));
+const CarDetailPage = lazy(() => import('./pages/CarDetailPage'));
+const WorkshopsDirectoryPage = lazy(() => import('./pages/WorkshopsDirectoryPage'));
+const SubscriptionPlansPage = lazy(() => import('./pages/SubscriptionPlansPage'));
+const AboutCARNAPage = lazy(() => import('./pages/AboutCARNAPageNew'));
+const Login = lazy(() => import('./pages/Login'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Terms = lazy(() => import('./pages/Terms'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 const CarComparisonPage = lazy(() => import('./pages/CarComparisonPage'));
 const InspectionPage = lazy(() => import('./pages/InspectionPage'));
 const PostAdPage = lazy(() => import('./pages/PostAdPage'));

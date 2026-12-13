@@ -284,3 +284,9 @@
 - **`supabase/functions` مستثنى من ESLint:** كود Deno عليه `@ts-nocheck` عمداً، ويفحصه Supabase CLI.
 - **`onAddLog`** أزيل من مكوّنات تبويبات لوحة المشرف التي لا تستعمله. بقي في واجهات الـ props لأن اللوحة ما زالت تمرّره.
 
+## 2026-12-13 — P1-16: تقسيم الكود
+
+- **`codeSplitting.groups` بدل `manualChunks`:** في Vite 8 ‏(Rolldown) صار `manualChunks` deprecated، ويُتجاهل إن وُجد الخيار الجديد. المعنى واحد: مجموعة `react` ‏(react وreact-dom وreact-router وscheduler)، ومجموعة `supabase` ‏(`@supabase/*`).
+- **الرئيسية فقط تبقى في الحزمة الأولى.** صفحة السيارة كسولة أيضاً، وتصل إليها روابط خارجية كثيرة، لكن ملفها صغير، والـ Function يضع العنوان والوصف في HTML قبل تحميل JS.
+- **الملف الصغير `supabase-*.js` ‏(0.15 KB)** هو عميل Supabase الخاص بنا (`src/lib/supabase.ts`)، ألحقه Rolldown بمجموعة supabase. لم أفصله، فلا فائدة من ذلك.
+
