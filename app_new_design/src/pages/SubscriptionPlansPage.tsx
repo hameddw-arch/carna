@@ -49,6 +49,10 @@ export default function SubscriptionPlansPage() {
       navigate('/workshop-registration');
       return;
     }
+    if (service.status !== 'active') {
+      alert('لا يمكن الاشتراك بباقة قبل موافقة فريق كارنا على ورشتك.');
+      return;
+    }
     const plan = planByCode(planCode);
     if (!plan) {
       alert('الباقة غير متاحة حالياً');
@@ -69,6 +73,8 @@ export default function SubscriptionPlansPage() {
         if (window.confirm(`رصيدك الحالي غير كافٍ${missing}. هل تريد الانتقال لصفحة المحفظة لشحن الرصيد؟`)) {
           navigate(err.shortfall ? `/wallet?amount=${Math.ceil(err.shortfall)}` : '/wallet');
         }
+      } else if (String((err as any)?.message || '').includes('WORKSHOP_NOT_ACTIVE')) {
+        alert('لا يمكن الاشتراك بباقة قبل موافقة فريق كارنا على ورشتك.');
       } else {
         console.error(err);
         alert('حدث خطأ أثناء الشراء');
@@ -81,7 +87,7 @@ export default function SubscriptionPlansPage() {
     "@type": "LocalBusiness",
     "name": "باقات اشتراك كارنا",
     "description": "باقات اشتراك مرنة للورشات والمعارض السوري",
-    "url": "https://carna.sy/subscription-plans",
+    "url": "https://carna.online/plans",
     "offers": plans.filter(p => p.price_usd > 0).map(p => ({
       "@type": "Offer",
       "name": p.name_ar,
@@ -95,7 +101,7 @@ export default function SubscriptionPlansPage() {
       <SEO
         title="باقات الاشتراك"
         description="اختر الباقة المناسبة لورشتك. باقات مرنة وأسعار منافسة للورشات والمعارض على منصة كارنا"
-        url="/subscription-plans"
+        url="/plans"
         type="website"
         jsonLd={schemaData}
       />

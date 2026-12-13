@@ -6,7 +6,12 @@ export async function fetchServices(filters?: {
   tier?: string
   sortBy?: 'rating' | 'inspections' | 'newest'
 }) {
-  let query = supabase.from('services').select(`*, service_categories(name)`)
+  // The public directory lists approved workshops only (owners/admins can
+  // otherwise see their own pending ones through RLS).
+  let query = supabase
+    .from('services')
+    .select(`*, service_categories(name), service_images(url, "order")`)
+    .eq('status', 'active')
 
   const sortBy = filters?.sortBy ?? 'rating'
   if (sortBy === 'rating') query = query.order('rating', { ascending: false })
@@ -23,10 +28,48 @@ export async function fetchServices(filters?: {
 
   const { data, error } = await query
   if (error) throw error
-  return (data ?? []).map(s => ({
+  return (data ?? []).map(withDisplayFields)
+}
+
+// Derived fields the pages read, built from the real columns.
+function withDisplayFields(s: any) {
+  const images = [...(s.service_images ?? [])].sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0))
+  return {
     ...s,
     category: s.service_categories?.name ?? '',
-  }))
+    images,
+    image: s.logo_url || images[0]?.url || '',
+    specialties: s.service_types ?? [],
+  }
+}
+
+export async function fetchServiceCategories(): Promise<{ id: string; name: string }[]> {
+  const { data, error } = await supabase.from('service_categories').select('id, name').order('name')
+  if (error) throw error
+  return data ?? []
+}
+
+// Photo limit for a workshop, from its plan (server function, migration 23).
+export async function fetchServiceMaxImages(serviceId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('service_max_images', { p_service_id: serviceId })
+  if (error) throw error
+  return Number(data) || 1
+}
+
+// Photo limit for a new workshop: the free plan's.
+export async function fetchFreePlanMaxImages(): Promise<number> {
+  const { data, error } = await supabase.from('plans').select('limits').eq('code', 'ws_free').maybeSingle()
+  if (error) throw error
+  return Number((data?.limits as any)?.max_images) || 1
+}
+
+// Arabic message for errors from the workshop insert/update (raw text is English).
+export function workshopErrorMessage(err: any): string {
+  const msg = String(err?.message || '')
+  if (err?.code === '23505' || msg.includes('services_user_id_key')) return 'لديك ورشة مسجلة على هذا الحساب بالفعل.'
+  if (err?.code === '42501') return 'لا تملك صلاحية لهذه العملية. سجّل الدخول من جديد ثم أعد المحاولة.'
+  if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) return 'تعذر الاتصال. تحقق من الإنترنت وأعد المحاولة.'
+  return 'حدث خطأ أثناء حفظ بيانات الورشة. أعد المحاولة.'
 }
 
 export async function fetchService(id: string) {
@@ -36,11 +79,7 @@ export async function fetchService(id: string) {
     .eq('id', id)
     .single()
   if (error) throw error
-  return {
-    ...data,
-    category: data.service_categories?.name ?? '',
-    images: data.service_images?.sort((a: any, b: any) => a.order - b.order) ?? []
-  }
+  return withDisplayFields(data)
 }
 
 export async function fetchUserService(ownerId: string) {
@@ -51,11 +90,7 @@ export async function fetchUserService(ownerId: string) {
     .maybeSingle()
   if (error) throw error
   if (!data) return null
-  return {
-    ...data,
-    category: data.service_categories?.name ?? '',
-    images: data.service_images?.sort((a: any, b: any) => a.order - b.order) ?? []
-  }
+  return withDisplayFields(data)
 }
 
 export async function checkWorkshopStatus() {
@@ -128,7 +163,7 @@ export async function updateService(id: string, updates: any) {
 export async function uploadServiceImage(serviceId: string, file: File, order: number = 0) {
   if (!file) return null
   const fileExt = file.name.split('.').pop()
-  const fileName = `services/${serviceId}/${Math.random()}.${fileExt}`
+  const fileName = `services/${serviceId}/${crypto.randomUUID()}.${fileExt}`
 
   const { error: uploadError } = await supabase.storage
     .from('workshop-images')

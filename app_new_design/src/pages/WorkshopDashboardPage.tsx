@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchUserService, updateService, uploadServiceImage, deleteServiceImage, fetchServiceReviews, replyToReview, fetchGovernorates } from '../lib/queries/index';
+import { fetchUserService, updateService, uploadServiceImage, deleteServiceImage, fetchServiceReviews, replyToReview, fetchGovernorates, fetchServiceCategories, fetchServiceMaxImages, workshopErrorMessage } from '../lib/queries/index';
 import logoDark from '../assets/carna logo.svg';
 import OpeningHoursPicker from '../components/OpeningHoursPicker';
+import NotificationBell from '../components/NotificationBell';
 
 export default function WorkshopDashboardPage() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -14,6 +15,7 @@ export default function WorkshopDashboardPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
+    category_id: '',
     description: '',
     city: '',
     address: '',
@@ -27,6 +29,17 @@ export default function WorkshopDashboardPage() {
   const [replyText, setReplyText] = useState<{ [key: string]: string }>({});
   const [activeTab, setActiveTab] = useState<'dashboard' | 'reviews'>('dashboard');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    fetchServiceCategories().then(setCategories).catch(console.error);
+  }, []);
+
+  // Photo limit comes from the workshop's plan (checked again on the server).
+  const [maxImages, setMaxImages] = useState(1);
+  useEffect(() => {
+    if (service?.id) fetchServiceMaxImages(service.id).then(setMaxImages).catch(console.error);
+  }, [service?.id]);
 
   useEffect(() => {
     fetchGovernorates()
@@ -42,6 +55,7 @@ export default function WorkshopDashboardPage() {
             setService(data);
             setFormData({
               name: data.name || '',
+              category_id: data.category_id || '',
               description: data.description || '',
               city: data.city || '',
               address: data.address || '',
@@ -64,25 +78,34 @@ export default function WorkshopDashboardPage() {
 
   const handleSave = async () => {
     if (!service) return;
+    const name = formData.name.trim();
+    const phone = formData.phone.trim();
+    const mapsUrl = formData.maps_url.trim();
+    if (!name) { alert('اسم الورشة مطلوب.'); return; }
+    if (!formData.city) { alert('اختر المحافظة.'); return; }
+    if (phone && !/^\+?[0-9\s-]{7,15}$/.test(phone)) { alert('رقم الهاتف غير صالح. اكتب أرقاماً فقط، مثل 0991000000.'); return; }
+    if (mapsUrl && !/^https?:\/\//i.test(mapsUrl)) { alert('رابط الخريطة يجب أن يبدأ بـ https://'); return; }
     setIsSaving(true);
     try {
       const updates = {
-        name: formData.name,
-        description: formData.description,
+        name,
+        category_id: formData.category_id || null,
+        description: formData.description.trim() || null,
         city: formData.city,
         address: formData.address.trim() || null,
-        maps_url: formData.maps_url.trim() || null,
-        phone: formData.phone.trim() || null,
+        maps_url: mapsUrl || null,
+        phone: phone || null,
         opening_hours: formData.opening_hours.trim() || null,
         service_types: specialties
       };
       const updated = await updateService(service.id, updates);
       // Keep the joined images and category the update response does not return.
-      setService({ ...service, ...updated, images: service.images, category: service.category });
+      const category = categories.find(c => c.id === updated.category_id)?.name ?? '';
+      setService({ ...service, ...updated, images: service.images, category });
       alert('تم حفظ البيانات بنجاح');
     } catch (err) {
       console.error(err);
-      alert('حدث خطأ أثناء الحفظ');
+      alert(workshopErrorMessage(err));
     } finally {
       setIsSaving(false);
     }
@@ -104,10 +127,13 @@ export default function WorkshopDashboardPage() {
   };
 
   const handleSendReply = async (reviewId: string) => {
+    const text = (replyText[reviewId] || '').trim();
+    if (!text) return;
+    if (text.length > 1000) { alert('الرد طويل جداً (الحد 1000 حرف).'); return; }
     try {
-      await replyToReview(reviewId, replyText[reviewId]);
+      await replyToReview(reviewId, text);
       alert('تم إرسال الرد بنجاح');
-      setReviews(reviews.map(r => r.id === reviewId ? { ...r, reply: replyText[reviewId] } : r));
+      setReviews(reviews.map(r => r.id === reviewId ? { ...r, reply: text } : r));
     } catch (e) {
       console.error(e);
       alert('خطأ في إرسال الرد');
@@ -116,17 +142,25 @@ export default function WorkshopDashboardPage() {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ''; // allow picking the same file again
     if (!file || !service) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      alert('الصيغ المسموحة: JPG أو PNG أو WEBP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      alert('حجم الصورة أكبر من 5 ميغابايت.');
+      return;
+    }
     
-    // Check if we already have 5 images
-    if (service.images && service.images.length >= 5) {
-      alert('لا يمكنك رفع أكثر من 5 صور. يرجى حذف إحدى الصور أولاً.');
+    if (service.images && service.images.length >= maxImages) {
+      alert(`باقتك تسمح بـ ${maxImages} ${maxImages === 1 ? 'صورة' : 'صور'}. احذف صورة أو رقِّ الباقة لإضافة المزيد.`);
       return;
     }
     
     setIsSaving(true);
     try {
-      const order = service.images ? service.images.length : 0;
+      const order = (service.images || []).reduce((m: number, img: any) => Math.max(m, (img.order ?? 0) + 1), 0);
       const newImage = await uploadServiceImage(service.id, file, order);
       if (newImage) {
         setService({ 
@@ -134,9 +168,11 @@ export default function WorkshopDashboardPage() {
           images: [...(service.images || []), newImage] 
         });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      alert('حدث خطأ أثناء رفع الصورة');
+      alert(String(err?.message || '').includes('MAX_IMAGES')
+        ? 'وصلت إلى حد الصور في باقتك. احذف صورة أو رقِّ الباقة.'
+        : 'حدث خطأ أثناء رفع الصورة');
     } finally {
       setIsSaving(false);
     }
@@ -203,12 +239,10 @@ export default function WorkshopDashboardPage() {
               </div>
             </div>
             <div className="h-8 w-px bg-border-light mx-xs"></div>
-            <button className="relative p-2 text-on-surface-variant hover:bg-surface-container transition-colors rounded-full active:scale-95">
-              <span className="material-symbols-outlined">notifications</span>
-            </button>
-            <button className="relative p-2 text-on-surface-variant hover:bg-surface-container transition-colors rounded-full active:scale-95">
+            <NotificationBell />
+            <Link to="/contact" aria-label="المساعدة" className="relative p-2 text-on-surface-variant hover:bg-surface-container transition-colors rounded-full active:scale-95">
               <span className="material-symbols-outlined">help</span>
-            </button>
+            </Link>
           </div>
           <div className="flex items-center gap-md">
             <div className="hidden md:flex items-center gap-md ml-10">
@@ -237,14 +271,18 @@ export default function WorkshopDashboardPage() {
               <span className="material-symbols-outlined">star_rate</span>
               <span className="font-label-lg text-label-lg">التقييمات</span>
             </a>
-            <a href="/subscription-plans" className="flex items-center gap-xs px-sm py-3 text-white/70 hover:bg-white/10 rounded-lg transition-all active:scale-95">
+            <Link to="/plans" className="flex items-center gap-xs px-sm py-3 text-white/70 hover:bg-white/10 rounded-lg transition-all active:scale-95">
               <span className="material-symbols-outlined">workspace_premium</span>
               <span className="font-label-lg text-label-lg">الباقات والاشتراكات</span>
-            </a>
-            <a href="/account-settings" className="flex items-center gap-xs px-sm py-3 text-white/70 hover:bg-white/10 rounded-lg transition-all active:scale-95">
+            </Link>
+            <Link to={`/workshop/${service.id}`} className="flex items-center gap-xs px-sm py-3 text-white/70 hover:bg-white/10 rounded-lg transition-all active:scale-95">
+              <span className="material-symbols-outlined">open_in_new</span>
+              <span className="font-label-lg text-label-lg">صفحة الورشة كما يراها العملاء</span>
+            </Link>
+            <Link to="/account-settings" className="flex items-center gap-xs px-sm py-3 text-white/70 hover:bg-white/10 rounded-lg transition-all active:scale-95">
               <span className="material-symbols-outlined">settings</span>
               <span className="font-label-lg text-label-lg">إعدادات الحساب</span>
-            </a>
+            </Link>
           </div>
           <div className="border-t border-white/10 pt-4">
             <button type="button" onClick={handleLogout} className="w-full flex items-center gap-xs px-sm py-3 text-white/60 hover:text-white transition-all active:scale-95">
@@ -254,7 +292,7 @@ export default function WorkshopDashboardPage() {
           </div>
         </aside>
 
-        <main className="flex-grow p-gutter md:p-lg">
+        <main className="flex-grow p-gutter md:p-lg pb-24 md:pb-lg min-w-0">
           {activeTab === 'dashboard' ? (
             <>
               {/* Header Section */}
@@ -327,6 +365,13 @@ export default function WorkshopDashboardPage() {
                     <input name="name" value={formData.name} onChange={handleInputChange} className="w-full bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" type="text" placeholder="مثال: ورشة النجم الذهبي لصيانة السيارات" />
                   </div>
                   <div>
+                    <label className="block font-label-lg text-label-lg mb-base">نوع الورشة</label>
+                    <select name="category_id" value={formData.category_id} onChange={handleInputChange} className="w-full bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none">
+                      <option value="">اختر نوع الورشة</option>
+                      {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  </div>
+                  <div>
                     <label className="block font-label-lg text-label-lg mb-base">الوصف</label>
                     <textarea name="description" value={formData.description} onChange={handleInputChange} className="w-full bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" rows={3} placeholder="اكتب وصفاً جذاباً لورشتك..."></textarea>
                   </div>
@@ -351,7 +396,7 @@ export default function WorkshopDashboardPage() {
                   {/* Photos Section */}
                   <div>
                     <div className="flex justify-between items-end mb-xs">
-                      <label className="block font-label-lg text-label-lg">صور الورشة ({service?.images?.length || 0}/5)</label>
+                      <label className="block font-label-lg text-label-lg">صور الورشة ({service?.images?.length || 0}/{maxImages})</label>
                       {service?.images?.length > 0 && <span className="text-tertiary text-xs">الصورة الأولى هي الغلاف</span>}
                     </div>
                     <div className="grid grid-cols-3 gap-sm">
@@ -534,7 +579,7 @@ export default function WorkshopDashboardPage() {
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <span className="font-bold font-label-lg text-text-primary block">{review.users?.name || 'مستخدم'}</span>
-                          <span className="text-label-sm text-tertiary block mt-1">{new Date(review.created_at).toLocaleDateString('ar-SA')}</span>
+                          <span className="text-label-sm text-tertiary block mt-1">{new Date(review.created_at).toLocaleDateString('ar-SY-u-ca-gregory')}</span>
                         </div>
                         <div className="flex text-accent-yellow">
                           {[...Array(5)].map((_, i) => (
@@ -584,7 +629,7 @@ export default function WorkshopDashboardPage() {
           <Link className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" to="/privacy">سياسة الخصوصية</Link>
           <Link className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" to="/contact">تواصل معنا</Link>
         </div>
-        <p className="text-on-surface font-body-sm text-body-sm">© ٢٠٢٤ كارنا. جميع الحقوق محفوظة.</p>
+        <p className="text-on-surface font-body-sm text-body-sm">© {new Date().getFullYear()} كارنا. جميع الحقوق محفوظة.</p>
       </footer>
 
       {/* Mobile Bottom NavBar (Workshop Specific) */}
@@ -597,13 +642,17 @@ export default function WorkshopDashboardPage() {
           <span className="material-symbols-outlined">star_rate</span>
           <span className="text-[10px] font-label-sm">التقييمات</span>
         </button>
-        <button onClick={() => window.location.href = '/subscription-plans'} className="flex flex-col items-center text-tertiary active:scale-95 transition-transform">
+        <button onClick={() => navigate('/plans')} className="flex flex-col items-center text-tertiary active:scale-95 transition-transform">
           <span className="material-symbols-outlined">workspace_premium</span>
           <span className="text-[10px] font-label-sm">الباقات</span>
         </button>
-        <button onClick={() => window.location.href = '/account-settings'} className="flex flex-col items-center text-tertiary active:scale-95 transition-transform">
-          <span className="material-symbols-outlined">settings</span>
-          <span className="text-[10px] font-label-sm">الإعدادات</span>
+        <button onClick={() => navigate('/dashboard')} className="flex flex-col items-center text-tertiary active:scale-95 transition-transform">
+          <span className="material-symbols-outlined">person</span>
+          <span className="text-[10px] font-label-sm">حسابي</span>
+        </button>
+        <button onClick={handleLogout} className="flex flex-col items-center text-tertiary active:scale-95 transition-transform">
+          <span className="material-symbols-outlined">logout</span>
+          <span className="text-[10px] font-label-sm">خروج</span>
         </button>
       </div>
     </div>
