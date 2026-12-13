@@ -1,3 +1,35 @@
+import { useState } from 'react';
+
+/** P1-02: new Syrian pounds per US dollar. Empty means «no rate» (no converted price is shown). */
+function ExchangeRateInput({ value, onSave }: { value: unknown; onSave: (v: number | null) => void }) {
+  const initial = typeof value === 'number' && value > 0 ? String(value) : '';
+  const [text, setText] = useState(initial);
+  const commit = () => {
+    const trimmed = text.trim();
+    if (trimmed === initial) return;
+    if (trimmed === '') { onSave(null); return; }
+    const n = Number(trimmed);
+    if (!Number.isFinite(n) || n <= 0) { alert('أدخل رقماً أكبر من صفر أو اتركه فارغاً'); setText(initial); return; }
+    onSave(n);
+  };
+  return (
+    <input
+      type="number"
+      inputMode="decimal"
+      min={0}
+      step="any"
+      dir="ltr"
+      placeholder="غير محدد"
+      aria-label="سعر الدولار بالليرة الجديدة"
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+      className="px-3 py-1 rounded border border-border-light text-body-sm w-1/3"
+    />
+  );
+}
+
 interface SettingsTabContentProps {
   systemSettings: any[];
   governorates: any[];
@@ -33,7 +65,12 @@ export function SettingsTabContent({
             <div key={setting.id} className="flex flex-col gap-2 p-sm bg-surface-container-low rounded-lg">
               <div className="flex justify-between items-center">
                 <label className="font-label-lg font-bold">{setting.description}</label>
-                {setting.value === 'true' || setting.value === 'false' ? (
+                {setting.key === 'new_syp_per_usd' ? (
+                  <ExchangeRateInput
+                    value={setting.value}
+                    onSave={(v) => onUpdateSetting(setting.key, v, setting.description)}
+                  />
+                ) : setting.value === 'true' || setting.value === 'false' ? (
                   <input
                     type="checkbox"
                     checked={setting.value === 'true'}

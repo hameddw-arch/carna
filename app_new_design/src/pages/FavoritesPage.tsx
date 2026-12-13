@@ -1,13 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import { useFavorites } from '../hooks/useFavorites';
 import { useAuth } from '../contexts/AuthContext';
+import { formatKm, formatPrice } from '../lib/format';
+import { fetchListingsByIds } from '../lib/queries/index';
+import { toCarCard, type CarCardData } from '../lib/listingMapper';
 
 export default function FavoritesPage() {
   const { user } = useAuth();
   const { favorites, removeFavorite } = useFavorites();
   const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
+  const [fresh, setFresh] = useState<Map<string, CarCardData>>(new Map());
+  const favIds = useMemo(() => favorites.map(f => f.id).sort().join(','), [favorites]);
+
+  // Show the listing as it is now (price, currency, km) rather than the copy saved when it was favorited.
+  useEffect(() => {
+    if (!favIds) { setFresh(new Map()); return; }
+    let alive = true;
+    fetchListingsByIds(favIds.split(','))
+      .then(rows => { if (alive) setFresh(new Map(rows.map(r => [r.id, toCarCard(r)]))); })
+      .catch(console.error);
+    return () => { alive = false; };
+  }, [favIds]);
 
   const toggleCompare = (id: string) => {
     setCompareIds(prev => {
@@ -67,7 +82,7 @@ export default function FavoritesPage() {
                       <span className="material-symbols-outlined text-[16px]">calendar_today</span> {car.year}
                     </span>
                     <span className="bg-surface-container px-2 py-1 rounded text-body-sm text-tertiary flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[16px]">speed</span> {car.mileage}
+                      <span className="material-symbols-outlined text-[16px]">speed</span> {formatKm(fresh.get(car.id)?.km ?? car.km ?? car.mileage)}
                     </span>
                     <span className="bg-surface-container px-2 py-1 rounded text-body-sm text-tertiary flex items-center gap-1">
                       <span className="material-symbols-outlined text-[16px]">location_on</span> {car.location}
@@ -76,7 +91,7 @@ export default function FavoritesPage() {
                   <div className="mt-auto pt-md border-t border-border-light flex justify-between items-center">
                     <div>
                       <p className="text-label-sm text-tertiary">السعر</p>
-                      <p className="font-headline-sm text-headline-sm font-bold text-on-surface">${Number(car.price).toLocaleString('en-US')}</p>
+                      <p className="font-headline-sm text-headline-sm font-bold text-on-surface">{fresh.get(car.id) ? formatPrice(fresh.get(car.id)!.price, fresh.get(car.id)!.currency) : (car.currency ? formatPrice(car.price, car.currency) : '—')}</p>
                     </div>
                     <label className="flex items-center gap-2 cursor-pointer group">
                       <span className="text-body-sm text-tertiary group-hover:text-primary transition-colors">مقارنة</span>

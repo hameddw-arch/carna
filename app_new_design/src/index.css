@@ -188,3 +188,12 @@
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #E0E0E0; border-radius: 10px; }
+
+/* P1-10: room under the page for the car page's fixed mobile contact bar. */
+@media (max-width: 767px) {
+  body.has-mobile-contact-bar { padding-bottom: 4.75rem; }
+}
+
+/* P1-08: floating sell button (mobile). Sits above the install banner when it shows. */
+.sell-fab { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+body.has-install-prompt .sell-fab { bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }

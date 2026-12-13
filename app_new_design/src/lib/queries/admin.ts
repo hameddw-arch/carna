@@ -182,3 +182,25 @@ export async function rejectWorkshop(id: string) {
   if (error) throw error
   return data
 }
+
+// P1-02: listings whose converted price looked off (migration 24 flags them).
+export async function fetchListingsNeedingPriceReview(limit = 100) {
+  const { data, error } = await supabase
+    .from('listings')
+    .select('id, title, make, model, year, price, price_currency, price_legacy_old_syp, status')
+    .eq('price_needs_review', true)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data || []
+}
+
+// Admin-only: RLS and trg_listings_guard reject this for anyone else.
+export async function adminSetListingPrice(id: string, price: number, currency: 'USD' | 'SYP') {
+  const { error } = await supabase
+    .from('listings')
+    .update({ price, price_currency: currency, price_needs_review: false })
+    .eq('id', id)
+  if (error) throw error
+  return true
+}

@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { formatPrice } from './format'
 
 // استدعاء Supabase Edge Function لإرسال البريد عبر Resend
 async function sendEmail(to: string, subject: string, html: string) {
@@ -9,7 +10,7 @@ async function sendEmail(to: string, subject: string, html: string) {
   }
 }
 
-export async function emailAdminNewListing(listing: { id: string; title: string; city: string; price: number }) {
+export async function emailAdminNewListing(listing: { id: string; title: string; city: string; price: number; price_currency?: string | null }) {
   const adminEmail = import.meta.env.VITE_ADMIN_EMAIL
   if (!adminEmail) return
   await sendEmail(
@@ -18,7 +19,7 @@ export async function emailAdminNewListing(listing: { id: string; title: string;
     `<div dir="rtl" style="font-family:sans-serif;max-width:500px;margin:auto">
       <h2 style="color:#0d0d0d">إعلان جديد على كارنا</h2>
       <p><strong>${listing.title}</strong></p>
-      <p>المدينة: ${listing.city} &nbsp;|&nbsp; السعر: $${listing.price?.toLocaleString('en-US')}</p>
+      <p>المدينة: ${listing.city} &nbsp;|&nbsp; السعر: ${formatPrice(listing.price, listing.price_currency)}</p>
       <a href="https://carna.online/admin" style="display:inline-block;background:#FDB700;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
         راجع الإعلان الآن
       </a>

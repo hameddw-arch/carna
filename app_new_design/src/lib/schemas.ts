@@ -67,7 +67,7 @@ export function productSchema(car: any) {
     offers: {
       '@type': 'Offer',
       price: car.price,
-      priceCurrency: 'SYP',
+      priceCurrency: car.price_currency === 'SYP' ? 'SYP' : 'USD',
       availability: 'https://schema.org/InStock',
       seller: {
         '@type': 'Person',

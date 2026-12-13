@@ -5,6 +5,10 @@ interface ImageUploaderProps {
   onImageUpload: (url: string, key?: string) => void
   onImageDelete?: (url: string) => void
   maxImages?: number
+  /** P1-08: minimum shown in the hint; the form enforces it. */
+  minImages?: number
+  /** P1-08: images already uploaded (restored draft). */
+  initialImages?: { url: string; key?: string }[]
   className?: string
 }
 
@@ -12,9 +16,13 @@ export default function ImageUploader({
   onImageUpload,
   onImageDelete,
   maxImages = 5,
+  minImages = 0,
+  initialImages,
   className = '',
 }: ImageUploaderProps) {
-  const [images, setImages] = useState<{ url: string; key?: string; preview: string }[]>([])
+  const [images, setImages] = useState<{ url: string; key?: string; preview: string }[]>(
+    () => (initialImages ?? []).map(i => ({ ...i, preview: i.url }))
+  )
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -23,7 +31,7 @@ export default function ImageUploader({
     const files = Array.from(e.target.files || [])
 
     if (images.length + files.length > maxImages) {
-      setError(`Maximum ${maxImages} images allowed`)
+      setError(`الحد الأقصى ${maxImages} صور`)
       return
     }
 
@@ -34,7 +42,7 @@ export default function ImageUploader({
       // Validate file
       const validation = validateImage(file)
       if (!validation.valid) {
-        setError(validation.error || 'Invalid file')
+        setError(validation.error || 'ملف غير صالح')
         continue
       }
 
@@ -50,11 +58,11 @@ export default function ImageUploader({
           setImages(prev => [...prev, newImage])
           onImageUpload(uploadResult.url, uploadResult.key)
         } else {
-          setError('Failed to upload image')
+          setError('تعذر رفع الصورة')
         }
       } catch (err) {
         console.error('Upload error:', err)
-        setError('Upload failed. Try again.')
+        setError('فشل الرفع، حاول مرة أخرى.')
       }
     }
 
@@ -87,7 +95,7 @@ export default function ImageUploader({
           صور الإعلان
         </label>
         <p className="text-body-sm text-tertiary mb-md">
-          أضف صوراً واضحة للسيارة. يمكنك رفع حتى {maxImages} صور ({images.length}/{maxImages})
+          أضف صوراً واضحة للسيارة{minImages > 0 ? ` (${minImages} صور على الأقل)` : ''}. يمكنك رفع حتى {maxImages} صور ({images.length}/{maxImages})
         </p>
 
         {/* Upload Area */}
@@ -112,7 +120,7 @@ export default function ImageUploader({
                 {uploading ? 'جارٍ الرفع...' : 'اضغط أو أفلت الصور هنا'}
               </p>
               <p className="text-body-sm text-tertiary mt-1">
-                PNG, JPEG, WebP (Max 10MB لكل صورة)
+                PNG أو JPEG أو WebP (حتى 10MB لكل صورة)
               </p>
             </div>
           </div>
@@ -142,8 +150,10 @@ export default function ImageUploader({
 
                 {/* Delete Button */}
                 <button
+                  type="button"
                   onClick={() => handleRemoveImage(index)}
-                  className="absolute top-1 right-1 bg-error text-on-error rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  aria-label="حذف الصورة"
+                  className="absolute top-1 end-1 bg-error text-on-error rounded-full p-1 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-opacity"
                   title="حذف الصورة"
                 >
                   <span className="material-symbols-outlined text-lg">close</span>

@@ -33,6 +33,13 @@ export default function InstallPrompt() {
     setClosed(true)
   }
 
+  // P1-08: lets the floating sell button move above this banner.
+  useEffect(() => {
+    if (!shown || closed) return
+    document.body.classList.add('has-install-prompt')
+    return () => document.body.classList.remove('has-install-prompt')
+  }, [shown, closed])
+
   if (!shown || closed) return null
 
   return (

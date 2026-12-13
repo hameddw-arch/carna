@@ -1,32 +1,28 @@
 import { Link } from 'react-router-dom';
 import { useFavorites } from '../hooks/useFavorites';
+import { useExchangeRate } from '../hooks/useExchangeRate';
+import { formatKm, formatNumber, formatPrice, formatPriceAlt } from '../lib/format';
+import type { CarCardData } from '../lib/listingMapper';
 
-export interface Car {
-  id?: string | number;
-  title: string;
-  price: string;
-  location: string;
-  year?: string | number | null;
-  mileage: string;
-  image: string;
-  urgent?: boolean;
-  viewCount?: number;
-}
+export type { CarCardData };
 
-export default function CarCard({ car, urgent }: { car: Car; urgent?: boolean }) {
+export default function CarCard({ car, urgent }: { car: CarCardData; urgent?: boolean }) {
   const { isFavorite, toggleFavorite } = useFavorites();
-  const fav = isFavorite(String(car.id));
+  const rate = useExchangeRate();
+  const fav = isFavorite(car.id);
+  const alt = formatPriceAlt(car.price, car.currency, rate);
 
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     toggleFavorite({
-      id: String(car.id),
+      id: car.id,
       title: car.title,
-      year: Number(car.year) || 0,
-      mileage: parseInt(car.mileage.replace(/\D/g, '')) || 0,
+      year: car.year ?? 0,
+      km: car.km,
       location: car.location,
-      price: parseInt(car.price.replace(/\D/g, '')) || 0,
+      price: car.price ?? 0,
+      currency: car.currency,
       image: car.image,
     });
   };
@@ -35,13 +31,14 @@ export default function CarCard({ car, urgent }: { car: Car; urgent?: boolean })
     <div className="bg-surface-white border border-border-light rounded-lg overflow-hidden relative group hover:border-accent-yellow transition-all">
 
       {urgent && (
-        <div className="absolute top-0 right-0 z-10">
+        <div className="absolute top-0 end-0 z-10">
           <div className="bg-accent-yellow text-text-primary px-sm py-1 font-label-sm text-label-sm shadow-sm">مستعجل</div>
         </div>
       )}
-      <button 
+      <button
         onClick={handleFavoriteClick}
-        className="absolute top-2 left-2 z-10 w-8 h-8 bg-surface-white/80 backdrop-blur rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors shadow-sm"
+        aria-label={fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+        className="absolute top-2 start-2 z-10 w-8 h-8 bg-surface-white/80 backdrop-blur rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors shadow-sm"
       >
         <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: fav ? "'FILL' 1" : "'FILL' 0" }}>
           favorite
@@ -55,31 +52,48 @@ export default function CarCard({ car, urgent }: { car: Car; urgent?: boolean })
           loading="lazy"
           decoding="async"
         />
+        {(car.isNegotiable || car.acceptsSwap) && (
+          <div className="absolute bottom-2 start-2 flex gap-1">
+            {car.isNegotiable && (
+              <span className="bg-black/70 text-white text-[11px] font-bold px-2 py-0.5 rounded">قابل للتفاوض</span>
+            )}
+            {car.acceptsSwap && (
+              <span className="bg-black/70 text-white text-[11px] font-bold px-2 py-0.5 rounded">مقايضة</span>
+            )}
+          </div>
+        )}
       </Link>
       <div className="p-sm">
         <Link to={`/car/${car.id}`} className="block mb-xs hover:opacity-80 transition-opacity">
           <h3 className="font-headline-sm text-headline-sm text-text-primary">{car.title}</h3>
         </Link>
-        <p className="font-headline-sm text-headline-sm text-primary mb-sm font-bold">{car.price}</p>
-        <div className="flex flex-wrap items-center gap-sm text-secondary">
-          <div className="flex items-center gap-1">
-            <span className="material-symbols-outlined text-[18px]">location_on</span>
-            <span className="font-body-sm text-body-sm text-text-muted">{car.location}</span>
-          </div>
-          {car.year && (
+        <p className="font-headline-sm text-headline-sm text-primary font-bold" dir="ltr" style={{ textAlign: 'right' }}>
+          {formatPrice(car.price, car.currency)}
+        </p>
+        {alt && <p className="text-body-sm text-text-muted" dir="ltr" style={{ textAlign: 'right' }}>{alt}</p>}
+        <div className="flex flex-wrap items-center gap-sm text-secondary mt-sm">
+          {car.location && (
+            <div className="flex items-center gap-1">
+              <span className="material-symbols-outlined text-[18px]">location_on</span>
+              <span className="font-body-sm text-body-sm text-text-muted">{car.location}</span>
+            </div>
+          )}
+          {car.year != null && (
             <div className="flex items-center gap-1">
               <span className="material-symbols-outlined text-[18px]">calendar_today</span>
               <span className="font-body-sm text-body-sm text-text-muted">{car.year}</span>
             </div>
           )}
-          <div className="flex items-center gap-1">
-            <span className="material-symbols-outlined text-[18px]">speed</span>
-            <span className="font-body-sm text-body-sm text-text-muted">{car.mileage}</span>
-          </div>
+          {car.km != null && (
+            <div className="flex items-center gap-1">
+              <span className="material-symbols-outlined text-[18px]">speed</span>
+              <span className="font-body-sm text-body-sm text-text-muted">{formatKm(car.km)}</span>
+            </div>
+          )}
           {car.viewCount !== undefined && (
             <div className="flex items-center gap-1">
               <span className="material-symbols-outlined text-[18px]">visibility</span>
-              <span className="font-body-sm text-body-sm text-text-muted">{car.viewCount.toLocaleString('ar-SA')} عرض</span>
+              <span className="font-body-sm text-body-sm text-text-muted">{formatNumber(car.viewCount)} مشاهدة</span>
             </div>
           )}
         </div>

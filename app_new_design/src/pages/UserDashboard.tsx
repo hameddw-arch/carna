@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserListings, deleteListing, updateListingStatus } from '../lib/queries/index';
+import { formatKm, formatPrice } from '../lib/format';
 
 export default function UserDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -188,12 +189,12 @@ export default function UserDashboard() {
                           {listing.title || `${listing.make} ${listing.model} ${listing.year}`}
                         </h3>
                         <span className={`font-headline-sm text-headline-sm font-black ${listing.status === 'sold' ? 'text-tertiary' : 'text-on-surface'}`}>
-                          {listing.price ? `$${Number(listing.price).toLocaleString('en-US')}` : ''}
+                          {formatPrice(listing.price, listing.price_currency)}
                         </span>
                       </div>
                       <div className={`flex items-center gap-md font-body-sm mb-md ${listing.status === 'sold' ? 'text-tertiary/60' : 'text-tertiary'}`}>
                         <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">calendar_today</span> {listing.year}</span>
-                        <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">speed</span> {listing.km ? Number(listing.km).toLocaleString() : ''} كم</span>
+                        <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">speed</span> {formatKm(listing.km)}</span>
                         <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">location_on</span> {listing.city}</span>
                       </div>
                     </div>

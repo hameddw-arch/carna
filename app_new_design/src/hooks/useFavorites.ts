@@ -6,9 +6,12 @@ export interface FavoriteItem {
   id: string; // listing id
   title: string;
   year: number;
-  mileage: number;
+  km?: number | null;
+  /** @deprecated older saved favorites stored km here */
+  mileage?: number;
   location: string;
   price: number;
+  currency?: 'USD' | 'SYP';
   image: string;
   verified?: boolean;
 }

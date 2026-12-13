@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import CarSearchBox from './CarSearchBox';
 import { useAuth } from '../contexts/AuthContext';
 import { useState, useEffect } from 'react';
 import logoDark from '../assets/carna logo.svg';
@@ -29,6 +30,13 @@ export default function Header() {
     setIsDark(!isDark);
     localStorage.setItem('theme', !isDark ? 'dark' : 'light');
   };
+
+  // P1-08: «بيع سيارتك» for everyone; guests sign in first and come back to /post-ad.
+  const sellTo = user ? '/post-ad' : '/login';
+  const sellState = user ? undefined : { from: '/post-ad' };
+  const path = location.pathname;
+  const showSellFab = !['/post-ad', '/edit-ad', '/car/', '/login', '/register', '/forgot-password', '/reset-password']
+    .some(p => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`));
 
   const handleLogout = async () => {
     try {
@@ -73,6 +81,7 @@ export default function Header() {
           <Link className={linkClass('/workshops')} to="/workshops">الورشات</Link>
           <Link className={linkClass('/about')} to="/about">حول كارنا</Link>
         </nav>
+        <CarSearchBox className="hidden lg:block w-64 xl:w-80" />
         <div className="flex items-center gap-sm ml-auto">
           {/* Dark Mode Toggle */}
           <button
@@ -86,11 +95,11 @@ export default function Header() {
             </span>
           </button>
 
+          <Link to={sellTo} state={sellState} className="hidden md:inline-flex items-center bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-sm py-xs rounded-lg font-label-lg text-label-lg hover:bg-inverse-primary dark:hover:bg-yellow-400 transition-all active:scale-95">
+            + بيع سيارتك
+          </Link>
           {user ? (
             <>
-              <Link to="/post-ad" className="bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-sm py-xs rounded-lg font-label-lg text-label-lg hover:bg-inverse-primary dark:hover:bg-yellow-400 transition-all active:scale-95 text-xs md:text-base">
-                + أضف إعلانك
-              </Link>
               {/* Messages icon */}
               <Link
                 to="/messages"
@@ -126,17 +135,18 @@ export default function Header() {
       {isMobileMenuOpen && (
         <div className="md:hidden absolute top-16 left-0 right-0 bg-surface-white dark:bg-background border-b border-border-light dark:border-border-light shadow-lg">
           <nav className="flex flex-col p-md gap-4">
+            <CarSearchBox onSearch={() => setIsMobileMenuOpen(false)} />
             <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/')} to="/">السيارات</Link>
             <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/workshops')} to="/workshops">الورشات</Link>
             <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/about')} to="/about">حول كارنا</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} to={sellTo} state={sellState} className="text-center bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-sm py-xs rounded-lg font-label-lg hover:bg-inverse-primary dark:hover:bg-yellow-400 transition-all">
+              + بيع سيارتك
+            </Link>
             {user && (
               <>
                 <Link onClick={() => setIsMobileMenuOpen(false)} to="/messages" className="text-center bg-surface-container-low dark:bg-surface text-on-surface dark:text-on-surface px-sm py-xs rounded-lg font-label-lg hover:bg-surface-container dark:hover:bg-surface transition-all flex items-center justify-center gap-2">
                   <span className="material-symbols-outlined text-[18px]">chat</span>
                   الرسائل
-                </Link>
-                <Link onClick={() => setIsMobileMenuOpen(false)} to="/post-ad" className="text-center bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-sm py-xs rounded-lg font-label-lg hover:bg-inverse-primary dark:hover:bg-yellow-400 transition-all">
-                  + أضف إعلانك
                 </Link>
                 <button
                   onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }}
@@ -149,6 +159,19 @@ export default function Header() {
             )}
           </nav>
         </div>
+      )}
+
+      {/* P1-08: floating sell button on mobile (position in index.css, clear of InstallPrompt). */}
+      {showSellFab && !isMobileMenuOpen && (
+        <Link
+          to={sellTo}
+          state={sellState}
+          aria-label="بيع سيارتك"
+          title="بيع سيارتك"
+          className="sell-fab md:hidden fixed end-4 z-40 w-14 h-14 rounded-full bg-[#FDB700] text-black shadow-lg flex items-center justify-center active:scale-95 transition-transform"
+        >
+          <span className="material-symbols-outlined text-[32px]" aria-hidden>add</span>
+        </Link>
       )}
     </header>
   );
