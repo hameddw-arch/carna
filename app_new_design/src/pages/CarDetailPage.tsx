@@ -6,6 +6,15 @@ import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { formatKm, formatPrice, formatPriceAlt } from '../lib/format';
 import { useExchangeRate } from '../hooks/useExchangeRate';
+import {
+  ACCIDENT_HISTORY_LABELS,
+  BODY_TYPE_LABELS,
+  CONDITION_LABELS,
+  CUSTOMS_STATUS_LABELS,
+  PAINT_STATUS_LABELS,
+  PLATE_TYPE_LABELS,
+  labelOf,
+} from '../lib/listingFields';
 
 export default function CarDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -68,6 +77,25 @@ export default function CarDetailPage() {
 
   const title = listing.title || `${listing.make} ${listing.model} ${listing.year}`;
   const images = listing.images || [];
+  // P1-09: only fields the seller filled in.
+  const plateText = [labelOf(PLATE_TYPE_LABELS, listing.plate_type), listing.plate_type !== 'none' ? listing.plate_governorate : null]
+    .filter(Boolean).join(' - ');
+  const specs = ([
+    ['الفئة', labelOf(BODY_TYPE_LABELS, listing.body_type)],
+    ['الحالة', labelOf(CONDITION_LABELS, listing.condition)],
+    ['نوع الوقود', listing.fuel],
+    ['ناقل الحركة', listing.transmission],
+    ['المسافة المقطوعة', listing.km != null ? formatKm(listing.km) : null],
+    ['المحافظة', listing.city],
+    ['اللون الخارجي', listing.color],
+    ['وضع الجمارك', labelOf(CUSTOMS_STATUS_LABELS, listing.customs_status)],
+    ['اللوحة', plateText || null],
+    ['حالة الدهان', labelOf(PAINT_STATUS_LABELS, listing.paint_status)],
+    ['عدد المالكين السابقين', listing.owners_count != null ? String(listing.owners_count) : null],
+    ['سجل الحوادث', labelOf(ACCIDENT_HISTORY_LABELS, listing.accident_history)],
+  ] as Array<[string, string | null | undefined]>)
+    .filter((entry): entry is [string, string] => !!entry[1])
+    .map(([label, value]) => ({ label, value }));
   const priceText = formatPrice(listing.price, listing.price_currency);
   const priceAlt = formatPriceAlt(listing.price, listing.price_currency, sypPerUsd);
   const description = [
@@ -101,9 +129,9 @@ export default function CarDetailPage() {
       "priceCurrency": listing.price_currency === 'SYP' ? 'SYP' : 'USD',
       "availability": "https://schema.org/InStock"
     },
-    "vehicleCondition": listing.condition === 'جديدة' ? "New" : "Used",
-    "bodyType": listing.body_type,
-    "fuelType": listing.fuel_type || listing.fuel,
+    "vehicleCondition": listing.condition === 'new' ? "New" : listing.condition === 'used' ? "Used" : undefined,
+    "bodyType": labelOf(BODY_TYPE_LABELS, listing.body_type) ?? undefined,
+    "fuelType": listing.fuel ?? undefined,
     "transmission": listing.transmission,
     "seller": {
       "@type": "Person",
@@ -174,33 +202,18 @@ export default function CarDetailPage() {
             <section className="bg-surface-white border border-border-light rounded-lg p-md">
               <h3 className="font-headline-sm text-headline-sm mb-md border-b border-border-light pb-xs">المواصفات الأساسية</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-y-lg gap-x-md">
-                <div className="flex flex-col gap-base">
-                  <span className="font-label-sm text-label-sm text-text-muted">المحرك / نوع السيارة</span>
-                  <span className="font-body-md text-body-md font-bold">{listing.body_type || 'غير محدد'}</span>
-                </div>
-                <div className="flex flex-col gap-base">
-                  <span className="font-label-sm text-label-sm text-text-muted">نوع الوقود</span>
-                  <span className="font-body-md text-body-md font-bold">{listing.fuel || 'غير محدد'}</span>
-                </div>
-                <div className="flex flex-col gap-base">
-                  <span className="font-label-sm text-label-sm text-text-muted">ناقل الحركة</span>
-                  <span className="font-body-md text-body-md font-bold">{listing.transmission || 'غير محدد'}</span>
-                </div>
-                <div className="flex flex-col gap-base">
-                  <span className="font-label-sm text-label-sm text-text-muted">المسافة المقطوعة</span>
-                  <span className="font-body-md text-body-md font-bold">
-                    {listing.km != null ? formatKm(listing.km) : 'غير محدد'}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-base">
-                  <span className="font-label-sm text-label-sm text-text-muted">الموقع</span>
-                  <span className="font-body-md text-body-md font-bold">{listing.city || 'غير محدد'}</span>
-                </div>
-                <div className="flex flex-col gap-base">
-                  <span className="font-label-sm text-label-sm text-text-muted">اللون الخارجي</span>
-                  <span className="font-body-md text-body-md font-bold">{listing.color || 'غير محدد'}</span>
-                </div>
+                {specs.map(spec => (
+                  <div key={spec.label} className="flex flex-col gap-base">
+                    <span className="font-label-sm text-label-sm text-text-muted">{spec.label}</span>
+                    <span className="font-body-md text-body-md font-bold">{spec.value}</span>
+                  </div>
+                ))}
               </div>
+              {listing.paint_status === 'partial' && listing.painted_parts?.length > 0 && (
+                <p className="mt-md font-body-sm text-body-sm text-on-surface-variant">
+                  القطع المدهونة: {listing.painted_parts.join('، ')}
+                </p>
+              )}
             </section>
             
             {listing.description && (
@@ -250,6 +263,12 @@ export default function CarDetailPage() {
                 </span>
                 {priceAlt && <span className="text-body-sm text-tertiary" dir="ltr">{priceAlt}</span>}
               </div>
+              {(listing.is_negotiable || listing.accepts_swap) && (
+                <div className="flex flex-wrap gap-xs -mt-md mb-lg">
+                  {listing.is_negotiable && <span className="bg-surface-container text-on-surface px-sm py-0.5 rounded-full text-label-sm font-bold">قابل للتفاوض</span>}
+                  {listing.accepts_swap && <span className="bg-surface-container text-on-surface px-sm py-0.5 rounded-full text-label-sm font-bold">مقايضة</span>}
+                </div>
+              )}
               <div className="flex items-center gap-xs mb-lg text-text-muted font-body-sm text-body-sm">
                 <span className="material-symbols-outlined text-[16px]">visibility</span>
                 <span>{listing.views || 0} عرض</span>

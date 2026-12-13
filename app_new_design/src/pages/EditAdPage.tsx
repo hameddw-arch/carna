@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import ImageUploader from '../components/ImageUploader';
 import PriceField from '../components/listing/PriceField';
+import MarketFields from '../components/listing/MarketFields';
+import { readMarketFields } from '../lib/listingFields';
 import { fetchListing, updateListing, uploadListingImages, fetchGovernorates } from '../lib/queries/index';
 
 export default function EditAdPage() {
@@ -81,7 +83,8 @@ export default function EditAdPage() {
       city: fullCity,
       seller_type: formData.get('seller_type'),
       description: formData.get('description'),
-      title: `${formData.get('make')} ${formData.get('model')} ${formData.get('year')}`
+      title: `${formData.get('make')} ${formData.get('model')} ${formData.get('year')}`,
+      ...readMarketFields(formData),
     };
 
     try {
@@ -231,6 +234,23 @@ export default function EditAdPage() {
                   </div>
                 </div>
               </div>
+
+              {/* P1-09: Syrian market details */}
+
+              <div className="bg-surface-white border border-border-light rounded-xl p-lg flex flex-col gap-md">
+
+                <div className="flex items-center gap-xs text-primary">
+
+                  <span className="material-symbols-outlined">fact_check</span>
+
+                  <h2 className="font-headline-sm text-headline-sm">حالة السيارة وأوراقها</h2>
+
+                </div>
+
+                <MarketFields initial={listing} governorates={dbGovernorates} />
+
+              </div>
+
 
               {/* Section 3: Location */}
               <div className="bg-surface-white border border-border-light rounded-xl p-lg flex flex-col gap-md">
