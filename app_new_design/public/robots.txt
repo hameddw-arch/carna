@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /complete-profile
+Disallow: /admin
+Disallow: /workshop-admin
+Disallow: /workshop-registration
+Disallow: /dashboard
+Disallow: /account-settings
+Disallow: /wallet
+Disallow: /messages
+Disallow: /favorites
+Disallow: /subscription
+Disallow: /post-ad
+Disallow: /edit-ad/
+
+Sitemap: https://carna.online/sitemap.xml

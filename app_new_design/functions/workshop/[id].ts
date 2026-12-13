@@ -1,5 +1,6 @@
-// Cloudflare Pages Function — حقن meta tags + JSON-LD من الخادم لصفحات الإعلانات
-// يراها الزواحف (Google, WhatsApp, Facebook) بدون تشغيل JS، والمستخدم يحصل على الـ SPA كاملاً
+// Cloudflare Pages Function — P1-12: meta tags + JSON-LD (AutoRepair) لصفحات الورشات
+// يراها الزواحف ومعاينات الروابط بدون تشغيل JS، والمستخدم يحصل على الـ SPA كاملاً.
+// نفس نمط functions/car/[id].ts (الدوال مكررة عمداً: كل Function تُحزم وحدها).
 
 interface Env {
   ASSETS: { fetch: (req: Request | string) => Promise<Response> }
@@ -20,51 +21,60 @@ function esc(s: string): string {
     .replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+function notFound(shell: Response): Response {
+  return new Response(shell.body, { status: 404, headers: shell.headers })
+}
+
 export const onRequest = async (context: { params: { id: string }; env: Env; request: Request }) => {
   const { params, env, request } = context
   const id = params.id
   const SUPABASE_URL = env.SUPABASE_URL || DEFAULT_SUPABASE_URL
   const SUPABASE_KEY = env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY
 
-  // الـ SPA shell
   const shell = await env.ASSETS.fetch(new URL('/index.html', request.url).toString())
+  if (!UUID_RE.test(id)) return notFound(shell)
 
-  // بيانات الإعلان
-  let listing: any = null
-  if (!UUID_RE.test(id)) return shell
+  let ws: any = null
+  let fetched = false
   try {
     const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/listings?id=eq.${id}&status=eq.active&select=title,make,model,year,city,price,price_currency,km,fuel,color,description,listing_images(url)`,
+      `${SUPABASE_URL}/rest/v1/services?id=eq.${id}&status=eq.active&select=name,city,address,phone,description,logo_url,images,maps_url,rating,reviews_count,service_types,service_categories(name),service_images(url,order)`,
       { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
     )
     const rows = await r.json()
-    listing = Array.isArray(rows) ? rows[0] : null
+    if (r.ok && Array.isArray(rows)) { fetched = true; ws = rows[0] ?? null }
   } catch { /* ignore — fall back to SPA shell */ }
 
-  if (!listing) return shell
+  if (!ws) return fetched ? notFound(shell) : shell
 
-  const title = `${listing.title} | ${SITE}`
-  const desc  = `${listing.make} ${listing.model} ${listing.year} — ${listing.city} — ${formatListingPrice(listing.price, listing.price_currency)}`
-  const img   = listing.listing_images?.[0]?.url ?? `${BASE}/og-default.jpg`
-  const url   = `${BASE}/listing/${id}`
+  const category = ws.service_categories?.name || 'ورشة صيانة سيارات'
+  const title = `${ws.name} | ${SITE}`
+  const desc  = [category, ws.city, (ws.description || '').slice(0, 140)].filter(Boolean).join(' — ')
+  const gallery = [...(ws.service_images ?? [])].sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0)).map((i: any) => i.url)
+  const img   = ws.logo_url || gallery[0] || ws.images?.[0] || `${BASE}/og-default.jpg`
+  const url   = `${BASE}/workshop/${id}`
 
-  const jsonLd = JSON.stringify({
+  const ld: Record<string, unknown> = {
     '@context': 'https://schema.org',
-    '@type': 'Car',
-    name: listing.title,
-    brand: { '@type': 'Brand', name: listing.make },
-    model: listing.model,
-    vehicleModelDate: String(listing.year),
-    mileageFromOdometer: { '@type': 'QuantitativeValue', value: listing.km, unitCode: 'KMT' },
-    fuelType: listing.fuel,
-    color: listing.color,
+    '@type': 'AutoRepair',
+    name: ws.name,
+    url,
     image: img,
-    description: listing.description,
-    offers: { '@type': 'Offer', price: listing.price, priceCurrency: listing.price_currency === 'USD' ? 'USD' : 'SYP', availability: 'https://schema.org/InStock', areaServed: listing.city },
-  })
+    description: ws.description || undefined,
+    telephone: ws.phone || undefined,
+    address: { '@type': 'PostalAddress', streetAddress: ws.address || undefined, addressLocality: ws.city || undefined, addressCountry: 'SY' },
+    hasMap: ws.maps_url || undefined,
+  }
+  // Only real reviews: no rating block until someone has rated the workshop.
+  const count = Number(ws.reviews_count) || 0
+  const rating = Number(ws.rating) || 0
+  if (count > 0 && rating > 0) {
+    ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: rating, reviewCount: count, bestRating: 5, worstRating: 1 }
+  }
+  const jsonLd = JSON.stringify(ld).replace(/</g, '\\u003c')
 
   const head = `
-    <meta property="og:type" content="article">
+    <meta property="og:type" content="business.business">
     <meta property="og:title" content="${esc(title)}">
     <meta property="og:description" content="${esc(desc)}">
     <meta property="og:image" content="${esc(img)}">
@@ -85,12 +95,4 @@ export const onRequest = async (context: { params: { id: string }; env: Env; req
     .on('title', { element(el: any) { el.setInnerContent(title) } })
     .on('head', { element(el: any) { el.append(head, { html: true }) } })
     .transform(shell)
-}
-
-// P1-02: same rule as src/lib/format.ts formatPrice (kept local: functions are bundled separately).
-function formatListingPrice(price: unknown, currency: unknown): string {
-  const n = Number(price)
-  if (!Number.isFinite(n) || n <= 0) return ''
-  const digits = n.toLocaleString('en-US')
-  return currency === 'USD' ? '$' + digits : digits + ' ل.س'
 }

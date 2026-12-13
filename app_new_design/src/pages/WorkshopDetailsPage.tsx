@@ -5,6 +5,8 @@ import { useAuth } from '../contexts/AuthContext';
 import SEO from '../components/SEO';
 import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 import Icon from '../components/Icon';
+import NotFound from './NotFound';
+import { isMissingRowError } from '../lib/notFound';
 
 export default function WorkshopDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -12,6 +14,7 @@ export default function WorkshopDetailsPage() {
   const [service, setService] = useState<any>(null);
   const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [missing, setMissing] = useState(false);
 
   const [newReview, setNewReview] = useState('');
   const [newRating, setNewRating] = useState(5);
@@ -20,12 +23,16 @@ export default function WorkshopDetailsPage() {
   useEffect(() => {
     if (!id) return;
     setLoading(true);
+    setMissing(false);
     fetchService(id)
       .then(data => {
         setService(data);
         incrementServiceAnalytics(id, 'views_count');
       })
-      .catch(console.error)
+      .catch(err => {
+        if (isMissingRowError(err)) setMissing(true);
+        else console.error(err);
+      })
       .finally(() => setLoading(false));
 
     fetchServiceReviews(id)
@@ -81,10 +88,12 @@ export default function WorkshopDetailsPage() {
     );
   }
 
+  if (missing) return <NotFound />;
+
   if (!service) {
     return (
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-xl text-center">
-        <h2 className="text-xl font-bold">الورشة غير موجودة</h2>
+        <h2 className="text-xl font-bold">تعذّر تحميل الورشة. تحقق من الاتصال وحاول مرة أخرى.</h2>
         <Link to="/workshops" className="text-primary mt-4 inline-block">العودة للورشات</Link>
       </div>
     );
