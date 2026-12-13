@@ -37,6 +37,10 @@ export default function WorkshopDetailsPage() {
       return;
     }
     if (!newReview.trim()) return;
+    if (service?.user_id === user.id) {
+      alert('لا يمكنك تقييم ورشتك.');
+      return;
+    }
     
     setIsSubmittingReview(true);
     try {
@@ -55,9 +59,13 @@ export default function WorkshopDetailsPage() {
       setNewReview('');
       setNewRating(5);
       alert('تم إضافة التقييم بنجاح');
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      alert('حدث خطأ أثناء إضافة التقييم');
+      const msg = String(error?.message || '');
+      if (error?.code === '23505') alert('لقد قيّمت هذه الورشة من قبل.');
+      else if (msg.includes('OWN_WORKSHOP')) alert('لا يمكنك تقييم ورشتك.');
+      else if (msg.includes('WORKSHOP_NOT_ACTIVE')) alert('لا يمكن تقييم ورشة لم تُعتمد بعد.');
+      else alert('حدث خطأ أثناء إضافة التقييم');
     } finally {
       setIsSubmittingReview(false);
     }
@@ -90,17 +98,22 @@ export default function WorkshopDetailsPage() {
     "telephone": service.phone,
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": service.neighborhood || "",
+      "streetAddress": service.address || "",
       "addressLocality": service.city || "",
       "addressCountry": "SY"
     },
     "aggregateRating": service.rating ? {
       "@type": "AggregateRating",
       "ratingValue": service.rating,
-      "reviewCount": service.inspections_count || service.reviews_count || 0
+      "reviewCount": service.reviews_count || 0
     } : undefined,
-    "priceRange": "$$"
   };
+
+  const phone: string = service.phone || '';
+  const whatsappNumber: string = (service.whatsapp || service.phone || '').replace(/\D/g, '').replace(/^0/, '');
+  const whatsappHref = whatsappNumber ? `https://wa.me/${whatsappNumber.startsWith('963') ? whatsappNumber : '963' + whatsappNumber}` : '';
+  const mapHref = service.maps_url || `https://maps.google.com/?q=${encodeURIComponent([service.city, service.address].filter(Boolean).join(' '))}`;
+  const isPending = service.status && service.status !== 'active';
 
   const description = `${service.name} في ${service.city} - تقييم ${service.rating || 'جديد'} ⭐. متخصصة في ${service.specialties?.join(', ') || 'خدمات السيارات'}.`;
 
@@ -124,6 +137,14 @@ export default function WorkshopDetailsPage() {
         <span className="material-symbols-outlined text-[14px]">chevron_left</span>
         <span className="text-text-primary font-bold">{service.name}</span>
       </nav>
+
+      {isPending && (
+        <div className="mb-md p-sm rounded-lg border border-accent-yellow/40 bg-accent-yellow/10 text-body-sm text-text-primary">
+          {service.status === 'rejected'
+            ? 'لم تُعتمد هذه الورشة. لا تظهر للعملاء.'
+            : 'هذه الورشة قيد المراجعة ولا تظهر للعملاء بعد. تراها أنت فقط.'}
+        </div>
+      )}
 
       {/* Hero Gallery Section */}
       <section className="grid grid-cols-1 md:grid-cols-12 gap-xs h-[300px] md:h-[500px] mb-md overflow-hidden rounded-xl">
@@ -173,7 +194,7 @@ export default function WorkshopDetailsPage() {
         <div>
           <div className="flex items-center gap-xs mb-xs">
             <h1 className="text-headline-md font-headline-md font-bold text-text-primary">{service.name}</h1>
-            {service.subscription_tier === 'premium' && (
+            {service.verified && (
               <span className="bg-[#E8F5E9] text-[#2E7D32] px-3 py-1 rounded-full text-label-sm font-bold flex items-center gap-1">
                 <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
                 موثوق
@@ -188,7 +209,7 @@ export default function WorkshopDetailsPage() {
             <div className="flex items-center gap-xs">
               <span className="material-symbols-outlined text-[18px] text-accent-yellow" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
               <span className="text-text-primary font-bold">{service.rating || 'جديد'}</span>
-              <span>({service.inspections_count || 0} تقييم)</span>
+              <span>({service.reviews_count || 0} تقييم)</span>
             </div>
           </div>
         </div>
@@ -196,12 +217,14 @@ export default function WorkshopDetailsPage() {
           <button onClick={() => {
             incrementServiceAnalytics(id!, 'shares_count');
             if (navigator.share) {
-              navigator.share({ title: service.name, url: window.location.href });
+              navigator.share({ title: service.name, url: window.location.href }).catch(() => {});
             } else {
-              alert('تم نسخ الرابط!');
+              navigator.clipboard?.writeText(window.location.href)
+                .then(() => alert('تم نسخ الرابط!'))
+                .catch(() => alert(window.location.href));
             }
           }} className="flex-1 md:flex-none bg-surface-container-low hover:bg-surface-container border border-border-light text-text-primary font-label-lg text-label-lg px-xl py-3 rounded-lg transition-all active:scale-95 hover:opacity-70">مشاركة</button>
-          <a onClick={() => incrementServiceAnalytics(id!, 'whatsapp_clicks')} href={`https://wa.me/963${(service.phone || '912345678').replace(/^0/, '')}`} target="_blank" rel="noreferrer" className="flex-1 md:flex-none bg-accent-yellow hover:bg-primary-container text-black font-bold font-label-lg text-label-lg px-xl py-3 rounded-lg transition-all active:scale-95 hover:opacity-70 text-center">حجز موعد عبر واتساب</a>
+          {whatsappHref && <a onClick={() => incrementServiceAnalytics(id!, 'whatsapp_clicks')} href={whatsappHref} target="_blank" rel="noreferrer" className="flex-1 md:flex-none bg-accent-yellow hover:bg-primary-container text-black font-bold font-label-lg text-label-lg px-xl py-3 rounded-lg transition-all active:scale-95 hover:opacity-70 text-center">حجز موعد عبر واتساب</a>}
         </div>
       </div>
 
@@ -234,33 +257,12 @@ export default function WorkshopDetailsPage() {
             )}
           </div>
 
-          {/* Features Highlight (Added for Premium feel) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-sm">
-            <div className="bg-primary-fixed p-sm rounded-xl flex items-center gap-md">
-              <div className="w-12 h-12 bg-accent-yellow rounded-lg flex items-center justify-center">
-                <span className="material-symbols-outlined text-black">verified_user</span>
-              </div>
-              <div>
-                <div className="font-bold text-label-lg">ضمان الخدمة</div>
-                <div className="text-body-sm opacity-80">نقدم ضماناً حقيقياً على كافة الخدمات</div>
-              </div>
-            </div>
-            <div className="bg-secondary-fixed p-sm rounded-xl flex items-center gap-md">
-              <div className="w-12 h-12 bg-secondary-container rounded-lg flex items-center justify-center">
-                <span className="material-symbols-outlined text-white">schedule</span>
-              </div>
-              <div>
-                <div className="font-bold text-label-lg">التزام بالموعد</div>
-                <div className="text-body-sm opacity-80">سرعة في التنفيذ وتسليم في الموعد</div>
-              </div>
-            </div>
-          </div>
           {/* Reviews Section */}
           <div className="bg-surface-white border border-border-light p-md rounded-xl mt-md">
             <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary mb-sm">تقييمات العملاء</h2>
             
             {/* Add Review */}
-            <div className="bg-surface-container-low p-sm rounded-lg mb-md">
+            {!isPending && service.user_id !== user?.id && <div className="bg-surface-container-low p-sm rounded-lg mb-md">
               <h3 className="font-label-md text-label-md mb-xs text-text-primary">أضف تقييمك</h3>
               <div className="flex items-center gap-1 mb-2">
                 {[1, 2, 3, 4, 5].map(star => (
@@ -287,7 +289,7 @@ export default function WorkshopDetailsPage() {
               >
                 {isSubmittingReview ? 'جاري الإرسال...' : 'إرسال التقييم'}
               </button>
-            </div>
+            </div>}
 
             {/* List Reviews */}
             <div className="space-y-sm">
@@ -324,58 +326,46 @@ export default function WorkshopDetailsPage() {
           <div className="bg-surface-white border border-border-light p-md rounded-xl">
             <h3 className="text-label-lg font-label-lg font-bold text-text-primary mb-md">معلومات التواصل</h3>
             <div className="flex flex-col gap-sm">
-              <a className="flex items-center justify-between p-3 border border-border-light rounded-lg hover:bg-surface-container-low transition-all active:scale-[0.98] hover:opacity-70" href={`tel:${service.phone || '0912345678'}`}>
+              {!phone && !whatsappHref && (
+                <p className="text-body-sm text-on-surface-variant">لم تُضف الورشة رقم تواصل بعد.</p>
+              )}
+              {phone && <a className="flex items-center justify-between p-3 border border-border-light rounded-lg hover:bg-surface-container-low transition-all active:scale-[0.98] hover:opacity-70" href={`tel:${phone}`}>
                 <div className="flex items-center gap-xs">
                   <span className="material-symbols-outlined text-accent-yellow">call</span>
-                  <span className="font-body-md text-body-md" dir="ltr">{service.phone || '0912 345 678'}</span>
+                  <span className="font-body-md text-body-md" dir="ltr">{phone}</span>
                 </div>
                 <span className="text-label-sm text-on-surface-variant">اتصل الآن</span>
-              </a>
-              <a onClick={() => incrementServiceAnalytics(id!, 'whatsapp_clicks')} className="flex items-center justify-center gap-xs p-3 bg-[#25D366] hover:bg-[#20bd5c] text-white rounded-lg transition-all font-bold active:scale-[0.98] hover:opacity-70" href={`https://wa.me/963${(service.phone || '912345678').replace(/^0/, '')}`} target="_blank" rel="noreferrer">
+              </a>}
+              {whatsappHref && <a onClick={() => incrementServiceAnalytics(id!, 'whatsapp_clicks')} className="flex items-center justify-center gap-xs p-3 bg-[#25D366] hover:bg-[#20bd5c] text-white rounded-lg transition-all font-bold active:scale-[0.98] hover:opacity-70" href={whatsappHref} target="_blank" rel="noreferrer">
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766 0-3.18-2.587-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.747-2.874-2.512-2.96-2.626-.088-.113-.716-.953-.716-1.819 0-.866.454-1.292.614-1.457.16-.165.352-.206.468-.206s.232.004.334.009c.106.005.25-.04.391.302.144.35.496 1.208.54 1.298.043.09.073.197.015.312-.059.116-.088.188-.175.288-.088.1-.183.224-.263.302-.089.085-.182.179-.079.356.103.178.458.755.981 1.22.673.598 1.239.784 1.417.873.178.089.283.076.388-.045.105-.121.454-.528.575-.708.121-.18.243-.151.409-.09.167.061 1.06.501 1.241.591.182.091.303.136.347.21.045.075.045.432-.099.837z"></path></svg>
                 واتساب
-              </a>
+              </a>}
             </div>
           </div>
 
           {/* Hours Card */}
           <div className="bg-surface-white border border-border-light p-md rounded-xl">
             <h3 className="text-label-lg font-label-lg font-bold text-text-primary mb-md">ساعات العمل</h3>
-            <div className="space-y-sm">
-              <div className="flex justify-between items-center text-body-sm font-body-sm border-b border-surface-container-low pb-xs">
-                <span className="text-on-surface-variant">السبت - الخميس</span>
-                <span className="text-text-primary font-bold">09:00 ص - 08:00 م</span>
-              </div>
-              <div className="flex justify-between items-center text-body-sm font-body-sm pb-xs">
-                <span className="text-on-surface-variant">الجمعة</span>
-                <span className="text-error font-bold italic">مغلق</span>
-              </div>
-            </div>
+            <p className="text-body-sm font-body-sm text-text-primary font-bold leading-relaxed">
+              {service.opening_hours || <span className="text-on-surface-variant font-normal">لم تُحدد الورشة أوقات العمل بعد.</span>}
+            </p>
           </div>
 
           {/* Map Card */}
           <div className="bg-surface-white border border-border-light p-md rounded-xl">
             <h3 className="text-label-lg font-label-lg font-bold text-text-primary mb-md">موقع الورشة</h3>
-            <a 
-              href={service.location_url || `https://maps.google.com/?q=${encodeURIComponent(service.city + ' ' + (service.neighborhood || ''))}`}
-              target="_blank" 
+            <a
+              href={mapHref}
+              target="_blank"
               rel="noreferrer"
-              className="block w-full h-48 rounded-lg overflow-hidden bg-surface-container-high relative group hover:opacity-90 transition-opacity"
+              className="flex items-center gap-sm p-3 border border-border-light rounded-lg hover:bg-surface-container-low transition-all active:scale-[0.98]"
             >
-              <img 
-                alt="خريطة الموقع" 
-                className="w-full h-full object-cover" 
-                data-location="Damascus" 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAiMRlLJapSNfCIvVTLOb7DoZzjAcsVlVSb8sfS_QlTLRQPf1pvMb4vwusQp12PWjK8seE0DkOyr0sgidtafkxIZmMxbjHASv5FTGrCbVYUCRDRFtqGQ1shM3ydY8FOjR28-MyFKcQn99VJ82sbHHyAwHt_shXLrU1Ks-JeRP6Kq7_TFNwr2PrxeHirJE71kKw2FpJN72HhpzXUamZuTUL-77qaRiVS_nfIsTnXL5lgOBQEiQCNxlPIGVYuZGr9G5rUUXywiBy5VfRI" 
-              />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/10">
-                <div className="bg-surface-white p-3 rounded-full shadow-lg group-hover:scale-110 transition-transform">
-                  <span className="material-symbols-outlined text-accent-yellow text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>location_on</span>
-                </div>
+              <span className="material-symbols-outlined text-accent-yellow text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>location_on</span>
+              <div className="flex-1">
+                <div className="font-bold text-text-primary">{service.city || 'غير محدد'}</div>
+                {service.address && <div className="text-body-sm text-on-surface-variant">{service.address}</div>}
               </div>
-              <div className="absolute bottom-2 right-2 bg-white/90 text-label-sm px-2 py-1 rounded text-primary font-bold">
-                {service.city || 'غير محدد'} {service.neighborhood ? `- ${service.neighborhood}` : ''}
-              </div>
+              <span className="text-label-sm text-secondary-bright font-bold">{service.maps_url ? 'افتح الخريطة' : 'ابحث في الخريطة'}</span>
             </a>
           </div>
         </aside>

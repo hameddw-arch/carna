@@ -104,7 +104,7 @@ export default function WorkshopsDirectoryPage() {
           {loading ? (
             <div className="py-md text-center w-full">جاري تحميل الورشات المميزة...</div>
           ) : (
-            services.filter(s => s.subscription_tier === 'premium').map(service => {
+            services.filter(s => s.subscription_tier === 'premium' || s.subscription_tier === 'حصري').map(service => {
               const isInspectionCenter = service.category?.includes('فحص') || (service.specialties && service.specialties.includes('فحص فني'));
               return (
               <Link to={`/workshop/${service.id}`} key={service.id} className={`min-w-[280px] md:min-w-[320px] bg-surface-white border ${isInspectionCenter ? 'border-[#2196F3] shadow-[0_0_10px_rgba(33,150,243,0.2)]' : 'border-border-light'} rounded-xl overflow-hidden cursor-pointer active:scale-95 transition-transform block`}>
@@ -127,7 +127,7 @@ export default function WorkshopsDirectoryPage() {
                   <div className="flex items-center gap-xs">
                     <span className="material-symbols-outlined text-accent-yellow text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                     <span className="font-label-lg text-label-lg">{service.rating || '4.5'}</span>
-                    <span className="text-tertiary font-body-sm text-body-sm">({service.inspections_count || 0} تقييم)</span>
+                    <span className="text-tertiary font-body-sm text-body-sm">({service.reviews_count || 0} تقييم)</span>
                   </div>
                 </div>
               </Link>
@@ -236,7 +236,7 @@ export default function WorkshopsDirectoryPage() {
                           </span>
                         )}
                       </div>
-                      {service.subscription_tier === 'premium' ? (
+                      {service.verified ? (
                         <span className="bg-verification-blue/10 text-verification-blue px-xs py-0.5 rounded-full text-[10px] font-bold shrink-0">موثوق</span>
                       ) : (
                         <span className="bg-surface-container-highest text-tertiary px-xs py-0.5 rounded-full text-[10px] font-bold shrink-0">نشط</span>

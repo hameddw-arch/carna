@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { insertService, fetchGovernorates, uploadServiceImage, checkWorkshopStatus } from '../lib/queries/index';
+import { insertService, fetchGovernorates, uploadServiceImage, checkWorkshopStatus, fetchServiceCategories, fetchFreePlanMaxImages, workshopErrorMessage } from '../lib/queries/index';
 import SEO from '../components/SEO';
-import OpeningHoursPicker, { formatHours } from '../components/OpeningHoursPicker';
+import OpeningHoursPicker from '../components/OpeningHoursPicker';
+import { formatHours } from '../lib/openingHours';
 
-const MAX_PHOTOS = 5;
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const PHONE_RE = /^\+?[0-9\s-]{7,15}$/;
 
 export default function WorkshopRegistrationPage() {
   const navigate = useNavigate();
@@ -22,8 +23,22 @@ export default function WorkshopRegistrationPage() {
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
   const [openingHours, setOpeningHours] = useState(() => formatHours({ days: [true, true, true, true, true, true, false], from: 540, to: 1080, allDay: false }));
   const photosRef = useRef(photos);
-  photosRef.current = photos;
+  useEffect(() => { photosRef.current = photos; }, [photos]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+
+  // New workshops start on the free plan, so they get its photo limit.
+  const [MAX_PHOTOS, setMaxPhotos] = useState(1);
+  useEffect(() => {
+    fetchServiceCategories().then(setCategories).catch(console.error);
+    fetchFreePlanMaxImages().then(setMaxPhotos).catch(console.error);
+  }, []);
+
+  // Errors show at the top of a long form: bring them into view.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [error]);
 
   useEffect(() => {
     fetchGovernorates().then(data => {
@@ -57,7 +72,7 @@ export default function WorkshopRegistrationPage() {
     const room = MAX_PHOTOS - photos.length;
     if (accepted.length > room) {
       accepted.slice(room).forEach(p => URL.revokeObjectURL(p.url));
-      setError(`يمكنك إضافة ${MAX_PHOTOS} صور كحد أقصى`);
+      setError(MAX_PHOTOS === 1 ? 'الباقة المجانية تسمح بصورة واحدة' : `يمكنك إضافة ${MAX_PHOTOS} صور كحد أقصى`);
     }
     if (accepted.length) setPhotos([...photos, ...accepted.slice(0, room)]);
   };
@@ -78,18 +93,27 @@ export default function WorkshopRegistrationPage() {
       return;
     }
 
-    setError(null);
-    setIsSubmitting(true);
-
     const formData = new FormData(e.currentTarget);
     const text = (key: string) => {
       const v = String(formData.get(key) ?? '').trim();
       return v || null;
     };
+    if (!text('category_id')) {
+      setError('اختر نوع الورشة');
+      return;
+    }
+    if (!PHONE_RE.test(text('phone') || '')) {
+      setError('رقم الهاتف غير صالح. اكتب أرقاماً فقط، مثل 0991000000');
+      return;
+    }
+
+    setError(null);
+    setIsSubmitting(true);
     // Status, tier and counters are set by the server (services_guard).
     const serviceData = {
       user_id: user.id,
       name: text('name'),
+      category_id: text('category_id'),
       description: text('description'),
       city: text('city'),
       address: text('address'),
@@ -115,7 +139,8 @@ export default function WorkshopRegistrationPage() {
       setShowSuccess(true);
       setTimeout(() => navigate('/workshop-admin'), failed ? 6000 : 3000);
     } catch (err: any) {
-      setError(err.message || 'حدث خطأ أثناء إرسال الطلب');
+      console.error(err);
+      setError(workshopErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -183,7 +208,7 @@ export default function WorkshopRegistrationPage() {
         <section className="flex flex-col gap-base">
           <h1 className="font-headline-lg text-headline-lg md:text-headline-lg text-primary">تسجيل ورشة جديدة</h1>
           <p className="font-body-md text-body-md text-tertiary">انضم إلى شبكة كارنا وابدأ في استقبال العملاء.</p>
-          {error && <div className="bg-error/10 text-error p-sm rounded-lg font-bold">{error}</div>}
+          {error && <div ref={errorRef} role="alert" className="bg-error/10 text-error p-sm rounded-lg font-bold">{error}</div>}
         </section>
         
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-lg">
@@ -200,6 +225,13 @@ export default function WorkshopRegistrationPage() {
                 <div className="flex flex-col gap-xs">
                   <label className="font-label-lg text-label-lg text-on-surface-variant">اسم الورشة / المركز</label>
                   <input name="name" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: مركز العناية الملكي" type="text" />
+                </div>
+                <div className="flex flex-col gap-xs">
+                  <label className="font-label-lg text-label-lg text-on-surface-variant">نوع الورشة</label>
+                  <select name="category_id" required defaultValue="" className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all">
+                    <option value="">اختر نوع الورشة</option>
+                    {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
                 </div>
                 <div className="flex flex-col gap-xs">
                   <label className="font-label-lg text-label-lg text-on-surface-variant">وصف الورشة والخدمات المقدمة</label>
@@ -228,7 +260,7 @@ export default function WorkshopRegistrationPage() {
                 </div>
                 <div className="flex flex-col gap-xs">
                   <label className="font-label-lg text-label-lg text-on-surface-variant">رقم الهاتف للعملاء</label>
-                  <input name="phone" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: 0912345678" type="tel" dir="ltr" />
+                  <input name="phone" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: 0991000000" type="tel" inputMode="tel" dir="ltr" />
                 </div>
                 <div className="flex flex-col gap-xs md:col-span-2">
                   <label className="font-label-lg text-label-lg text-on-surface-variant">أوقات العمل</label>
@@ -254,7 +286,7 @@ export default function WorkshopRegistrationPage() {
                 <span className="material-symbols-outlined">photo_camera</span>
                 <h2 className="font-headline-sm text-headline-sm">صور الورشة</h2>
               </div>
-              <p className="font-body-sm text-body-sm text-on-surface-variant">أضف حتى {MAX_PHOTOS} صور (JPG أو PNG أو WEBP، حتى 5 ميغابايت للصورة). الصورة الأولى هي الغلاف. اختياري، ويمكنك إضافتها لاحقاً.</p>
+              <p className="font-body-sm text-body-sm text-on-surface-variant">{MAX_PHOTOS === 1 ? 'أضف صورة واحدة' : `أضف حتى ${MAX_PHOTOS} صور`} (JPG أو PNG أو WEBP، حتى 5 ميغابايت للصورة). الصورة الأولى هي الغلاف. اختياري، ويمكنك إضافة المزيد بعد ترقية الباقة.</p>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-sm">
                 {photos.map((p, i) => (
                   <div key={p.url} className="aspect-square rounded-lg overflow-hidden relative border border-border-light">
@@ -290,7 +322,7 @@ export default function WorkshopRegistrationPage() {
                 <p className="font-body-sm text-body-sm text-on-surface-variant">
                   بعد الموافقة يمكنك الترقية إلى باقة مدفوعة من صفحة الباقات، ويُخصم المبلغ من رصيد محفظتك.
                 </p>
-                <Link to="/subscription-plans" className="font-label-lg text-label-lg text-secondary-bright hover:underline">عرض الباقات</Link>
+                <Link to="/plans" className="font-label-lg text-label-lg text-secondary-bright hover:underline">عرض الباقات</Link>
               </div>
 
               <div className="pt-md border-t border-border-light mt-xs flex flex-col gap-sm">

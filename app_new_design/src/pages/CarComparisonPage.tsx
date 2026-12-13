@@ -9,7 +9,7 @@ export default function CarComparisonPage() {
     "@type": "WebApplication",
     "name": "أداة مقارنة السيارات - كارنا",
     "description": "قارن بين مواصفات السيارات والأسعار لاتخاذ قرار شرائي أفضل",
-    "url": "https://carna.sy/compare",
+    "url": "https://carna.online/compare",
     "applicationCategory": "UtilityApplication",
     "offers": {
       "@type": "Offer",

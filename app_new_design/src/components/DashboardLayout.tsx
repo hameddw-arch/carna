@@ -59,7 +59,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               <p className="font-body-sm text-[12px] text-tertiary">{workshop ? 'حساب ورشة' : 'عضو كارنا'}</p>
             </div>
           </div>
-          <Link to="/subscription-plans" className="w-full mt-sm py-xs bg-secondary-container/10 text-secondary-bright border border-secondary-bright/30 rounded font-label-sm text-label-sm hover:bg-secondary-container/20 transition-all flex justify-center">
+          <Link to="/plans" className="w-full mt-sm py-xs bg-secondary-container/10 text-secondary-bright border border-secondary-bright/30 rounded font-label-sm text-label-sm hover:bg-secondary-container/20 transition-all flex justify-center">
             ترقية الحساب
           </Link>
         </div>
