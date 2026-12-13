@@ -152,7 +152,7 @@
 
 ## المرحلة 1 — دفعة ب: الصور ‏(P1-14)
 
-بلا migration. **يحتاج نشر الـ Worker** ‏(`npm run deploy` من `workers/`) بعد الدمج.
+بلا migration. **يحتاج نشر الـ Worker** ‏(`npm run deploy` من `workers/`، وصار ينشر إلى `--env production` أي `carna-api-production` الذي يخدم `api.carna.online`) بعد الدمج.
 
 - الـ Worker يحوّل كل صورة مرفوعة إلى WebP بثلاثة عروض: 1200 و600 و300، عبر Cloudflare Images binding ‏(`IMAGES`). الصورة لا تُكبَّر إن كانت أصغر.
   - تُحفظ النسخ بجانب الأصل بأسماء `<الاسم>-w1200.webp` و`-w600.webp` و`-w300.webp`.
