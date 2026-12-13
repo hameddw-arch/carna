@@ -11,7 +11,7 @@ export interface Notification {
 
 // أنواع الإشعارات وكيف تُعرض
 export const NOTIF_META: Record<string, { icon: string; link: (p: any) => string }> = {
-  message:           { icon: '💬', link: p => p.threadKey ? `/messages/${p.threadKey}` : '/messages' },
+  message:           { icon: '💬', link: p => p.chatId ? `/messages?chat=${p.chatId}` : '/messages' },
   listing_approved:  { icon: '✅', link: p => p.listingId ? `/listing/${p.listingId}` : '/dashboard' },
   listing_rejected:  { icon: '❌', link: () => '/dashboard' },
   package_activated: { icon: '⭐', link: p => p.listingId ? `/listing/${p.listingId}` : '/dashboard' },

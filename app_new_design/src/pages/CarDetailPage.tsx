@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { fetchListing, incrementListingViews, getOrCreateChat } from '../lib/queries/index';
+import { fetchListing, incrementListingViews, startListingChat, chatErrorMessage } from '../lib/queries/index';
 import { useAuth } from '../contexts/AuthContext';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
@@ -26,6 +26,7 @@ export default function CarDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeImg, setActiveImg] = useState(0);
   const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
   const sypPerUsd = useExchangeRate();
 
   useEffect(() => {
@@ -47,11 +48,13 @@ export default function CarDetailPage() {
     }
     if (!listing || user.id === listing.user_id) return;
     setChatLoading(true);
+    setChatError(null);
     try {
-      await getOrCreateChat(user.id, listing.user_id, listing.id);
-      navigate('/messages');
+      const chatId = await startListingChat(listing.id);
+      navigate(`/messages?chat=${chatId}`);
     } catch (err) {
       console.error('Failed to start chat:', err);
+      setChatError(chatErrorMessage(err));
     } finally {
       setChatLoading(false);
     }
@@ -283,6 +286,9 @@ export default function CarDetailPage() {
                 chatLoading={chatLoading}
                 onChat={handleStartChat}
               />
+              {chatError && (
+                <p role="alert" className="mt-sm text-body-sm text-error">{chatError}</p>
+              )}
             </section>
 
             {/* Seller Info */}

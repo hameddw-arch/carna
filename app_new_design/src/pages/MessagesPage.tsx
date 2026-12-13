@@ -1,18 +1,36 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
-import { fetchUserChats, fetchChatMessages, sendMessage, markChatAsRead } from '../lib/queries/index';
+import { fetchUserChats, fetchChatMessages, sendMessage, markChatAsRead, chatErrorMessage, MESSAGE_MAX_LENGTH } from '../lib/queries/index';
 
 export default function MessagesPage() {
   const { user } = useAuth();
   const [chats, setChats] = useState<any[]>([]);
-  const [activeChat, setActiveChat] = useState<any | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeChatId = searchParams.get('chat');
+  const activeChat = useMemo(() => chats.find(c => c.id === activeChatId) ?? null, [chats, activeChatId]);
+  const [search, setSearch] = useState('');
+  const [sendError, setSendError] = useState<string | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [loadingChats, setLoadingChats] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // The open chat lives in the URL (?chat=id): links from the car page and notifications open it directly
+  const setActiveChat = (chat: { id: string } | null) => {
+    setSendError(null);
+    setSearchParams(chat ? { chat: chat.id } : {}, { replace: !!activeChatId && !!chat });
+  };
+
+  const visibleChats = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return chats;
+    return chats.filter(c =>
+      (c.other_user?.name ?? '').toLowerCase().includes(q) || (c.listing_title ?? '').toLowerCase().includes(q));
+  }, [chats, search]);
 
   // Scroll to bottom
   const scrollToBottom = () => {
@@ -40,7 +58,7 @@ export default function MessagesPage() {
 
     // Subscribe to new chats/messages to refresh list
     const subscription = supabase
-      .channel('public:chats')
+      .channel(`chats:${user.id}:${Math.random().toString(36).slice(2)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'chats' }, () => {
         loadChats();
       })
@@ -53,20 +71,20 @@ export default function MessagesPage() {
 
   // Load Messages for Active Chat
   useEffect(() => {
-    if (!activeChat || !user) return;
+    if (!activeChatId || !user) return;
 
     let isMounted = true;
     const loadMessages = async () => {
       setLoadingMessages(true);
       try {
-        const data = await fetchChatMessages(activeChat.id);
+        const data = await fetchChatMessages(activeChatId);
         if (!isMounted) return;
         setMessages(data);
         if (data.some(m => !m.is_read && m.sender_id !== user.id)) {
           try {
-            await markChatAsRead(activeChat.id, user.id);
+            await markChatAsRead(activeChatId, user.id);
             if (isMounted) {
-              setChats(prev => prev.map(c => c.id === activeChat.id ? { ...c, unread_count: 0 } : c));
+              setChats(prev => prev.map(c => c.id === activeChatId ? { ...c, unread_count: 0 } : c));
             }
           } catch (markErr) {
             console.error('Error marking chat as read:', markErr);
@@ -83,13 +101,14 @@ export default function MessagesPage() {
 
     // Subscribe to new messages for this chat
     const subscription = supabase
-      .channel(`chat_${activeChat.id}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${activeChat.id}` }, (payload) => {
+      .channel(`chat_${activeChatId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${activeChatId}` }, (payload) => {
         if (isMounted) {
-          setMessages(prev => [...prev, payload.new]);
+          // our own message may already be here (send result replaced the optimistic one)
+          setMessages(prev => prev.some(m => m.id === payload.new.id) ? prev : [...prev, payload.new]);
         }
         if (payload.new.sender_id !== user.id) {
-          markChatAsRead(activeChat.id, user.id).catch(err => {
+          markChatAsRead(activeChatId, user.id).catch(err => {
             console.error('Error marking as read on new message:', err);
           });
         }
@@ -100,13 +119,18 @@ export default function MessagesPage() {
       isMounted = false;
       supabase.removeChannel(subscription);
     };
-  }, [activeChat, user]);
+  }, [activeChatId, user]);
 
   const handleSendMessage = async () => {
     if (!newMessage.trim() || !activeChat || !user) return;
     
     const content = newMessage.trim();
+    if (content.length > MESSAGE_MAX_LENGTH) {
+      setSendError(chatErrorMessage({ message: 'MESSAGE_TOO_LONG' }));
+      return;
+    }
     setNewMessage('');
+    setSendError(null);
     
     // Optimistic UI
     const tempMsg = {
@@ -120,11 +144,17 @@ export default function MessagesPage() {
     setMessages(prev => [...prev, tempMsg]);
 
     try {
-      await sendMessage(activeChat.id, user.id, content);
+      const saved = await sendMessage(activeChat.id, user.id, content);
+      setMessages(prev => {
+        const withoutTemp = prev.filter(m => m.id !== tempMsg.id);
+        return withoutTemp.some(m => m.id === saved.id) ? withoutTemp : [...withoutTemp, saved];
+      });
     } catch (err) {
       console.error('Error sending message:', err);
-      // Revert on error
+      // Revert on error and give the text back
       setMessages(prev => prev.filter(m => m.id !== tempMsg.id));
+      setNewMessage(content);
+      setSendError(chatErrorMessage(err));
     }
   };
 
@@ -145,7 +175,10 @@ export default function MessagesPage() {
               <input 
                 className="w-full bg-surface-container-low border border-transparent rounded-xl py-3 px-12 text-body-md transition-all duration-300 focus:bg-surface-white focus:border-accent-yellow focus:ring-4 focus:ring-accent-yellow/10 outline-none" 
                 placeholder="البحث في المحادثات..." 
-                type="text" 
+                type="search" 
+                aria-label="البحث في المحادثات"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
               <span className="material-symbols-outlined absolute right-4 top-3.5 text-tertiary group-focus-within:text-accent-yellow transition-colors">search</span>
             </div>
@@ -162,8 +195,10 @@ export default function MessagesPage() {
                 <h3 className="font-bold text-headline-sm text-on-surface mb-xs">لا توجد رسائل بعد</h3>
                 <p className="text-body-md text-tertiary max-w-[250px]">تواصل مع البائعين أو استقبل استفسارات حول إعلاناتك هنا.</p>
               </div>
+            ) : visibleChats.length === 0 ? (
+              <p className="p-xl text-center text-body-md text-tertiary">لا توجد محادثات مطابقة.</p>
             ) : (
-              chats.map(chat => (
+              visibleChats.map(chat => (
                 <div 
                   key={chat.id}
                   className={`p-md border-b border-border-light cursor-pointer transition-all duration-200 ${
@@ -176,8 +211,8 @@ export default function MessagesPage() {
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex items-center gap-sm">
                       <div className="w-14 h-14 rounded-full bg-surface-container-high overflow-hidden shrink-0 flex items-center justify-center text-primary font-bold shadow-sm border border-border-light">
-                        {chat.other_user?.avatar ? (
-                           <img alt="Avatar" className="w-full h-full object-cover" src={chat.other_user.avatar} />
+                        {chat.other_user?.avatar_url ? (
+                           <img alt="Avatar" className="w-full h-full object-cover" src={chat.other_user.avatar_url} />
                         ) : (
                            <span className="text-xl">{chat.other_user?.name?.charAt(0) || 'م'}</span>
                         )}
@@ -226,12 +261,12 @@ export default function MessagesPage() {
               {/* Chat Header */}
               <header className="p-md bg-surface-white border-b border-border-light flex justify-between items-center z-10 shrink-0 shadow-sm">
                 <div className="flex items-center gap-md">
-                  <button className="md:hidden p-2 text-tertiary hover:bg-surface-container-low rounded-full transition-colors" onClick={() => setActiveChat(null)}>
+                  <button className="md:hidden p-2 text-tertiary hover:bg-surface-container-low rounded-full transition-colors" aria-label="رجوع إلى المحادثات" onClick={() => setActiveChat(null)}>
                     <span className="material-symbols-outlined">arrow_forward</span>
                   </button>
                   <div className="w-12 h-12 rounded-full bg-surface-container-high overflow-hidden shrink-0 flex items-center justify-center text-primary font-bold shadow-sm border border-border-light">
-                     {activeChat.other_user?.avatar ? (
-                        <img alt="Avatar" className="w-full h-full object-cover" src={activeChat.other_user.avatar} />
+                     {activeChat.other_user?.avatar_url ? (
+                        <img alt="Avatar" className="w-full h-full object-cover" src={activeChat.other_user.avatar_url} />
                      ) : (
                         <span className="text-lg">{activeChat.other_user?.name?.charAt(0) || 'م'}</span>
                      )}
@@ -239,23 +274,16 @@ export default function MessagesPage() {
                   <div>
                     <h3 className="font-bold text-label-xl text-on-surface">{activeChat.other_user?.name || 'مستخدم'}</h3>
                     <div className="flex items-center gap-1 mt-0.5">
-                      <span className="w-2 h-2 rounded-full bg-verification-blue animate-pulse"></span>
-                      <span className="text-[12px] text-tertiary font-medium">متصل الآن</span>
-                      <span className="mx-1 text-border-light">•</span>
-                      <span className="text-[12px] text-tertiary">بخصوص:</span>
-                      <span className="text-[12px] font-bold text-primary truncate max-w-[150px] hover:underline cursor-pointer">
-                        {activeChat.listing_title}
-                      </span>
+                      <span className="text-[12px] text-tertiary">{activeChat.is_seller ? 'مهتم بإعلانك:' : 'بخصوص:'}</span>
+                      {activeChat.listing_available ? (
+                        <Link to={`/car/${activeChat.listing_id}`} className="text-[12px] font-bold text-primary truncate max-w-[180px] hover:underline">
+                          {activeChat.listing_title}
+                        </Link>
+                      ) : (
+                        <span className="text-[12px] font-bold text-tertiary truncate max-w-[180px]">{activeChat.listing_title}</span>
+                      )}
                     </div>
                   </div>
-                </div>
-                <div className="flex gap-2">
-                  <button className="w-10 h-10 flex items-center justify-center text-tertiary hover:text-primary hover:bg-primary-container/10 rounded-full transition-all">
-                    <span className="material-symbols-outlined">call</span>
-                  </button>
-                  <button className="w-10 h-10 flex items-center justify-center text-tertiary hover:text-primary hover:bg-primary-container/10 rounded-full transition-all">
-                    <span className="material-symbols-outlined">more_vert</span>
-                  </button>
                 </div>
               </header>
 
@@ -279,8 +307,8 @@ export default function MessagesPage() {
                         {!isSent && (
                           <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 mt-auto opacity-80">
                             {showAvatar && (
-                              activeChat.other_user?.avatar ? (
-                                <img src={activeChat.other_user.avatar} alt="avatar" className="w-full h-full object-cover" />
+                              activeChat.other_user?.avatar_url ? (
+                                <img src={activeChat.other_user.avatar_url} alt="avatar" className="w-full h-full object-cover" />
                               ) : (
                                 <div className="w-full h-full bg-surface-container flex items-center justify-center text-[10px] font-bold text-primary">
                                   {activeChat.other_user?.name?.charAt(0)}
@@ -315,14 +343,16 @@ export default function MessagesPage() {
 
               {/* Message Input */}
               <footer className="p-4 bg-surface-white border-t border-border-light shrink-0 z-10 shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
+                {sendError && (
+                  <p role="alert" className="max-w-4xl mx-auto mb-sm text-body-sm text-error">{sendError}</p>
+                )}
                 <div className="flex items-end gap-3 max-w-4xl mx-auto">
-                  <button className="w-12 h-12 flex items-center justify-center text-tertiary bg-surface-container-low hover:bg-surface-container rounded-full transition-all shrink-0">
-                    <span className="material-symbols-outlined">add_circle</span>
-                  </button>
                   <div className="flex-grow relative bg-surface-container-low rounded-2xl border border-border-light focus-within:border-accent-yellow focus-within:ring-2 focus-within:ring-accent-yellow/20 transition-all">
                     <textarea 
                       className="w-full bg-transparent border-none py-3.5 px-4 text-body-md resize-none outline-none overflow-y-auto max-h-[120px] message-scrollbar" 
                       placeholder="اكتب رسالتك هنا..." 
+                      aria-label="نص الرسالة"
+                      maxLength={MESSAGE_MAX_LENGTH}
                       value={newMessage}
                       onChange={(e) => setNewMessage(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage(); } }}
@@ -332,6 +362,7 @@ export default function MessagesPage() {
                   </div>
                   <button 
                     onClick={handleSendMessage} 
+                    aria-label="إرسال"
                     disabled={!newMessage.trim()}
                     className="w-12 h-12 flex items-center justify-center bg-accent-yellow text-black rounded-full font-bold transition-all hover:scale-105 active:scale-95 shadow-md shrink-0 disabled:opacity-50 disabled:hover:scale-100 disabled:shadow-none"
                   >
