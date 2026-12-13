@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import Icon from '../components/Icon';
 
 // P1-06: honest explainer for the pre-purchase inspection banner on the home
 // page. Carna lists workshops; it does not inspect cars or guarantee them.
@@ -21,7 +22,7 @@ export default function InspectionPage() {
           {STEPS.map((s, i) => (
             <li key={s.title} className="flex gap-md bg-surface-white dark:bg-surface border border-border-light rounded-xl p-md">
               <div className="w-12 h-12 rounded-lg bg-accent-yellow/15 text-accent-yellow flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined">{s.icon}</span>
+                <Icon name={s.icon} />
               </div>
               <div>
                 <h2 className="font-headline-sm text-headline-sm font-bold text-text-primary mb-xs">{i + 1}. {s.title}</h2>

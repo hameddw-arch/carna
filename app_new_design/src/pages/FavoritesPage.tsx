@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { formatKm, formatPrice } from '../lib/format';
 import { fetchListingsByIds } from '../lib/queries/index';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
+import Icon from '../components/Icon';
 
 export default function FavoritesPage() {
   const { user } = useAuth();
@@ -49,7 +50,7 @@ export default function FavoritesPage() {
           </div>
           <div className="flex gap-sm">
             <button className="flex items-center gap-xs px-md py-2 border border-border-light rounded-lg text-tertiary font-label-lg hover:bg-surface-container-low transition-colors">
-              <span className="material-symbols-outlined text-[20px]">sort</span>
+              <Icon name="sort" className="text-[20px]" />
               ترتيب حسب
             </button>
           </div>
@@ -65,7 +66,7 @@ export default function FavoritesPage() {
                     onClick={() => removeFavorite(car.id)}
                     className="absolute top-3 left-3 w-10 h-10 bg-surface-white/90 rounded-full flex items-center justify-center text-error hover:bg-error hover:text-white transition-all shadow-sm"
                   >
-                    <span className="material-symbols-outlined">delete</span>
+                    <Icon name="delete" />
                   </button>
                   {car.verified && (
                     <div className="absolute top-3 right-3">
@@ -79,13 +80,13 @@ export default function FavoritesPage() {
                   </div>
                   <div className="flex flex-wrap gap-2 mb-md">
                     <span className="bg-surface-container px-2 py-1 rounded text-body-sm text-tertiary flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[16px]">calendar_today</span> {car.year}
+                      <Icon name="calendar_today" className="text-[16px]" /> {car.year}
                     </span>
                     <span className="bg-surface-container px-2 py-1 rounded text-body-sm text-tertiary flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[16px]">speed</span> {formatKm(fresh.get(car.id)?.km ?? car.km ?? car.mileage)}
+                      <Icon name="speed" className="text-[16px]" /> {formatKm(fresh.get(car.id)?.km ?? car.km ?? car.mileage)}
                     </span>
                     <span className="bg-surface-container px-2 py-1 rounded text-body-sm text-tertiary flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[16px]">location_on</span> {car.location}
+                      <Icon name="location_on" className="text-[16px]" /> {car.location}
                     </span>
                   </div>
                   <div className="mt-auto pt-md border-t border-border-light flex justify-between items-center">
@@ -110,7 +111,7 @@ export default function FavoritesPage() {
         ) : (
           <div className="flex flex-col items-center justify-center py-xl text-center">
             <div className="w-24 h-24 bg-surface-container rounded-full flex items-center justify-center mb-md">
-              <span className="material-symbols-outlined text-[48px] text-tertiary">favorite_border</span>
+              <Icon name="favorite_border" className="text-[48px] text-tertiary" />
             </div>
             <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface">لا يوجد سيارات مفضلة</h3>
             <p className="text-body-md text-tertiary mt-2 max-w-[384px]">ابدأ بتصفح المعرض وأضف السيارات التي تعجبك إلى قائمة المفضلة للرجوع إليها لاحقاً.</p>

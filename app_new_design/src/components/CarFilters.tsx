@@ -12,6 +12,7 @@ import {
 } from '../lib/listingSearch';
 import { BODY_TYPE_LABELS, CONDITION_LABELS, CUSTOMS_STATUS_LABELS } from '../lib/listingFields';
 import { CURRENCY_LABELS, formatNumber, type Currency } from '../lib/format';
+import Icon from './Icon';
 
 interface CarFiltersProps {
   governorates: string[];
@@ -93,10 +94,10 @@ export default function CarFilters({ governorates, tagStats }: CarFiltersProps) 
         className="md:hidden w-full flex items-center justify-between font-headline-sm text-headline-sm text-text-primary dark:text-on-surface"
       >
         <span className="flex items-center gap-xs">
-          <span className="material-symbols-outlined">tune</span>
+          <Icon name="tune" />
           الفلاتر
         </span>
-        <span className="material-symbols-outlined">{open ? 'expand_less' : 'expand_more'}</span>
+        <Icon name={open ? 'expand_less' : 'expand_more'} />
       </button>
       <h3 className="hidden md:block font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-md">الفلاتر</h3>
 

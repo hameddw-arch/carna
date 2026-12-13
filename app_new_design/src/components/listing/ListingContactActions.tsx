@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import Icon from '../Icon';
 
 const SITE = 'https://carna.online';
 
@@ -106,7 +107,7 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
       disabled={busy}
       className={`border-2 border-on-surface/20 text-on-surface rounded-lg font-bold flex justify-center items-center gap-xs hover:border-primary transition-colors disabled:opacity-60 ${extra}`}
     >
-      <span className="material-symbols-outlined text-[20px]">call</span>
+      <Icon name="call" className="text-[20px]" />
       {phone ? <span dir="ltr">+{phone}</span> : 'اتصال'}
     </button>
   );
@@ -121,7 +122,7 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
         {notice && <p role="status" className="text-body-sm text-text-muted">{notice}</p>}
         <div className="flex flex-wrap justify-center gap-x-lg gap-y-xs pt-xs">
           <Link to="/workshops" className="text-primary font-bold text-body-sm hover:underline flex items-center gap-1">
-            <span className="material-symbols-outlined text-[18px]">car_repair</span>
+            <Icon name="car_repair" className="text-[18px]" />
             اطلب فحص السيارة في ورشة
           </Link>
           {!isOwner && (
@@ -131,9 +132,7 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
               disabled={chatLoading}
               className="text-primary font-bold text-body-sm hover:underline flex items-center gap-1 disabled:opacity-60"
             >
-              <span className={`material-symbols-outlined text-[18px] ${chatLoading ? 'animate-spin' : ''}`}>
-                {chatLoading ? 'progress_activity' : 'chat'}
-              </span>
+              <Icon name={chatLoading ? 'progress_activity' : 'chat'} className={`text-[18px] ${chatLoading ? 'animate-spin' : ''}`} />
               {isLoggedIn ? 'مراسلة' : 'سجّل دخولك للمراسلة'}
             </button>
           )}

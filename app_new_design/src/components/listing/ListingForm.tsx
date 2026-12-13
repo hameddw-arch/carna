@@ -9,6 +9,7 @@ import { fetchDistinctMakes, fetchDistinctModels } from '../../lib/queries/index
 import { supabase } from '../../lib/supabase';
 import type { Currency } from '../../lib/format';
 import type { ListingRow } from '../../types';
+import Icon from '../Icon';
 
 /** P1-08: the add / edit listing form, split into four steps. */
 
@@ -415,7 +416,7 @@ function ListingFormSteps({
         </div>
         {priceFar && (
           <p role="status" className="flex items-start gap-xs bg-accent-yellow/15 border border-accent-yellow rounded-lg p-sm text-body-sm">
-            <span className="material-symbols-outlined text-[20px]" aria-hidden>info</span>
+            <Icon name="info" className="text-[20px]" />
             السعر يبدو بعيداً عن أسعار السوق لهذا الموديل، تأكد منه
           </p>
         )}
@@ -484,7 +485,7 @@ function ListingFormSteps({
         >
           {step < LAST ? 'التالي' : submitting ? (
             <>
-              <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+              <Icon name="progress_activity" className="animate-spin text-[20px]" />
               جاري الحفظ...
             </>
           ) : submitLabel}

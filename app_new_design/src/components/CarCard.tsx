@@ -3,6 +3,7 @@ import { useFavorites } from '../hooks/useFavorites';
 import { useExchangeRate } from '../hooks/useExchangeRate';
 import { formatKm, formatNumber, formatPrice, formatPriceAlt } from '../lib/format';
 import type { CarCardData } from '../lib/listingMapper';
+import Icon from './Icon';
 
 export type { CarCardData };
 
@@ -40,9 +41,7 @@ export default function CarCard({ car, urgent }: { car: CarCardData; urgent?: bo
         aria-label={fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
         className="absolute top-2 start-2 z-10 w-8 h-8 bg-surface-white/80 backdrop-blur rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors shadow-sm"
       >
-        <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: fav ? "'FILL' 1" : "'FILL' 0" }}>
-          favorite
-        </span>
+        <Icon name="favorite" className="text-[20px]" fill={fav} />
       </button>
       <Link to={`/car/${car.id}`} className="block h-48 overflow-hidden relative">
         <img
@@ -74,25 +73,25 @@ export default function CarCard({ car, urgent }: { car: CarCardData; urgent?: bo
         <div className="flex flex-wrap items-center gap-sm text-secondary mt-sm">
           {car.location && (
             <div className="flex items-center gap-1">
-              <span className="material-symbols-outlined text-[18px]">location_on</span>
+              <Icon name="location_on" className="text-[18px]" />
               <span className="font-body-sm text-body-sm text-text-muted">{car.location}</span>
             </div>
           )}
           {car.year != null && (
             <div className="flex items-center gap-1">
-              <span className="material-symbols-outlined text-[18px]">calendar_today</span>
+              <Icon name="calendar_today" className="text-[18px]" />
               <span className="font-body-sm text-body-sm text-text-muted">{car.year}</span>
             </div>
           )}
           {car.km != null && (
             <div className="flex items-center gap-1">
-              <span className="material-symbols-outlined text-[18px]">speed</span>
+              <Icon name="speed" className="text-[18px]" />
               <span className="font-body-sm text-body-sm text-text-muted">{formatKm(car.km)}</span>
             </div>
           )}
           {car.viewCount !== undefined && (
             <div className="flex items-center gap-1">
-              <span className="material-symbols-outlined text-[18px]">visibility</span>
+              <Icon name="visibility" className="text-[18px]" />
               <span className="font-body-sm text-body-sm text-text-muted">{formatNumber(car.viewCount)} مشاهدة</span>
             </div>
           )}

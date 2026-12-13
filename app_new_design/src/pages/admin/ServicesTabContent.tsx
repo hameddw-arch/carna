@@ -1,3 +1,5 @@
+import Icon from '../../components/Icon';
+
 interface ServicesTabContentProps {
   services: any[];
   onToggleService: (id: string, currentStatus: boolean) => void;
@@ -51,16 +53,14 @@ export function ServicesTabContent({
                         className="p-1 text-tertiary hover:text-primary transition-colors"
                         title={svc.is_active ? 'تعطيل' : 'تفعيل'}
                       >
-                        <span className="material-symbols-outlined text-sm">
-                          {svc.is_active ? 'visibility' : 'visibility_off'}
-                        </span>
+                        <Icon name={svc.is_active ? 'visibility' : 'visibility_off'} className="text-sm" />
                       </button>
                       <button
                         onClick={() => onDeleteService(svc.id)}
                         className="p-1 text-tertiary hover:text-error transition-colors"
                         title="حذف"
                       >
-                        <span className="material-symbols-outlined text-sm">delete</span>
+                        <Icon name="delete" className="text-sm" />
                       </button>
                     </div>
                   </td>

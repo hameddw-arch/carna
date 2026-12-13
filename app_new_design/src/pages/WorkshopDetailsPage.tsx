@@ -4,6 +4,7 @@ import { fetchService, fetchServiceReviews, insertReview, incrementServiceAnalyt
 import { useAuth } from '../contexts/AuthContext';
 import SEO from '../components/SEO';
 import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
+import Icon from '../components/Icon';
 
 export default function WorkshopDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -134,9 +135,9 @@ export default function WorkshopDetailsPage() {
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-xs py-sm text-label-sm font-label-sm text-on-surface-variant mb-base">
         <Link className="hover:text-accent-yellow transition-colors" to="/">الرئيسية</Link>
-        <span className="material-symbols-outlined text-[14px]">chevron_left</span>
+        <Icon name="chevron_left" className="text-[14px]" />
         <Link className="hover:text-accent-yellow transition-colors" to="/workshops">الورش</Link>
-        <span className="material-symbols-outlined text-[14px]">chevron_left</span>
+        <Icon name="chevron_left" className="text-[14px]" />
         <span className="text-text-primary font-bold">{service.name}</span>
       </nav>
 
@@ -181,7 +182,7 @@ export default function WorkshopDetailsPage() {
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-all"></div>
                 {service.images.length > 3 && (
                   <div className="absolute bottom-4 left-4 bg-black/60 text-white px-4 py-2 rounded-full text-label-sm flex items-center gap-xs">
-                    <span className="material-symbols-outlined text-[18px]">grid_view</span>
+                    <Icon name="grid_view" className="text-[18px]" />
                     عرض الكل ({service.images.length})
                   </div>
                 )}
@@ -198,18 +199,18 @@ export default function WorkshopDetailsPage() {
             <h1 className="text-headline-md font-headline-md font-bold text-text-primary">{service.name}</h1>
             {service.verified && (
               <span className="bg-[#E8F5E9] text-[#2E7D32] px-3 py-1 rounded-full text-label-sm font-bold flex items-center gap-1">
-                <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+                <Icon name="verified" className="text-[16px]" fill />
                 موثوق
               </span>
             )}
           </div>
           <div className="flex items-center gap-md text-on-surface-variant font-body-sm text-body-sm">
             <div className="flex items-center gap-xs">
-              <span className="material-symbols-outlined text-[18px] text-accent-yellow">location_on</span>
+              <Icon name="location_on" className="text-[18px] text-accent-yellow" />
               {service.city || 'غير محدد'}
             </div>
             <div className="flex items-center gap-xs">
-              <span className="material-symbols-outlined text-[18px] text-accent-yellow" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+              <Icon name="star" className="text-[18px] text-accent-yellow" fill />
               {rating ? (
                 <>
                   <span className="text-text-primary font-bold">{rating.value}</span>
@@ -255,7 +256,7 @@ export default function WorkshopDetailsPage() {
               <div className="flex flex-wrap gap-sm">
                 {service.specialties.map((spec: string, i: number) => (
                   <div key={i} className="flex items-center gap-xs p-sm border border-border-light rounded-lg hover:border-accent-yellow transition-colors cursor-pointer group">
-                    <span className="material-symbols-outlined text-accent-yellow">verified</span>
+                    <Icon name="verified" className="text-accent-yellow" />
                     <span className="text-label-md font-label-md group-hover:text-primary transition-colors">{spec}</span>
                   </div>
                 ))}
@@ -274,13 +275,16 @@ export default function WorkshopDetailsPage() {
               <h3 className="font-label-md text-label-md mb-xs text-text-primary">أضف تقييمك</h3>
               <div className="flex items-center gap-1 mb-2">
                 {[1, 2, 3, 4, 5].map(star => (
-                  <span 
-                    key={star} 
-                    onClick={() => setNewRating(star)} 
-                    className={`material-symbols-outlined cursor-pointer ${star <= newRating ? 'text-accent-yellow fill' : 'text-border-light'}`}
+                  <button
+                    type="button"
+                    key={star}
+                    onClick={() => setNewRating(star)}
+                    aria-label={`${star} من 5`}
+                    aria-pressed={star <= newRating}
+                    className={`leading-none ${star <= newRating ? 'text-accent-yellow' : 'text-border-light'}`}
                   >
-                    star
-                  </span>
+                    <Icon name="star" fill={star <= newRating} />
+                  </button>
                 ))}
               </div>
               <textarea 
@@ -310,7 +314,7 @@ export default function WorkshopDetailsPage() {
                       <span className="font-bold font-label-md text-text-primary">{review.users?.name || 'مستخدم'}</span>
                       <div className="flex text-accent-yellow">
                         {[...Array(5)].map((_, i) => (
-                          <span key={i} className={`material-symbols-outlined text-[14px] ${i < review.rating ? 'fill' : ''}`}>star</span>
+                          <Icon name="star" className={`text-[14px] ${i < review.rating ? 'fill' : ''}`} key={i} />
                         ))}
                       </div>
                     </div>
@@ -339,7 +343,7 @@ export default function WorkshopDetailsPage() {
               )}
               {phone && <a className="flex items-center justify-between p-3 border border-border-light rounded-lg hover:bg-surface-container-low transition-all active:scale-[0.98] hover:opacity-70" href={`tel:${phone}`}>
                 <div className="flex items-center gap-xs">
-                  <span className="material-symbols-outlined text-accent-yellow">call</span>
+                  <Icon name="call" className="text-accent-yellow" />
                   <span className="font-body-md text-body-md" dir="ltr">{phone}</span>
                 </div>
                 <span className="text-label-sm text-on-surface-variant">اتصل الآن</span>
@@ -368,7 +372,7 @@ export default function WorkshopDetailsPage() {
               rel="noreferrer"
               className="flex items-center gap-sm p-3 border border-border-light rounded-lg hover:bg-surface-container-low transition-all active:scale-[0.98]"
             >
-              <span className="material-symbols-outlined text-accent-yellow text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>location_on</span>
+              <Icon name="location_on" className="text-accent-yellow text-[32px]" fill />
               <div className="flex-1">
                 <div className="font-bold text-text-primary">{service.city || 'غير محدد'}</div>
                 {service.address && <div className="text-body-sm text-on-surface-variant">{service.address}</div>}

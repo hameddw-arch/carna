@@ -1,3 +1,5 @@
+import Icon from '../../components/Icon';
+
 interface WorkshopsTabContentProps {
   workshops: any[];
   onToggleWorkshop: (id: string, currentStatus: boolean) => void;
@@ -51,16 +53,14 @@ export function WorkshopsTabContent({
                         className="p-1 text-tertiary hover:text-primary transition-colors"
                         title={ws.is_active ? 'تعطيل' : 'تفعيل'}
                       >
-                        <span className="material-symbols-outlined text-sm">
-                          {ws.is_active ? 'toggle_on' : 'toggle_off'}
-                        </span>
+                        <Icon name={ws.is_active ? 'toggle_on' : 'toggle_off'} className="text-sm" />
                       </button>
                       <button
                         onClick={() => onDeleteWorkshop(ws.id)}
                         className="p-1 text-tertiary hover:text-error transition-colors"
                         title="حذف"
                       >
-                        <span className="material-symbols-outlined text-sm">delete</span>
+                        <Icon name="delete" className="text-sm" />
                       </button>
                     </div>
                   </td>

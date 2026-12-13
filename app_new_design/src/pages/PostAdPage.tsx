@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { insertListing, uploadListingImages, fetchGovernorates } from '../lib/queries/index';
 import SEO from '../components/SEO';
 import ListingForm, { type ListingFormResult } from '../components/listing/ListingForm';
+import Icon from '../components/Icon';
 
 export default function PostAdPage() {
   const navigate = useNavigate();
@@ -48,7 +49,7 @@ export default function PostAdPage() {
       <div className="bg-background min-h-screen">
         <main className="mt-24 mb-16 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full flex flex-col gap-lg">
           <div className="bg-verification-blue/10 border border-verification-blue rounded-xl p-xl flex flex-col items-center justify-center text-center py-20">
-            <span className="material-symbols-outlined text-[64px] text-verification-blue mb-md">check_circle</span>
+            <Icon name="check_circle" className="text-[64px] text-verification-blue mb-md" />
             <h2 className="font-headline-md text-headline-md text-primary mb-sm font-bold">تم إرسال إعلانك للمراجعة</h2>
             <p className="font-body-md text-body-md text-tertiary">سيظهر للزوار بعد موافقة الإدارة. جاري توجيهك إلى لوحة التحكم...</p>
           </div>

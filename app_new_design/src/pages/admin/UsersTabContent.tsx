@@ -1,3 +1,5 @@
+import Icon from '../../components/Icon';
+
 interface UsersTabContentProps {
   allUsers: any[];
   userSearch: string;
@@ -69,9 +71,7 @@ export function UsersTabContent({
                       className="p-1 text-tertiary hover:text-primary transition-colors"
                       title={user.is_admin ? 'إزالة صلاحيات مسؤول' : 'جعله مسؤول'}
                     >
-                      <span className="material-symbols-outlined text-sm">
-                        {user.is_admin ? 'admin_panel_settings' : 'person'}
-                      </span>
+                      <Icon name={user.is_admin ? 'admin_panel_settings' : 'person'} className="text-sm" />
                     </button>
                     {!user.is_admin && (
                       <button
@@ -80,7 +80,7 @@ export function UsersTabContent({
                         title={user.is_banned ? 'رفع الحظر' : 'حظر المستخدم'}
                         aria-label={user.is_banned ? 'رفع الحظر' : 'حظر المستخدم'}
                       >
-                        <span className="material-symbols-outlined text-sm">block</span>
+                        <Icon name="block" className="text-sm" />
                       </button>
                     )}
                   </td>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { Plan } from '../../lib/queries/index';
 import { usePlans } from '../../hooks/usePlans';
 import { formatPlanPrice } from '../../lib/planUtils';
+import Icon from '../Icon';
 
 // Single source for plan cards (P1-05): name, price and features come from the
 // `plans` table, which is also what `purchase_plan` charges on the server.
@@ -78,7 +79,7 @@ export default function PlansTable({ audience, onSelect, ctaTo = '/plans', freeT
             <ul className="space-y-sm flex-1 mb-lg">
               {(plan.features || []).map((f, i) => (
                 <li key={i} className={`flex items-center gap-xs font-body-sm text-body-sm ${f.included ? 'text-text-primary dark:text-on-surface' : 'text-text-muted dark:text-on-surface-variant opacity-60'}`}>
-                  <span className={`material-symbols-outlined text-[20px] ${f.included ? 'text-verification-blue dark:text-blue-400' : ''}`}>{f.included ? 'check_circle' : 'cancel'}</span>
+                  <Icon name={f.included ? 'check_circle' : 'cancel'} className={`text-[20px] ${f.included ? 'text-verification-blue dark:text-blue-400' : ''}`} />
                   {f.text}
                 </li>
               ))}

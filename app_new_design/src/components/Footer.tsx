@@ -1,10 +1,28 @@
 import { Link } from 'react-router-dom';
 import logoLight from '../assets/carna logo W.svg';
+import { useSiteSettings, whatsappLink } from '../hooks/useSiteSettings';
+
+// Social links come from system_settings.social_links (https only); WhatsApp
+// falls back to admin_whatsapp. A link with no value is not shown.
+const SOCIAL: { key: string; label: string }[] = [
+  { key: 'facebook', label: 'فيسبوك' },
+  { key: 'telegram', label: 'تلغرام' },
+  { key: 'whatsapp', label: 'واتساب' },
+];
 
 export default function Footer() {
+  const settings = useSiteSettings();
+  const year = new Date().getFullYear();
+  const social = SOCIAL
+    .map(s => ({
+      ...s,
+      href: settings?.social_links[s.key] ?? (s.key === 'whatsapp' ? whatsappLink(settings?.admin_whatsapp) : null),
+    }))
+    .filter((s): s is { key: string; label: string; href: string } => !!s.href);
+
   return (
     <footer className="bg-on-background dark:bg-on-tertiary-fixed">
-      <div className="flex flex-col items-center justify-center w-full py-xl px-margin-desktop text-center space-y-md">
+      <div className="flex flex-col items-center justify-center w-full pt-xl pb-24 md:pb-xl px-margin-mobile md:px-margin-desktop text-center space-y-md">
         <img alt="CARNA" className="h-12 mb-sm" src={logoLight} />
         <nav className="flex gap-lg flex-wrap justify-center mb-md">
           <Link className="text-white opacity-80 font-label-lg text-label-lg hover:text-primary transition-colors duration-200" to="/terms">شروط الاستخدام</Link>
@@ -12,12 +30,22 @@ export default function Footer() {
           <Link className="text-white opacity-80 font-label-lg text-label-lg hover:text-primary transition-colors duration-200" to="/privacy">سياسة الخصوصية</Link>
           <Link className="text-white opacity-80 font-label-lg text-label-lg hover:text-primary transition-colors duration-200" to="/plans">باقات الورشات</Link>
         </nav>
-        <div className="flex gap-md mb-md">
-          <button className="text-white/60 hover:text-accent-yellow transition-colors"><span className="material-symbols-outlined">share</span></button>
-          <button className="text-white/60 hover:text-accent-yellow transition-colors"><span className="material-symbols-outlined">notifications</span></button>
-          <button className="text-white/60 hover:text-accent-yellow transition-colors"><span className="material-symbols-outlined">help</span></button>
-        </div>
-        <p className="font-body-md text-body-md text-white/60">© 2024 كارنا. جميع الحقوق محفوظة.</p>
+        {social.length > 0 && (
+          <nav aria-label="حسابات كارنا" className="flex gap-md flex-wrap justify-center mb-md">
+            {social.map(s => (
+              <a
+                key={s.key}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/60 font-label-md text-label-md hover:text-accent-yellow transition-colors"
+              >
+                {s.label}
+              </a>
+            ))}
+          </nav>
+        )}
+        <p className="font-body-md text-body-md text-white/60">© {year} كارنا. جميع الحقوق محفوظة.</p>
       </div>
     </footer>
   );

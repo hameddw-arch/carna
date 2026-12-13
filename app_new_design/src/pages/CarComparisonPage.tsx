@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SEO from '../components/SEO';
+import Icon from '../components/Icon';
 
 export default function CarComparisonPage() {
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -36,7 +37,7 @@ export default function CarComparisonPage() {
           <p className="font-body-md text-body-md text-tertiary">قارن بين المواصفات والأسعار لاتخاذ القرار الأفضل لمشتراك القادم.</p>
         </div>
         <button className="flex items-center gap-xs bg-surface-white border border-border-light px-md py-sm rounded-lg hover:bg-surface-container-low transition-colors font-label-lg text-label-lg group">
-          <span className="material-symbols-outlined text-primary group-hover:rotate-90 transition-transform">add</span>
+          <Icon name="add" className="text-primary group-hover:rotate-90 transition-transform" />
           <span>إضافة سيارة أخرى</span>
         </button>
       </div>
@@ -57,7 +58,7 @@ export default function CarComparisonPage() {
                   onMouseLeave={() => setHoveredCol(null)}
                 >
                   <button className="absolute top-2 left-2 p-1 text-tertiary hover:text-error transition-colors bg-surface-white rounded-full border border-border-light shadow-sm">
-                    <span className="material-symbols-outlined text-[18px]">close</span>
+                    <Icon name="close" className="text-[18px]" />
                   </button>
                   <div className="flex flex-col items-center gap-sm">
                     <div className="w-full aspect-video rounded-lg overflow-hidden bg-surface-container">
@@ -77,7 +78,7 @@ export default function CarComparisonPage() {
                   onMouseLeave={() => setHoveredCol(null)}
                 >
                   <button className="absolute top-2 left-2 p-1 text-tertiary hover:text-error transition-colors bg-surface-white rounded-full border border-border-light shadow-sm">
-                    <span className="material-symbols-outlined text-[18px]">close</span>
+                    <Icon name="close" className="text-[18px]" />
                   </button>
                   <div className="flex flex-col items-center gap-sm">
                     <div className="w-full aspect-video rounded-lg overflow-hidden bg-surface-container">
@@ -97,7 +98,7 @@ export default function CarComparisonPage() {
                   onMouseLeave={() => setHoveredCol(null)}
                 >
                   <button className="absolute top-2 left-2 p-1 text-tertiary hover:text-error transition-colors bg-surface-white rounded-full border border-border-light shadow-sm">
-                    <span className="material-symbols-outlined text-[18px]">close</span>
+                    <Icon name="close" className="text-[18px]" />
                   </button>
                   <div className="flex flex-col items-center gap-sm">
                     <div className="w-full aspect-video rounded-lg overflow-hidden bg-surface-container">
@@ -215,7 +216,7 @@ export default function CarComparisonPage() {
               <div className="flex justify-between items-center mt-2">
                 <span className="text-primary font-bold">480,000 ر.س</span>
                 <button className="text-primary hover:bg-primary-fixed/20 p-1 rounded-full transition-colors">
-                  <span className="material-symbols-outlined">add_circle</span>
+                  <Icon name="add_circle" />
                 </button>
               </div>
             </div>
@@ -231,7 +232,7 @@ export default function CarComparisonPage() {
               <div className="flex justify-between items-center mt-2">
                 <span className="text-primary font-bold">390,000 ر.س</span>
                 <button className="text-primary hover:bg-primary-fixed/20 p-1 rounded-full transition-colors">
-                  <span className="material-symbols-outlined">add_circle</span>
+                  <Icon name="add_circle" />
                 </button>
               </div>
             </div>
@@ -240,7 +241,7 @@ export default function CarComparisonPage() {
           {/* Add New Slot */}
           <div className="border-2 border-dashed border-border-light rounded-lg flex flex-col items-center justify-center p-md bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer group">
             <div className="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center text-primary mb-sm group-hover:bg-primary group-hover:text-surface-white transition-colors">
-              <span className="material-symbols-outlined">add</span>
+              <Icon name="add" />
             </div>
             <p className="font-label-lg text-label-lg font-bold text-tertiary">أضف سيارة للمقارنة</p>
           </div>

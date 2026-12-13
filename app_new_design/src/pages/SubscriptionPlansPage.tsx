@@ -8,6 +8,7 @@ import { daysUntil, isLiveSubscription } from '../lib/planUtils';
 import { supabase } from '../lib/supabase';
 import SEO from '../components/SEO';
 import { useSiteSettings } from '../hooks/useSiteSettings';
+import Icon from '../components/Icon';
 
 export default function SubscriptionPlansPage() {
   const settings = useSiteSettings();
@@ -133,7 +134,7 @@ export default function SubscriptionPlansPage() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-md">
                   <div className="flex items-center gap-md">
                     <div className="w-16 h-16 bg-surface-container flex items-center justify-center rounded-full shrink-0">
-                      <span className="material-symbols-outlined text-4xl text-primary">workspace_premium</span>
+                      <Icon name="workspace_premium" className="text-4xl text-primary" />
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-xs">
@@ -179,7 +180,7 @@ export default function SubscriptionPlansPage() {
                   {paymentMethods.map(m => (
                     <div key={m.id} className="bg-surface-white p-sm rounded-lg border border-border-light flex items-center gap-sm">
                       <div className="w-10 h-10 bg-surface-container flex items-center justify-center rounded shrink-0">
-                        {m.icon ? <span className="text-[20px]">{m.icon}</span> : <span className="material-symbols-outlined text-primary">payments</span>}
+                        {m.icon ? <span className="text-[20px]">{m.icon}</span> : <Icon name="payments" className="text-primary" />}
                       </div>
                       <p className="font-label-lg text-label-lg font-bold">{m.name}</p>
                     </div>
@@ -191,7 +192,7 @@ export default function SubscriptionPlansPage() {
 
               <div className="mt-lg flex flex-col md:flex-row md:items-center justify-between gap-sm p-sm bg-primary-container/20 rounded-lg">
                 <div className="flex items-center gap-sm">
-                  <span className="material-symbols-outlined text-primary">info</span>
+                  <Icon name="info" className="text-primary" />
                   <p className="font-body-sm text-body-sm text-on-primary-container">للمزيد من الاستفسارات حول طرق الدفع في المحافظات (حلب، حمص، اللاذقية)، يرجى التواصل مع الدعم الفني.</p>
                 </div>
                 {supportPhone && (
@@ -206,7 +207,7 @@ export default function SubscriptionPlansPage() {
               <div className="flex justify-center gap-md">
                 <Link to="/contact" className="flex items-center gap-xs text-primary font-bold hover:gap-sm transition-all active:scale-95 group">
                   <span className="font-label-lg text-label-lg">تواصل مع فريق كارنا</span>
-                  <span className="material-symbols-outlined rotate-180 group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                  <Icon name="arrow_back" className="rotate-180 group-hover:-translate-x-1 transition-transform" />
                 </Link>
               </div>
             </div>

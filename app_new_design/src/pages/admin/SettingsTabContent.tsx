@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Icon from '../../components/Icon';
 
 /** P1-02: new Syrian pounds per US dollar. Empty means «no rate» (no converted price is shown). */
 function ExchangeRateInput({ value, onSave }: { value: unknown; onSave: (v: number | null) => void }) {
@@ -123,16 +124,14 @@ export function SettingsTabContent({
                     className="p-1 text-tertiary hover:text-primary transition-colors"
                     title={gov.is_active ? 'تعطيل' : 'تفعيل'}
                   >
-                    <span className="material-symbols-outlined text-sm">
-                      {gov.is_active ? 'check_circle' : 'block'}
-                    </span>
+                    <Icon name={gov.is_active ? 'check_circle' : 'block'} className="text-sm" />
                   </button>
                   <button
                     onClick={() => onDeleteGov(gov.id, gov.name)}
                     className="p-1 text-tertiary hover:text-error transition-colors"
                     title="حذف"
                   >
-                    <span className="material-symbols-outlined text-sm">delete</span>
+                    <Icon name="delete" className="text-sm" />
                   </button>
                 </div>
               </div>

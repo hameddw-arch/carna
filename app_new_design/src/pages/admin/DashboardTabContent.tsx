@@ -1,4 +1,5 @@
 import { PriceReviewPanel } from './PriceReviewPanel';
+import Icon from '../../components/Icon';
 
 interface DashboardTabContentProps {
   stats: any;
@@ -31,7 +32,7 @@ export function DashboardTabContent({
             <p className="font-headline-md text-headline-md text-on-surface">{stats?.listingsCount || 0}</p>
           </div>
           <div className="bg-green-50 p-2 rounded-lg text-green-600">
-            <span className="material-symbols-outlined">trending_up</span>
+            <Icon name="trending_up" />
           </div>
         </div>
         <div className="bg-surface-white border border-border-light p-lg rounded-xl shadow-sm relative overflow-hidden flex justify-between items-center">
@@ -40,7 +41,7 @@ export function DashboardTabContent({
             <p className="font-headline-md text-headline-md text-on-surface">{stats?.usersCount || 0}</p>
           </div>
           <div className="bg-green-50 p-2 rounded-lg text-green-600">
-            <span className="material-symbols-outlined">trending_up</span>
+            <Icon name="trending_up" />
           </div>
         </div>
         <div className="bg-surface-white border border-border-light p-lg rounded-xl shadow-sm relative overflow-hidden flex justify-between items-center">
@@ -49,7 +50,7 @@ export function DashboardTabContent({
             <p className="font-headline-md text-headline-md text-on-surface">{Number(stats?.revenue ?? 0).toLocaleString('en-US')}$</p>
           </div>
           <div className="bg-primary-container/20 p-2 rounded-lg text-primary">
-            <span className="material-symbols-outlined">trending_up</span>
+            <Icon name="trending_up" />
           </div>
         </div>
       </div>
@@ -94,11 +95,11 @@ export function DashboardTabContent({
                         </button>
                       ) : (
                         <button onClick={() => onToggleListing(l.id, l.status)} className="p-1 text-tertiary hover:text-primary transition-colors" title="تغيير الحالة">
-                          <span className="material-symbols-outlined text-sm">{l.status === 'active' ? 'block' : 'check_circle'}</span>
+                          <Icon name={l.status === 'active' ? 'block' : 'check_circle'} className="text-sm" />
                         </button>
                       )}
                       <button onClick={() => onDeleteListing(l.id)} className="p-1 text-tertiary hover:text-error transition-colors" title="حذف">
-                        <span className="material-symbols-outlined text-sm">delete</span>
+                        <Icon name="delete" className="text-sm" />
                       </button>
                     </div>
                   </td>

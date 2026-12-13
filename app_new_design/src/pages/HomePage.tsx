@@ -12,6 +12,7 @@ import PlansTable from '../components/plans/PlansTable';
 import SEO from '../components/SEO';
 import { organizationSchema, websiteSchema } from '../lib/schemas';
 import { useSiteSettings } from '../hooks/useSiteSettings';
+import Icon from '../components/Icon';
 
 export default function HomePage() {
   usePageView('/');
@@ -151,7 +152,7 @@ export default function HomePage() {
             <Link
               to="/browse"
               className="flex items-center gap-1 font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors">
-              كل الماركات <span className="material-symbols-outlined text-[16px] rtl:rotate-180">chevron_right</span>
+              كل الماركات <Icon name="chevron_right" className="text-[16px] rtl:rotate-180" />
             </Link>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-sm">
@@ -206,7 +207,7 @@ export default function HomePage() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center bg-surface-white dark:bg-surface border border-border-light rounded-lg py-xl px-md h-full">
-                  <span className="material-symbols-outlined text-[64px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm">directions_car</span>
+                  <Icon name="directions_car" className="text-[64px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm" />
                   <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">لا توجد سيارات معروضة بعد</h3>
                   <Link to="/post-ad" className="bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-lg py-xs rounded-lg font-label-lg mt-sm">أضف سيارتك</Link>
                 </div>
@@ -237,7 +238,7 @@ export default function HomePage() {
         <div className="max-w-container-max mx-auto px-margin-desktop">
           <div className="bg-secondary-container/10 dark:bg-blue-900/30 border border-secondary-container/30 dark:border-blue-800/50 rounded-lg p-sm flex items-center justify-between text-secondary dark:text-blue-400">
             <div className="flex items-center gap-sm">
-              <span className="material-symbols-outlined text-[24px]">verified_user</span>
+              <Icon name="verified_user" className="text-[24px]" />
               <p className="font-body-md text-body-md font-medium">اطلب فحص أي سيارة في ورشة معتمدة قبل الشراء</p>
             </div>
             <Link to="/inspection" className="shrink-0 bg-secondary dark:bg-blue-600 text-on-secondary dark:text-white px-sm py-1 rounded-lg font-label-lg text-label-lg hover:bg-secondary/90 dark:hover:bg-blue-700 transition-all">اعرف المزيد</Link>
@@ -250,11 +251,11 @@ export default function HomePage() {
         <div className="max-w-container-max mx-auto">
           <div className="w-full h-32 md:h-48 bg-surface-container-highest dark:bg-surface rounded-xl flex items-center justify-between px-lg overflow-hidden relative border border-border-light dark:border-border-light shadow-sm">
             <div className="z-10 text-right">
-              <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">إعلانك هنا يراه آلاف المهتمين</h3>
+              <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">أعلن هنا لمن يبحث عن سيارة أو ورشة</h3>
               <p className="font-body-md text-body-md text-tertiary dark:text-on-surface-variant">روّج لورشتك أو قطع غيارك بأقل التكاليف.</p>
             </div>
             <div className="hidden md:flex flex-col items-center justify-center bg-accent-yellow px-xl py-md transform rotate-12 -ml-20">
-              <span className="font-headline-lg text-headline-lg font-black text-on-primary-container">AD SPACE</span>
+              <Link to="/contact" className="font-headline-lg text-headline-lg font-black text-on-primary-container">أعلن هنا</Link>
             </div>
             <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent"></div>
           </div>
@@ -277,20 +278,20 @@ export default function HomePage() {
                     {w.image ? (
                       <img className="w-full h-full object-cover" src={w.image} alt={w.name} loading="lazy" />
                     ) : (
-                      <span className="material-symbols-outlined text-[28px] text-tertiary">home_repair_service</span>
+                      <Icon name="home_repair_service" className="text-[28px] text-tertiary" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1">
                       <h3 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface truncate">{w.name}</h3>
                       {w.verified && (
-                        <span className="material-symbols-outlined text-verification-blue dark:text-blue-400 text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }} aria-label="ورشة موثّقة">verified</span>
+                        <Icon name="verified" className="text-verification-blue dark:text-blue-400 text-[18px]" label="ورشة موثّقة" fill />
                       )}
                     </div>
                     <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-xs truncate">{[w.category, w.city].filter(Boolean).join(' · ') || 'ورشة صيانة'}</p>
                     {r ? (
                       <div className="flex items-center text-accent-yellow">
-                        <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                        <Icon name="star" className="text-[14px]" fill />
                         <span className="font-label-sm text-label-sm text-text-primary dark:text-on-surface ms-1">{r.value}</span>
                         <span className="font-label-sm text-label-sm text-text-muted ms-1">({r.count} تقييم)</span>
                       </div>
