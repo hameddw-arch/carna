@@ -81,7 +81,7 @@ export default function App() {
               <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
               <Route path="/favorites" element={<ProtectedRoute><FavoritesPage /></ProtectedRoute>} />
               <Route path="/workshop/:id" element={<WorkshopDetailsPage />} />
-              <Route path="/workshop-registration" element={<WorkshopRegistrationPage />} />
+              <Route path="/workshop-registration" element={<ProtectedRoute><WorkshopRegistrationPage /></ProtectedRoute>} />
               <Route path="/subscription" element={<ProtectedRoute><SubscriptionManagementPage /></ProtectedRoute>} />
               <Route path="/account-settings" element={<ProtectedRoute><AccountSettingsPage /></ProtectedRoute>} />
               <Route path="/admin" element={<ProtectedRoute><AdminDashboardPage /></ProtectedRoute>} />

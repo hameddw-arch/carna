@@ -1,19 +1,24 @@
 import { useState, useEffect, useRef } from 'react';
-// Removed unused Link import
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchUserService, updateService, uploadServiceImage, deleteServiceImage, fetchServiceReviews, replyToReview } from '../lib/queries/index';
+import { fetchUserService, updateService, uploadServiceImage, deleteServiceImage, fetchServiceReviews, replyToReview, fetchGovernorates } from '../lib/queries/index';
 import logoDark from '../assets/carna logo.svg';
 
 export default function WorkshopDashboardPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
+  const navigate = useNavigate();
   const [service, setService] = useState<any>(null);
+  const [serviceLoaded, setServiceLoaded] = useState(false);
+  const [governorates, setGovernorates] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
     city: '',
-    neighborhood: '',
-    location_url: ''
+    address: '',
+    maps_url: '',
+    phone: '',
+    opening_hours: ''
   });
   const [specialties, setSpecialties] = useState<string[]>([]);
   const [newSpecialty, setNewSpecialty] = useState('');
@@ -21,6 +26,12 @@ export default function WorkshopDashboardPage() {
   const [replyText, setReplyText] = useState<{ [key: string]: string }>({});
   const [activeTab, setActiveTab] = useState<'dashboard' | 'reviews'>('dashboard');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetchGovernorates()
+      .then(data => setGovernorates(data.filter(g => g.is_active).map(g => g.name)))
+      .catch(console.error);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -32,14 +43,17 @@ export default function WorkshopDashboardPage() {
               name: data.name || '',
               description: data.description || '',
               city: data.city || '',
-              neighborhood: data.neighborhood || '',
-              location_url: data.location_url || ''
+              address: data.address || '',
+              maps_url: data.maps_url || '',
+              phone: data.phone || '',
+              opening_hours: data.opening_hours || ''
             });
-            setSpecialties(data.specialties || ['ميكانيكا', 'كهرباء']);
+            setSpecialties(data.service_types || []);
             fetchServiceReviews(data.id).then(setReviews).catch(console.error);
           }
         })
-        .catch(console.error);
+        .catch(console.error)
+        .finally(() => setServiceLoaded(true));
     }
   }, [user]);
 
@@ -55,12 +69,15 @@ export default function WorkshopDashboardPage() {
         name: formData.name,
         description: formData.description,
         city: formData.city,
-        neighborhood: formData.neighborhood,
-        location_url: formData.location_url,
-        specialties
+        address: formData.address.trim() || null,
+        maps_url: formData.maps_url.trim() || null,
+        phone: formData.phone.trim() || null,
+        opening_hours: formData.opening_hours.trim() || null,
+        service_types: specialties
       };
       const updated = await updateService(service.id, updates);
-      setService({ ...service, ...updated });
+      // Keep the joined images and category the update response does not return.
+      setService({ ...service, ...updated, images: service.images, category: service.category });
       alert('تم حفظ البيانات بنجاح');
     } catch (err) {
       console.error(err);
@@ -143,6 +160,26 @@ export default function WorkshopDashboardPage() {
 
   if (authLoading) return <div className="p-xl text-center">جاري التحميل...</div>;
   if (!user) return <div className="p-xl text-center">الرجاء تسجيل الدخول</div>;
+  if (!serviceLoaded) return <div className="p-xl text-center">جاري التحميل...</div>;
+  if (!service) {
+    return (
+      <div className="bg-background min-h-screen flex items-center justify-center p-xl rtl">
+        <div className="bg-surface-white border border-border-light rounded-xl p-xl text-center flex flex-col items-center gap-sm max-w-md">
+          <span className="material-symbols-outlined text-[56px] text-primary">storefront</span>
+          <h1 className="font-headline-md text-headline-md text-on-surface font-bold">لا توجد ورشة مسجلة على حسابك</h1>
+          <p className="font-body-md text-body-md text-on-surface-variant">سجّل ورشتك لتظهر في دليل الورشات بعد موافقة فريق كارنا.</p>
+          <Link to="/workshop-registration" className="mt-sm bg-accent-yellow text-black font-bold px-lg py-sm rounded-lg hover:brightness-105">تسجيل ورشة</Link>
+          <Link to="/dashboard" className="font-label-lg text-label-lg text-on-surface-variant hover:underline">العودة إلى لوحة التحكم</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+  const coverUrl = service.images?.[0]?.url || service.logo_url || null;
 
   return (
     <div className="bg-background text-on-surface min-h-screen flex flex-col overflow-x-hidden">
@@ -153,17 +190,20 @@ export default function WorkshopDashboardPage() {
           <div className="flex items-center gap-sm">
             <div className="flex items-center gap-xs cursor-pointer group">
               <div className="text-left hidden md:block">
-                <p className="font-label-lg text-label-lg text-on-surface font-bold text-right">{user.name || 'أحمد الشامي'}</p>
-                <p className="font-label-sm text-label-sm text-tertiary text-right">{service?.city || 'دمشق، سوريا'}</p>
+                <p className="font-label-lg text-label-lg text-on-surface font-bold text-right">{user.name || service.name}</p>
+                <p className="font-label-sm text-label-sm text-tertiary text-right">{service.city}</p>
               </div>
               <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-primary font-bold overflow-hidden border-2 border-border-light">
-                <img alt={user.name || "صورة"} className="w-full h-full object-cover" src={service?.image || "https://lh3.googleusercontent.com/aida-public/AB6AXuC_pmCkdcVCZo6nXAKhq5QTyAmEwm26IwP6WypmDan8xsveZidY5JeMCjR4tYSY3N8VPf4kyJhkq5BnxiD0Jo84qq0l-HZZYiv9__EoL4yGO_hZrUtgw_FXI-or3MWLX6Kla4JrK_Pvun0nRlQi7iNKZ4KU1L3_91jGlTVQTPiW1BWy4V5a-dAP1EAunFt9KJ6tPZnFVjWCNj55zyDODpiGvjlW6dDZ3iCumTQfgF1FbXA1puhgAi9Ja7lvNgxQXiKpl0tnit9cZMFQ"} />
+                {coverUrl ? (
+                  <img alt={service.name} className="w-full h-full object-cover" src={coverUrl} />
+                ) : (
+                  <span className="material-symbols-outlined">storefront</span>
+                )}
               </div>
             </div>
             <div className="h-8 w-px bg-border-light mx-xs"></div>
             <button className="relative p-2 text-on-surface-variant hover:bg-surface-container transition-colors rounded-full active:scale-95">
               <span className="material-symbols-outlined">notifications</span>
-              <span className="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
             </button>
             <button className="relative p-2 text-on-surface-variant hover:bg-surface-container transition-colors rounded-full active:scale-95">
               <span className="material-symbols-outlined">help</span>
@@ -171,13 +211,13 @@ export default function WorkshopDashboardPage() {
           </div>
           <div className="flex items-center gap-md">
             <div className="hidden md:flex items-center gap-md ml-10">
-              <a className="text-on-surface-variant font-medium hover:text-primary transition-colors active:scale-95" href="#">الرئيسية</a>
-              <a className="text-on-surface-variant font-medium hover:text-primary transition-colors font-bold border-b-2 border-primary pb-1 active:scale-95" href="#">ورشات الصيانة</a>
-              <a className="text-on-surface-variant font-medium hover:text-primary transition-colors active:scale-95" href="#">سوق السيارات</a>
+              <Link className="text-on-surface-variant font-medium hover:text-primary transition-colors active:scale-95" to="/">الرئيسية</Link>
+              <Link className="text-on-surface-variant font-medium hover:text-primary transition-colors font-bold border-b-2 border-primary pb-1 active:scale-95" to="/workshops">ورشات الصيانة</Link>
+              <Link className="text-on-surface-variant font-medium hover:text-primary transition-colors active:scale-95" to="/dashboard">لوحة حسابي</Link>
             </div>
-            <div className="h-10 flex items-center gap-2">
+            <Link to="/" className="h-10 flex items-center gap-2">
               <img src={logoDark} alt="CARNA" className="h-8 w-auto" />
-            </div>
+            </Link>
           </div>
         </div>
       </nav>
@@ -206,10 +246,10 @@ export default function WorkshopDashboardPage() {
             </a>
           </div>
           <div className="border-t border-white/10 pt-4">
-            <a className="flex items-center gap-xs px-sm py-3 text-white/60 hover:text-white transition-all active:scale-95" href="#">
+            <button type="button" onClick={handleLogout} className="w-full flex items-center gap-xs px-sm py-3 text-white/60 hover:text-white transition-all active:scale-95">
               <span className="material-symbols-outlined">logout</span>
               <span className="font-label-lg text-label-lg">تسجيل الخروج</span>
-            </a>
+            </button>
           </div>
         </aside>
 
@@ -219,8 +259,21 @@ export default function WorkshopDashboardPage() {
               {/* Header Section */}
               <div className="mb-lg">
             <h1 className="font-headline-lg text-headline-lg text-on-surface mb-xs">لوحة تحكم الورشة</h1>
-            <p className="font-body-md text-body-md text-tertiary">إدارة بيانات ورشة "{service?.name || 'النجم الذهبي'}" وتحليلات الأداء</p>
+            <p className="font-body-md text-body-md text-on-surface-variant">إدارة بيانات ورشة "{service.name}" وتحليلات الأداء</p>
           </div>
+
+          {service.status === 'pending' && (
+            <div className="mb-lg flex items-start gap-sm p-md rounded-xl border border-accent-yellow bg-accent-yellow/10">
+              <span className="material-symbols-outlined text-accent-yellow">hourglass_top</span>
+              <p className="font-body-md text-body-md text-on-surface">طلبك قيد المراجعة. لن تظهر الورشة في الدليل قبل موافقة فريق كارنا، ويمكنك إكمال البيانات والصور الآن.</p>
+            </div>
+          )}
+          {service.status === 'rejected' && (
+            <div className="mb-lg flex items-start gap-sm p-md rounded-xl border border-error bg-error/10">
+              <span className="material-symbols-outlined text-error">block</span>
+              <p className="font-body-md text-body-md text-on-surface">لم تتم الموافقة على الورشة. راجع البيانات وتواصل مع فريق كارنا.</p>
+            </div>
+          )}
 
           {/* Analytics Bento Grid */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-sm mb-lg">
@@ -332,7 +385,7 @@ export default function WorkshopDashboardPage() {
               <section className="bg-surface-white border border-border-light p-lg rounded-xl">
                 <div className="flex justify-between items-center mb-md">
                   <h2 className="font-headline-sm text-headline-sm">آخر التقييمات</h2>
-                  <a className="text-tertiary font-label-lg text-label-lg hover:text-primary transition-colors" href="#">مشاهدة الكل</a>
+                  <button type="button" onClick={() => setActiveTab('reviews')} className="text-on-surface-variant font-label-lg text-label-lg hover:text-primary transition-colors">مشاهدة الكل</button>
                 </div>
                 <div className="space-y-md">
                   {reviews.length === 0 ? (
@@ -414,7 +467,7 @@ export default function WorkshopDashboardPage() {
               <div className="bg-surface-white border border-border-light p-lg rounded-xl flex flex-col gap-md">
                 <div className="flex justify-between items-center">
                   <h2 className="font-headline-sm text-headline-sm">الموقع الجغرافي</h2>
-                  <button className="text-primary font-bold font-label-sm hover:underline transition-all">تحديث الموقع</button>
+                  
                 </div>
                 
                 <div className="flex flex-col gap-sm">
@@ -422,44 +475,38 @@ export default function WorkshopDashboardPage() {
                     <label className="block font-label-sm text-label-sm text-on-surface-variant mb-xs">المحافظة</label>
                     <select name="city" value={formData.city} onChange={handleInputChange} className="w-full bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none">
                       <option value="">اختر المحافظة</option>
-                      <option value="دمشق">دمشق</option>
-                      <option value="ريف دمشق">ريف دمشق</option>
-                      <option value="حلب">حلب</option>
-                      <option value="حمص">حمص</option>
-                      <option value="حماة">حماة</option>
-                      <option value="اللاذقية">اللاذقية</option>
-                      <option value="طرطوس">طرطوس</option>
-                      <option value="السويداء">السويداء</option>
-                      <option value="درعا">درعا</option>
-                      <option value="القنيطرة">القنيطرة</option>
-                      <option value="دير الزور">دير الزور</option>
-                      <option value="الحسكة">الحسكة</option>
-                      <option value="الرقة">الرقة</option>
-                      <option value="إدلب">إدلب</option>
+                      {formData.city && !governorates.includes(formData.city) && <option value={formData.city}>{formData.city}</option>}
+                      {governorates.map(g => <option key={g} value={g}>{g}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block font-label-sm text-label-sm text-on-surface-variant mb-xs">المدينة / المنطقة</label>
-                    <input type="text" name="neighborhood" value={formData.neighborhood} onChange={handleInputChange} placeholder="مثال: جرمانا، المزة، الخ..." className="w-full bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" />
+                    <label className="block font-label-sm text-label-sm text-on-surface-variant mb-xs">العنوان التفصيلي</label>
+                    <input type="text" name="address" value={formData.address} onChange={handleInputChange} placeholder="المنطقة، الشارع، علامة مميزة" className="w-full bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" />
                   </div>
                   <div>
                     <label className="block font-label-sm text-label-sm text-on-surface-variant mb-xs">رابط خرائط جوجل (Google Maps)</label>
                     <div className="flex gap-2">
-                      <input type="url" name="location_url" value={formData.location_url} onChange={handleInputChange} placeholder="https://maps.google.com/..." className="flex-grow bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" dir="ltr" />
+                      <input type="url" name="maps_url" value={formData.maps_url} onChange={handleInputChange} placeholder="https://maps.google.com/..." className="flex-grow bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" dir="ltr" />
                       <a href="https://www.google.com/maps" target="_blank" rel="noreferrer" className="flex items-center justify-center bg-surface-container border border-border-light rounded-lg px-sm hover:bg-surface-container-high transition-colors text-primary" title="افتح الخرائط لتحديد الموقع">
                         <span className="material-symbols-outlined text-[20px]">map</span>
                       </a>
                     </div>
-                    <p className="font-body-sm text-body-sm text-tertiary mt-1">يساعد هذا الرابط الزبائن في الوصول إلى ورشتك مباشرة باستخدام خرائط جوجل.</p>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">يساعد هذا الرابط الزبائن في الوصول إلى ورشتك مباشرة باستخدام خرائط جوجل.</p>
                   </div>
+                  <div>
+                    <label className="block font-label-sm text-label-sm text-on-surface-variant mb-xs">رقم الهاتف للعملاء</label>
+                    <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} dir="ltr" className="w-full bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" />
+                  </div>
+                  <div>
+                    <label className="block font-label-sm text-label-sm text-on-surface-variant mb-xs">أوقات العمل</label>
+                    <input type="text" name="opening_hours" value={formData.opening_hours} onChange={handleInputChange} placeholder="مثال: من 9 صباحاً حتى 6 مساءً" className="w-full bg-surface-container-low border border-border-light rounded-lg px-md py-xs font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none" />
+                  </div>
+                  <button onClick={handleSave} disabled={isSaving} className="self-start text-primary font-bold font-label-lg text-label-lg hover:underline disabled:opacity-50">
+                    {isSaving ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+                  </button>
                 </div>
 
-                <div className="aspect-video bg-surface-container rounded-lg overflow-hidden border border-border-light mt-sm relative group">
-                  <img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4845wM0wDKkn2mFekboN6ym7hub6mA7-hQVN_cgKnb2WgBmDTSyZeemTnyUJ9YUv0kGUJMbZYH8utm-tVrXkZKBF2__3gy0na0n93rGgCt9lcRiRy_eJOdIz12x_zRZ1iqwVbMsiUwQRis88oqJNd41ciSj514lttSjEnfJxkePOOztCw3SFM8B6cW48s2HFXJtIwCkGbA5r91h031tKveVHcTfrqbAntxpfVUKO2dogcelLVoACLJVLE6aDmO_21HYMDvjoohWL8" />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span className="bg-surface-white text-primary px-sm py-1 rounded font-bold font-label-sm text-label-sm cursor-pointer shadow-sm">تغيير صورة الخريطة</span>
-                  </div>
-                </div>
+
               </div>
             </div>
           </div>
@@ -527,10 +574,10 @@ export default function WorkshopDashboardPage() {
       {/* Footer */}
       <footer className="bg-surface-container-highest w-full mt-auto border-t border-border-light py-lg px-margin-desktop flex flex-col items-center gap-sm rtl">
         <div className="flex gap-md flex-wrap justify-center">
-          <a className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" href="#">عن كارنا</a>
-          <a className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" href="#">الشروط والأحكام</a>
-          <a className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" href="#">سياسة الخصوصية</a>
-          <a className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" href="#">الأسئلة الشائعة</a>
+          <Link className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" to="/about">عن كارنا</Link>
+          <Link className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" to="/terms">الشروط والأحكام</Link>
+          <Link className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" to="/privacy">سياسة الخصوصية</Link>
+          <Link className="text-tertiary hover:text-primary transition-opacity duration-200 hover:underline font-body-sm text-body-sm" to="/contact">تواصل معنا</Link>
         </div>
         <p className="text-on-surface font-body-sm text-body-sm">© ٢٠٢٤ كارنا. جميع الحقوق محفوظة.</p>
       </footer>
