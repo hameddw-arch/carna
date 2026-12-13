@@ -2,6 +2,35 @@ import { useState, useEffect } from 'react'
 import { X, Download } from 'lucide-react'
 import logoLight from '../assets/carna logo W.svg'
 
+// P1-13: show from the second visit only, and not again for 30 days after
+// the user closes it. A "visit" is a new browser session (sessionStorage).
+const VISITS_KEY = 'pwa-visits'
+const DISMISSED_KEY = 'pwa-dismissed-at'
+const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000
+
+function countVisit(): number {
+  try {
+    let visits = Number(localStorage.getItem(VISITS_KEY)) || 0
+    if (!sessionStorage.getItem(VISITS_KEY)) {
+      visits += 1
+      localStorage.setItem(VISITS_KEY, String(visits))
+      sessionStorage.setItem(VISITS_KEY, '1')
+    }
+    return visits
+  } catch {
+    return 0
+  }
+}
+
+function recentlyDismissed(): boolean {
+  try {
+    const at = Number(localStorage.getItem(DISMISSED_KEY))
+    return !!at && Date.now() - at < SNOOZE_MS
+  } catch {
+    return false
+  }
+}
+
 export default function InstallPrompt() {
   const [prompt, setPrompt] = useState<any>(null)
   const [shown,  setShown]  = useState(false)
@@ -10,7 +39,7 @@ export default function InstallPrompt() {
   useEffect(() => {
     // Don't show if already installed
     if (window.matchMedia('(display-mode: standalone)').matches) return
-    if (sessionStorage.getItem('pwa-dismissed')) return
+    if (countVisit() < 2 || recentlyDismissed()) return
 
     const handler = (e: Event) => {
       e.preventDefault()
@@ -26,10 +55,11 @@ export default function InstallPrompt() {
     prompt.prompt()
     const { outcome } = await prompt.userChoice
     if (outcome === 'accepted') setClosed(true)
+    else dismiss() // declining the browser dialog counts as closing
   }
 
   function dismiss() {
-    sessionStorage.setItem('pwa-dismissed', '1')
+    try { localStorage.setItem(DISMISSED_KEY, String(Date.now())) } catch { /* private mode */ }
     setClosed(true)
   }
 
