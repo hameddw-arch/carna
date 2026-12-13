@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { checkWorkshopStatus } from '../lib/queries/index';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -10,6 +11,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [workshop, setWorkshop] = useState<{ id: string; name: string } | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    checkWorkshopStatus().then(setWorkshop).catch(() => setWorkshop(null));
+  }, [user]);
 
   const handleLogout = async () => {
     try {
@@ -25,6 +32,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { path: '/wallet', icon: 'account_balance_wallet', label: 'المحفظة', activePaths: ['/wallet'] },
     { path: '/messages', icon: 'chat', label: 'الرسائل', activePaths: ['/messages'] },
     { path: '/favorites', icon: 'favorite', label: 'المفضلة', activePaths: ['/favorites'] },
+    workshop
+      ? { path: '/workshop-admin', icon: 'storefront', label: 'لوحة الورشة', activePaths: ['/workshop-admin'] }
+      : { path: '/workshop-registration', icon: 'add_business', label: 'سجّل ورشتك', activePaths: ['/workshop-registration'] },
     { path: '/account-settings', icon: 'settings', label: 'الإعدادات', activePaths: ['/account-settings'] },
   ];
 
@@ -46,7 +56,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             </div>
             <div>
               <h3 className="font-label-lg text-label-lg font-bold text-on-surface truncate max-w-[140px]">{user?.name || 'مستخدم'}</h3>
-              <p className="font-body-sm text-[12px] text-tertiary">{user?.role === 'workshop' ? 'حساب ورشة/معرض' : 'عضو كارنا'}</p>
+              <p className="font-body-sm text-[12px] text-tertiary">{workshop ? 'حساب ورشة' : 'عضو كارنا'}</p>
             </div>
           </div>
           <Link to="/subscription-plans" className="w-full mt-sm py-xs bg-secondary-container/10 text-secondary-bright border border-secondary-bright/30 rounded font-label-sm text-label-sm hover:bg-secondary-container/20 transition-all flex justify-center">

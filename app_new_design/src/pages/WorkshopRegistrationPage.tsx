@@ -1,20 +1,25 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { insertService, fetchGovernorates } from '../lib/queries/index';
-import { useEffect } from 'react';
+import { insertService, fetchGovernorates, uploadServiceImage, checkWorkshopStatus } from '../lib/queries/index';
 import SEO from '../components/SEO';
+
+const MAX_PHOTOS = 5;
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export default function WorkshopRegistrationPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const initialTier = searchParams.get('tier') || 'عادي';
   const { user } = useAuth();
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [photoWarning, setPhotoWarning] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dbGovernorates, setDbGovernorates] = useState<string[]>([]);
+  const [existing, setExisting] = useState<{ id: string; name: string } | null>(null);
+  const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetchGovernorates().then(data => {
@@ -22,36 +27,84 @@ export default function WorkshopRegistrationPage() {
     }).catch(console.error);
   }, []);
 
+  // One workshop per account: an owner who already registered goes to its dashboard.
+  useEffect(() => {
+    if (user) checkWorkshopStatus().then(setExisting).catch(console.error);
+  }, [user]);
+
+  // Free the preview URLs when the photos change or the page closes.
+  useEffect(() => () => photos.forEach(p => URL.revokeObjectURL(p.url)), [photos]);
+
+  const handlePhotoPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files || []);
+    e.target.value = '';
+    const accepted: { file: File; url: string }[] = [];
+    for (const file of picked) {
+      if (!PHOTO_TYPES.includes(file.type)) {
+        setError('الصور المقبولة: JPG أو PNG أو WEBP');
+        continue;
+      }
+      if (file.size > MAX_PHOTO_BYTES) {
+        setError('حجم الصورة يجب ألا يتجاوز 5 ميغابايت');
+        continue;
+      }
+      accepted.push({ file, url: URL.createObjectURL(file) });
+    }
+    const room = MAX_PHOTOS - photos.length;
+    if (accepted.length > room) {
+      accepted.slice(room).forEach(p => URL.revokeObjectURL(p.url));
+      setError(`يمكنك إضافة ${MAX_PHOTOS} صور كحد أقصى`);
+    }
+    if (accepted.length) setPhotos([...photos, ...accepted.slice(0, room)]);
+  };
+
+  const removePhoto = (index: number) => {
+    setPhotos(photos.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user) {
       setError('يجب تسجيل الدخول لتسجيل ورشة');
       return;
     }
-    
+
     setError(null);
     setIsSubmitting(true);
-    
+
     const formData = new FormData(e.currentTarget);
+    const text = (key: string) => {
+      const v = String(formData.get(key) ?? '').trim();
+      return v || null;
+    };
+    // Status, tier and counters are set by the server (services_guard).
     const serviceData = {
-      owner_id: user.id,
-      name: formData.get('name'),
-      description: formData.get('description'),
-      city: formData.get('city'),
-      location_text: formData.get('location_text'),
-      phone: formData.get('phone'),
-      working_hours: formData.get('working_hours'),
-      subscription_tier: formData.get('tier'),
-      status: 'pending', // Pending admin approval
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB5fVlfPXk6j5YJDQLWM5i5oDQS3Nr86HJQiVdpr8uwlRw_bOooZLjHEaTWWov1FXiPZYAcHG3DQcrsRSFmS9vXok_ps0ZxuFlWgRUN7gge5Int4wmze7CHQI6bG86rMxeGkmJUKxqlilq_en2D7xhDUtXOo0NzJwrpSwtliRgPSVGLgV3x1X1Wp3F2fTElNZPlpEMhHDkTzOV44D3As7XGFsIIy4T2Z7TFBREMgwG3_UX0Wms13clbEdy1rozMPym6dhlwpEYriSnS',
-      rating: 0,
-      inspections_count: 0
+      user_id: user.id,
+      name: text('name'),
+      description: text('description'),
+      city: text('city'),
+      address: text('address'),
+      phone: text('phone'),
+      opening_hours: text('opening_hours'),
+      maps_url: text('maps_url'),
     };
 
     try {
-      await insertService(serviceData);
+      const created = await insertService(serviceData);
+      let failed = 0;
+      for (let i = 0; i < photos.length; i++) {
+        try {
+          await uploadServiceImage(created.id, photos[i].file, i);
+        } catch (err) {
+          console.error(err);
+          failed++;
+        }
+      }
+      if (failed) {
+        setPhotoWarning(`تعذر رفع ${failed} من الصور. يمكنك إضافتها لاحقاً من لوحة الورشة.`);
+      }
       setShowSuccess(true);
-      setTimeout(() => navigate('/dashboard'), 3000);
+      setTimeout(() => navigate('/workshop-admin'), failed ? 6000 : 3000);
     } catch (err: any) {
       setError(err.message || 'حدث خطأ أثناء إرسال الطلب');
     } finally {
@@ -64,7 +117,7 @@ export default function WorkshopRegistrationPage() {
     "@type": "LocalBusiness",
     "name": "تسجيل الورشات - كارنا",
     "description": "سجل ورشتك على منصة كارنا واستقبل عملاء جدد",
-    "url": "https://carna.sy/workshop-registration"
+    "url": "https://carna.online/workshop-registration"
   };
 
   if (showSuccess) {
@@ -82,11 +135,27 @@ export default function WorkshopRegistrationPage() {
           <div className="bg-verification-blue/10 border border-verification-blue rounded-xl p-xl flex flex-col items-center justify-center text-center py-20">
             <span className="material-symbols-outlined text-[64px] text-verification-blue mb-md">check_circle</span>
             <h2 className="font-headline-md text-headline-md text-primary mb-sm font-bold">تم إرسال طلب تسجيل الورشة بنجاح!</h2>
-            <p className="font-body-md text-body-md text-tertiary">سيقوم فريقنا بمراجعة طلبك والتواصل معك لتفعيل الورشة والاشتراك.</p>
+            <p className="font-body-md text-body-md text-on-surface-variant">سيقوم فريقنا بمراجعة طلبك، وستظهر ورشتك في الدليل بعد الموافقة. يمكنك متابعة الطلب من لوحة الورشة.</p>
+            {photoWarning && <p className="font-body-md text-body-md text-error mt-sm">{photoWarning}</p>}
           </div>
         </main>
       </div>
       </>
+    );
+  }
+
+  if (existing) {
+    return (
+      <div className="bg-background min-h-screen">
+        <main className="mt-24 mb-16 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full">
+          <div className="bg-surface-white border border-border-light rounded-xl p-xl flex flex-col items-center text-center gap-sm py-20">
+            <span className="material-symbols-outlined text-[64px] text-primary">storefront</span>
+            <h2 className="font-headline-md text-headline-md text-on-surface font-bold">لديك ورشة مسجلة: {existing.name}</h2>
+            <p className="font-body-md text-body-md text-on-surface-variant">يمكنك تعديل بياناتها وصورها ومتابعة حالة الطلب من لوحة الورشة.</p>
+            <Link to="/workshop-admin" className="mt-sm bg-accent-yellow text-black font-bold px-lg py-sm rounded-lg hover:brightness-105">الذهاب إلى لوحة الورشة</Link>
+          </div>
+        </main>
+      </div>
     );
   }
 
@@ -146,7 +215,7 @@ export default function WorkshopRegistrationPage() {
                 </div>
                 <div className="flex flex-col gap-xs">
                   <label className="font-label-lg text-label-lg text-on-surface-variant">العنوان التفصيلي</label>
-                  <input name="location_text" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="المنطقة، الشارع، علامة مميزة" type="text" />
+                  <input name="address" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="المنطقة، الشارع، علامة مميزة" type="text" />
                 </div>
                 <div className="flex flex-col gap-xs">
                   <label className="font-label-lg text-label-lg text-on-surface-variant">رقم الهاتف للعملاء</label>
@@ -154,14 +223,14 @@ export default function WorkshopRegistrationPage() {
                 </div>
                 <div className="flex flex-col gap-xs">
                   <label className="font-label-lg text-label-lg text-on-surface-variant">أوقات العمل</label>
-                  <input name="working_hours" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: من 9 صباحاً حتى 6 مساءً" type="text" />
+                  <input name="opening_hours" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: من 9 صباحاً حتى 6 مساءً" type="text" />
                 </div>
                 <div className="flex flex-col gap-xs md:col-span-2">
                   <label className="font-label-lg text-label-lg text-on-surface-variant flex justify-between">
                     <span>رابط الموقع على الخريطة (Google Maps)</span>
                     <span className="text-tertiary">اختياري</span>
                   </label>
-                  <input name="google_maps_link" className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="انسخ رابط الموقع من Google Maps وألصقه هنا" type="url" dir="ltr" />
+                  <input name="maps_url" className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="انسخ رابط الموقع من Google Maps وألصقه هنا" type="url" dir="ltr" />
                 </div>
               </div>
             </div>
@@ -172,19 +241,25 @@ export default function WorkshopRegistrationPage() {
                 <span className="material-symbols-outlined">photo_camera</span>
                 <h2 className="font-headline-sm text-headline-sm">صور الورشة</h2>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-md">
-                <div className="md:col-span-2 aspect-video bg-surface-container-low border-2 border-dashed border-outline-variant rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-accent-yellow transition-all gap-xs">
-                  <span className="material-symbols-outlined text-outline text-[48px]">add_a_photo</span>
-                  <span className="font-label-lg text-label-lg text-tertiary">صورة الواجهة الرئيسية</span>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-2 md:col-span-2 gap-sm">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="aspect-square bg-surface border-2 border-dashed border-outline-variant rounded-lg flex items-center justify-center cursor-pointer hover:border-accent-yellow transition-all">
-                      <span className="material-symbols-outlined text-outline">add</span>
-                    </div>
-                  ))}
-                </div>
+              <p className="font-body-sm text-body-sm text-on-surface-variant">أضف حتى {MAX_PHOTOS} صور (JPG أو PNG أو WEBP، حتى 5 ميغابايت للصورة). الصورة الأولى هي الغلاف. اختياري، ويمكنك إضافتها لاحقاً.</p>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-sm">
+                {photos.map((p, i) => (
+                  <div key={p.url} className="aspect-square rounded-lg overflow-hidden relative border border-border-light">
+                    <img src={p.url} alt={`صورة ${i + 1}`} className="w-full h-full object-cover" />
+                    {i === 0 && <span className="absolute top-1 right-1 bg-primary text-white text-[10px] px-2 py-0.5 rounded">الغلاف</span>}
+                    <button type="button" onClick={() => removePhoto(i)} aria-label="حذف الصورة" className="absolute top-1 left-1 w-7 h-7 rounded-full bg-error text-white flex items-center justify-center shadow">
+                      <span className="material-symbols-outlined text-[16px]">close</span>
+                    </button>
+                  </div>
+                ))}
+                {photos.length < MAX_PHOTOS && (
+                  <button type="button" onClick={() => fileInputRef.current?.click()} className="aspect-square bg-surface-container-low border-2 border-dashed border-outline-variant rounded-lg flex flex-col items-center justify-center hover:border-accent-yellow transition-all gap-xs">
+                    <span className="material-symbols-outlined text-outline text-[32px]">add_a_photo</span>
+                    <span className="font-label-sm text-label-sm text-on-surface-variant">{photos.length === 0 ? 'صورة الواجهة' : 'إضافة صورة'}</span>
+                  </button>
+                )}
               </div>
+              <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={handlePhotoPick} />
             </div>
           </div>
 
@@ -195,40 +270,16 @@ export default function WorkshopRegistrationPage() {
                 <span className="material-symbols-outlined">workspace_premium</span>
                 <h2 className="font-headline-sm text-headline-sm">باقة الاشتراك</h2>
               </div>
-              <div className="flex flex-col gap-md">
-                <div className="flex flex-col gap-sm">
-                  <label className="flex items-center justify-between p-sm border border-border-light rounded-lg cursor-pointer hover:bg-surface-container transition-all group has-[:checked]:bg-surface-container has-[:checked]:border-accent-yellow">
-                    <div className="flex items-center">
-                      <input defaultChecked={initialTier === 'عادي'} className="w-5 h-5 text-accent-yellow focus:ring-accent-yellow" name="tier" type="radio" value="عادي" />
-                      <div className="mr-sm flex flex-col">
-                        <span className="font-body-md text-body-md font-bold text-on-surface">الباقة العادية</span>
-                        <span className="font-body-sm text-body-sm text-tertiary">ظهور في القوائم الأساسية</span>
-                      </div>
-                    </div>
-                  </label>
-                  <label className="flex items-center justify-between p-sm border border-border-light rounded-lg cursor-pointer hover:bg-surface-container transition-all group has-[:checked]:bg-surface-container has-[:checked]:border-accent-yellow">
-                    <div className="flex items-center">
-                      <input defaultChecked={initialTier === 'مميز'} className="w-5 h-5 text-accent-yellow focus:ring-accent-yellow" name="tier" type="radio" value="مميز" />
-                      <div className="mr-sm flex flex-col">
-                        <span className="font-body-md text-body-md font-bold text-on-surface">الباقة المميزة</span>
-                        <span className="font-body-sm text-body-sm text-tertiary">ظهور متقدم وإعلانات ممولة</span>
-                      </div>
-                    </div>
-                    <span className="material-symbols-outlined text-accent-yellow">star</span>
-                  </label>
-                  <label className="flex items-center justify-between p-sm border border-border-light rounded-lg cursor-pointer hover:bg-surface-container transition-all group has-[:checked]:bg-surface-container has-[:checked]:border-accent-yellow">
-                    <div className="flex items-center">
-                      <input defaultChecked={initialTier === 'حصري'} className="w-5 h-5 text-accent-yellow focus:ring-accent-yellow" name="tier" type="radio" value="حصري" />
-                      <div className="mr-sm flex flex-col">
-                        <span className="font-body-md text-body-md font-bold text-on-surface">الباقة الحصرية</span>
-                        <span className="font-body-sm text-body-sm text-tertiary">الظهور في الصفحة الرئيسية</span>
-                      </div>
-                    </div>
-                    <span className="material-symbols-outlined text-accent-yellow">workspace_premium</span>
-                  </label>
-                </div>
+              <div className="flex flex-col gap-sm">
+                <p className="font-body-md text-body-md text-on-surface">
+                  تبدأ كل ورشة على <strong>الباقة المجانية</strong> وتظهر في دليل الورشات بعد موافقة فريق كارنا.
+                </p>
+                <p className="font-body-sm text-body-sm text-on-surface-variant">
+                  بعد الموافقة يمكنك الترقية إلى باقة مدفوعة من صفحة الباقات، ويُخصم المبلغ من رصيد محفظتك.
+                </p>
+                <Link to="/subscription-plans" className="font-label-lg text-label-lg text-secondary-bright hover:underline">عرض الباقات</Link>
               </div>
-              
+
               <div className="pt-md border-t border-border-light mt-xs flex flex-col gap-sm">
                 <button disabled={isSubmitting} className="w-full bg-accent-yellow text-black font-headline-sm text-headline-sm py-sm rounded-lg shadow-sm hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70" type="submit">
                   {isSubmitting ? (
@@ -241,7 +292,7 @@ export default function WorkshopRegistrationPage() {
                   )}
                 </button>
                 <p className="text-[12px] text-tertiary text-center leading-relaxed">
-                  بالضغط على إرسال، أنت توافق على شروط وأحكام كارنا لتسجيل الورشات. سيتم مراجعة الطلب خلال 24 ساعة.
+                  بالضغط على إرسال، أنت توافق على شروط وأحكام كارنا لتسجيل الورشات. سيتم مراجعة الطلب قبل ظهور الورشة.
                 </p>
               </div>
             </div>
