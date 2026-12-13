@@ -5,8 +5,8 @@
 export function SkeletonCard() {
   return (
     <div className="bg-surface-white dark:bg-surface border border-border-light rounded-lg overflow-hidden animate-pulse" aria-hidden="true">
-      <div className="h-48 bg-surface-container dark:bg-surface-container-high" />
-      <div className="p-md flex flex-col gap-sm">
+      <div className="h-28 md:h-48 bg-surface-container dark:bg-surface-container-high" />
+      <div className="p-sm md:p-md flex flex-col gap-sm">
         <div className="h-5 w-3/4 rounded bg-surface-container dark:bg-surface-container-high" />
         <div className="h-4 w-1/2 rounded bg-surface-container dark:bg-surface-container-high" />
         <div className="h-6 w-1/3 rounded bg-surface-container dark:bg-surface-container-high" />

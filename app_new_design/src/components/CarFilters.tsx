@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type { ListingFilters } from '../lib/queries/listings';
-import { fetchDistinctMakes, fetchDistinctModels } from '../lib/queries/listings';
+import { countListings, fetchDistinctMakes, fetchDistinctModels } from '../lib/queries/listings';
+import type { ListingSort } from '../lib/queries/listings';
 import {
   FUEL_OPTIONS,
   KM_MAX_OPTIONS,
+  SORT_OPTIONS,
   TRANSMISSION_OPTIONS,
+  activeFilterEntries,
   filtersFromParams,
   paramsFromFilters,
   yearOptions,
@@ -18,13 +21,18 @@ interface CarFiltersProps {
   governorates: string[];
   /** Popular tags with counts, shown as chips (browse page only). */
   tagStats?: { tag: string; count: number }[];
+  /**
+   * P1-07 (/browse): below 768px the panel is hidden behind a fixed «فلترة وترتيب» button
+   * that opens it as a bottom sheet, with sort inside and a live result count.
+   */
+  mobileSheet?: boolean;
 }
 
 const selectClass =
-  'border border-border-light dark:border-border-light bg-surface-white dark:bg-surface dark:text-on-surface rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow';
+  'min-h-11 border border-border-light dark:border-border-light bg-surface-white dark:bg-surface dark:text-on-surface rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow';
 const labelClass = 'font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant';
 const chipClass = (active: boolean) =>
-  `px-md py-xs border rounded-full font-label-sm transition-colors ${
+  `min-h-11 px-md py-xs border rounded-full font-label-sm transition-colors ${
     active
       ? 'border-primary dark:border-yellow-400 bg-primary-container dark:bg-yellow-500/20 text-primary dark:text-yellow-400'
       : 'border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400'
@@ -36,7 +44,7 @@ const YEARS = yearOptions();
  * P1-03: one filter panel for the home page and /browse. The URL is the source of truth:
  * "تطبيق" always lands on /browse with the chosen filters, so a search can be shared or bookmarked.
  */
-export default function CarFilters({ governorates, tagStats }: CarFiltersProps) {
+export default function CarFilters({ governorates, tagStats, mobileSheet = false }: CarFiltersProps) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -46,6 +54,10 @@ export default function CarFilters({ governorates, tagStats }: CarFiltersProps) 
   const [makes, setMakes] = useState<string[]>([]);
   const [models, setModels] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
+  const [liveCount, setLiveCount] = useState<number | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const appliedCount = paramsKey ? activeFilterEntries(filtersFromParams(new URLSearchParams(paramsKey))).length : 0;
+  const sheetOpen = mobileSheet && open;
 
   // Back/forward or a link changed the URL: show what is actually applied.
   useEffect(() => {
@@ -62,6 +74,42 @@ export default function CarFilters({ governorates, tagStats }: CarFiltersProps) 
     fetchDistinctModels(draft.make).then(m => { if (alive) setModels(m); }).catch(console.error);
     return () => { alive = false; };
   }, [draft.make]);
+
+  // The sheet covers the page: lock its scroll, close on Escape, and move focus into it.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.body.classList.add('filter-sheet-open');
+    sheetRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.classList.remove('filter-sheet-open');
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [sheetOpen]);
+
+  // A sheet left open while the window grows past 768px would lock the page scroll for nothing.
+  useEffect(() => {
+    if (!mobileSheet) return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = () => { if (mq.matches) setOpen(false); };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [mobileSheet]);
+
+  // «عرض النتائج (العدد)»: count what the draft would show, debounced while the user is choosing.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    let alive = true;
+    setLiveCount(null);
+    const t = window.setTimeout(() => {
+      countListings(draft).then(n => { if (alive) setLiveCount(n); }).catch(() => { if (alive) setLiveCount(null); });
+    }, 300);
+    return () => { alive = false; window.clearTimeout(t); };
+  }, [sheetOpen, draft]);
 
   const set = <K extends keyof ListingFilters>(key: K, value: ListingFilters[K] | '') =>
     setDraft(prev => {
@@ -85,26 +133,74 @@ export default function CarFilters({ governorates, tagStats }: CarFiltersProps) 
   const modelOptions = draft.model && !models.includes(draft.model) ? [draft.model, ...models] : models;
   const govOptions = draft.city && !governorates.includes(draft.city) ? [draft.city, ...governorates] : governorates;
 
+  const card = 'bg-surface-white dark:bg-surface border border-border-light rounded-xl p-md';
+  const wrapperClass = !mobileSheet
+    ? card
+    : sheetOpen
+      ? `${card} max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-[1001] max-md:max-h-[85dvh] max-md:overflow-y-auto max-md:rounded-b-none max-md:rounded-t-2xl max-md:shadow-2xl max-md:pt-0 max-md:pb-0`
+      : `${card} max-md:hidden`;
+
   return (
-    <div className="bg-surface-white dark:bg-surface border border-border-light rounded-xl p-md">
+    <>
+    {mobileSheet && (
       <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={sheetOpen}
+        className="filter-fab md:hidden fixed start-4 end-[5.5rem] z-40 min-h-12 rounded-full bg-on-background dark:bg-surface-container-high text-white dark:text-on-surface border-2 border-[#FDB700] shadow-lg flex items-center justify-center gap-xs font-label-lg"
+      >
+        <Icon name="tune" />
+        فلترة وترتيب ({formatNumber(appliedCount)})
+      </button>
+    )}
+    {sheetOpen && (
+      <div className="md:hidden fixed inset-0 z-[1000] bg-black/50" aria-hidden="true" onClick={() => setOpen(false)} />
+    )}
+    <div
+      ref={sheetRef}
+      className={wrapperClass}
+      {...(sheetOpen ? { role: 'dialog', 'aria-modal': true, 'aria-label': 'فلترة وترتيب', tabIndex: -1 } : {})}
+    >
+      {mobileSheet && (
+        <div className="md:hidden sticky top-0 z-10 -mx-md px-md py-xs mb-sm bg-surface-white dark:bg-surface border-b border-border-light flex items-center justify-between">
+          <span className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface">فلترة وترتيب</span>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="إغلاق"
+            className="w-11 h-11 -me-xs flex items-center justify-center rounded-full text-text-muted dark:text-on-surface-variant hover:bg-surface-container"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+      )}
+      {!mobileSheet && <button
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className="md:hidden w-full flex items-center justify-between font-headline-sm text-headline-sm text-text-primary dark:text-on-surface"
+        className="md:hidden w-full min-h-11 flex items-center justify-between font-headline-sm text-headline-sm text-text-primary dark:text-on-surface"
       >
         <span className="flex items-center gap-xs">
           <Icon name="tune" />
           الفلاتر
         </span>
         <Icon name={open ? 'expand_less' : 'expand_more'} />
-      </button>
+      </button>}
       <h3 className="hidden md:block font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-md">الفلاتر</h3>
 
       <form
         onSubmit={e => { e.preventDefault(); apply(); }}
-        className={`${open ? 'flex' : 'hidden'} md:flex flex-col gap-md mt-md md:mt-0`}
+        className={`${open ? 'flex' : 'hidden'} md:flex flex-col gap-md ${mobileSheet ? '' : 'mt-md'} md:mt-0`}
       >
+        {mobileSheet && (
+          <div className="md:hidden flex flex-col gap-xs">
+            <label htmlFor="cf-sort" className={labelClass}>ترتيب حسب</label>
+            <select id="cf-sort" value={draft.sort ?? 'newest'} onChange={e => set('sort', e.target.value as ListingSort)} className={selectClass}>
+              {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </div>
+        )}
         <div className="flex flex-col gap-xs">
           <span className={labelClass}>حالة السيارة</span>
           <div className="flex gap-xs">
@@ -113,7 +209,7 @@ export default function CarFilters({ governorates, tagStats }: CarFiltersProps) 
                 key={code || 'all'}
                 type="button"
                 onClick={() => set('condition', code as ListingFilters['condition'] | '')}
-                className={`flex-1 py-2 border rounded-lg font-label-lg transition-colors ${
+                className={`flex-1 min-h-11 py-2 border rounded-lg font-label-lg transition-colors ${
                   (draft.condition ?? '') === code
                     ? 'border-primary dark:border-yellow-400 bg-primary-container dark:bg-yellow-500/20 text-primary dark:text-yellow-400'
                     : 'border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400'
@@ -259,15 +355,26 @@ export default function CarFilters({ governorates, tagStats }: CarFiltersProps) 
           </div>
         )}
 
-        <div className="flex gap-xs mt-xs">
-          <button type="submit" className="flex-1 bg-primary dark:bg-yellow-500 text-on-primary dark:text-black py-sm rounded-lg font-label-lg hover:brightness-110 transition-all">
+        {mobileSheet && (
+          <div className="md:hidden sticky bottom-0 -mx-md px-md py-sm bg-surface-white dark:bg-surface border-t border-border-light flex gap-xs" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}>
+            <button type="submit" className="flex-1 min-h-12 bg-primary dark:bg-yellow-500 text-on-primary dark:text-black rounded-lg font-label-lg hover:brightness-110 transition-all" aria-live="polite">
+              عرض النتائج{liveCount !== null ? ` (${formatNumber(liveCount)})` : ''}
+            </button>
+            <button type="button" onClick={clear} className="min-h-12 px-md border border-border-light rounded-lg font-label-lg text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400 transition-colors">
+              مسح الكل
+            </button>
+          </div>
+        )}
+        <div className={`${mobileSheet ? 'hidden md:flex' : 'flex'} gap-xs mt-xs`}>
+          <button type="submit" className="flex-1 min-h-11 bg-primary dark:bg-yellow-500 text-on-primary dark:text-black py-sm rounded-lg font-label-lg hover:brightness-110 transition-all">
             تطبيق الفلاتر
           </button>
-          <button type="button" onClick={clear} className="px-md py-sm border border-border-light rounded-lg font-label-lg text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400 transition-colors">
+          <button type="button" onClick={clear} className="min-h-11 px-md py-sm border border-border-light rounded-lg font-label-lg text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400 transition-colors">
             مسح
           </button>
         </div>
       </form>
     </div>
+    </>
   );
 }

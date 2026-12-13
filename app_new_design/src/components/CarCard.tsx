@@ -40,16 +40,16 @@ export default function CarCard({ car, urgent }: { car: CarCardData; urgent?: bo
       <button
         onClick={handleFavoriteClick}
         aria-label={fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
-        className="absolute top-2 start-2 z-10 w-8 h-8 bg-surface-white/80 backdrop-blur rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors shadow-sm"
+        className="absolute top-2 start-2 z-10 w-11 h-11 bg-surface-white/80 backdrop-blur rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors shadow-sm"
       >
         <Icon name="favorite" className="text-[20px]" fill={fav} />
       </button>
-      <Link to={`/car/${car.id}`} className="block h-48 overflow-hidden relative">
+      <Link to={`/car/${car.id}`} className="block h-28 md:h-48 overflow-hidden relative">
         <img
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           src={getOptimizedImageUrl(car.image, 600)}
           srcSet={imageSrcSet(car.image)}
-          sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+          sizes="(min-width: 1024px) 320px, 50vw"
           width={600}
           height={450}
           alt={car.title}
@@ -57,47 +57,47 @@ export default function CarCard({ car, urgent }: { car: CarCardData; urgent?: bo
           decoding="async"
         />
         {(car.isNegotiable || car.acceptsSwap) && (
-          <div className="absolute bottom-2 start-2 flex gap-1">
+          <div className="absolute bottom-1 start-1 md:bottom-2 md:start-2 flex flex-wrap gap-1">
             {car.isNegotiable && (
-              <span className="bg-black/70 text-white text-[11px] font-bold px-2 py-0.5 rounded">قابل للتفاوض</span>
+              <span className="bg-black/70 text-white text-[10px] md:text-[11px] font-bold px-1.5 md:px-2 py-0.5 rounded">قابل للتفاوض</span>
             )}
             {car.acceptsSwap && (
-              <span className="bg-black/70 text-white text-[11px] font-bold px-2 py-0.5 rounded">مقايضة</span>
+              <span className="bg-black/70 text-white text-[10px] md:text-[11px] font-bold px-1.5 md:px-2 py-0.5 rounded">مقايضة</span>
             )}
           </div>
         )}
       </Link>
-      <div className="p-sm">
-        <Link to={`/car/${car.id}`} className="block mb-xs hover:opacity-80 transition-opacity">
-          <h3 className="font-headline-sm text-headline-sm text-text-primary">{car.title}</h3>
+      <div className="p-xs md:p-sm">
+        <Link to={`/car/${car.id}`} className="flex items-center min-h-11 mb-xs hover:opacity-80 transition-opacity">
+          <h3 className="font-label-lg text-label-lg md:font-headline-sm md:text-headline-sm text-text-primary line-clamp-2 md:line-clamp-none">{car.title}</h3>
         </Link>
-        <p className="font-headline-sm text-headline-sm text-primary font-bold" dir="ltr" style={{ textAlign: 'right' }}>
+        <p className="font-label-lg text-label-lg md:font-headline-sm md:text-headline-sm text-primary font-bold" dir="ltr" style={{ textAlign: 'right' }}>
           {formatPrice(car.price, car.currency)}
         </p>
-        {alt && <p className="text-body-sm text-text-muted" dir="ltr" style={{ textAlign: 'right' }}>{alt}</p>}
-        <div className="flex flex-wrap items-center gap-sm text-secondary mt-sm">
+        {alt && <p className="hidden md:block text-body-sm text-text-muted" dir="ltr" style={{ textAlign: 'right' }}>{alt}</p>}
+        <div className="flex flex-wrap items-center gap-x-sm gap-y-1 md:gap-sm text-secondary mt-xs md:mt-sm">
           {car.location && (
             <div className="flex items-center gap-1">
-              <Icon name="location_on" className="text-[18px]" />
-              <span className="font-body-sm text-body-sm text-text-muted">{car.location}</span>
+              <Icon name="location_on" className="text-[14px] md:text-[18px]" />
+              <span className="text-[12px] md:font-body-sm md:text-body-sm text-text-muted">{car.location}</span>
             </div>
           )}
           {car.year != null && (
             <div className="flex items-center gap-1">
-              <Icon name="calendar_today" className="text-[18px]" />
-              <span className="font-body-sm text-body-sm text-text-muted">{car.year}</span>
+              <Icon name="calendar_today" className="text-[14px] md:text-[18px]" />
+              <span className="text-[12px] md:font-body-sm md:text-body-sm text-text-muted">{car.year}</span>
             </div>
           )}
           {car.km != null && (
             <div className="flex items-center gap-1">
-              <Icon name="speed" className="text-[18px]" />
-              <span className="font-body-sm text-body-sm text-text-muted">{formatKm(car.km)}</span>
+              <Icon name="speed" className="text-[14px] md:text-[18px]" />
+              <span className="text-[12px] md:font-body-sm md:text-body-sm text-text-muted">{formatKm(car.km)}</span>
             </div>
           )}
           {car.viewCount !== undefined && (
-            <div className="flex items-center gap-1">
-              <Icon name="visibility" className="text-[18px]" />
-              <span className="font-body-sm text-body-sm text-text-muted">{formatNumber(car.viewCount)} مشاهدة</span>
+            <div className="hidden md:flex items-center gap-1">
+              <Icon name="visibility" className="text-[14px] md:text-[18px]" />
+              <span className="text-[12px] md:font-body-sm md:text-body-sm text-text-muted">{formatNumber(car.viewCount)} مشاهدة</span>
             </div>
           )}
         </div>

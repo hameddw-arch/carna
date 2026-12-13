@@ -271,7 +271,7 @@ export default function CarDetailPage() {
                     مفحوصة
                   </span>
                 ) : <span />}
-                <button className="text-text-muted hover:text-error transition-colors flex items-center gap-1 font-label-sm text-label-sm">
+                <button className="min-h-11 text-text-muted hover:text-error transition-colors flex items-center gap-1 font-label-sm text-label-sm">
                   <Icon name="report" className="text-[18px]" />
                   تبليغ عن الإعلان
                 </button>

@@ -121,7 +121,7 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
         </div>
         {notice && <p role="status" className="text-body-sm text-text-muted">{notice}</p>}
         <div className="flex flex-wrap justify-center gap-x-lg gap-y-xs pt-xs">
-          <Link to="/workshops" className="text-primary font-bold text-body-sm hover:underline flex items-center gap-1">
+          <Link to="/workshops" className="min-h-11 text-primary font-bold text-body-sm hover:underline flex items-center gap-1">
             <Icon name="car_repair" className="text-[18px]" />
             اطلب فحص السيارة في ورشة
           </Link>
@@ -130,7 +130,7 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
               type="button"
               onClick={onChat}
               disabled={chatLoading}
-              className="text-primary font-bold text-body-sm hover:underline flex items-center gap-1 disabled:opacity-60"
+              className="min-h-11 text-primary font-bold text-body-sm hover:underline flex items-center gap-1 disabled:opacity-60"
             >
               <Icon name={chatLoading ? 'progress_activity' : 'chat'} className={`text-[18px] ${chatLoading ? 'animate-spin' : ''}`} />
               {isLoggedIn ? 'مراسلة' : 'سجّل دخولك للمراسلة'}

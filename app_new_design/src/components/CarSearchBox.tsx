@@ -42,12 +42,12 @@ export default function CarSearchBox({ className = '', onSearch }: CarSearchBoxP
         maxLength={60}
         aria-label="بحث عن سيارة"
         placeholder="ابحث عن ماركة، موديل أو مدينة…"
-        className="w-full bg-surface-container-low dark:bg-surface border border-border-light rounded-lg py-xs ps-sm pe-10 font-body-md text-body-md text-text-primary dark:text-on-surface focus:ring-accent-yellow focus:border-accent-yellow"
+        className="w-full bg-surface-container-low dark:bg-surface border border-border-light min-h-11 rounded-lg py-xs ps-sm pe-11 font-body-md text-body-md text-text-primary dark:text-on-surface focus:ring-accent-yellow focus:border-accent-yellow"
       />
       <button
         type="submit"
         aria-label="بحث"
-        className="absolute inset-y-0 end-0 w-10 flex items-center justify-center text-text-muted dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400"
+        className="absolute inset-y-0 end-0 w-11 flex items-center justify-center text-text-muted dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400"
       >
         <Icon name="search" className="text-[20px]" />
       </button>

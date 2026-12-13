@@ -96,10 +96,10 @@ export default function WorkshopsDirectoryPage() {
         <div className="flex justify-between items-center mb-md">
           <h3 className="font-headline-md text-headline-md">ورشات مميزة (Featured)</h3>
           <div className="flex gap-xs">
-            <button className="p-2 border border-border-light rounded-full hover:bg-surface-container transition-all" onClick={() => scrollSlider(-300)}>
+            <button type="button" aria-label="السابق" className="w-11 h-11 flex items-center justify-center border border-border-light rounded-full hover:bg-surface-container transition-all" onClick={() => scrollSlider(-300)}>
               <Icon name="arrow_forward" />
             </button>
-            <button className="p-2 border border-border-light rounded-full hover:bg-surface-container transition-all" onClick={() => scrollSlider(300)}>
+            <button type="button" aria-label="التالي" className="w-11 h-11 flex items-center justify-center border border-border-light rounded-full hover:bg-surface-container transition-all" onClick={() => scrollSlider(300)}>
               <Icon name="arrow_back" />
             </button>
           </div>
@@ -215,7 +215,7 @@ export default function WorkshopsDirectoryPage() {
           </div>
           <div className="bg-surface-container p-md rounded-lg">
             <p className="font-body-sm text-body-sm text-tertiary">هل أنت صاحب ورشة؟</p>
-            <Link className="text-primary font-bold font-label-lg text-label-lg hover:underline" to="/workshop-registration">سجل ورشتك اليوم مجاناً</Link>
+            <Link className="inline-flex items-center min-h-11 text-primary font-bold font-label-lg text-label-lg hover:underline" to="/workshop-registration">سجل ورشتك اليوم مجاناً</Link>
           </div>
         </aside>
 
