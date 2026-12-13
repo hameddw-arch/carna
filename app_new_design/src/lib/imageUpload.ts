@@ -144,35 +144,4 @@ export function fileToBase64(file: File): Promise<string> {
   })
 }
 
-/**
- * Get image from R2 with optimization
- * @param url - R2 image URL
- * @param options - Image optimization options
- * @returns Optimized image URL
- */
-export function getOptimizedImageUrl(
-  url: string,
-  options?: {
-    width?: number
-    height?: number
-    quality?: 'low' | 'medium' | 'high'
-    format?: 'webp' | 'avif'
-  }
-): string {
-  if (!url) return ''
-
-  // Cloudflare Image Optimization via URL params
-  let optimizedUrl = url
-
-  if (options?.width || options?.height) {
-    const params = new URLSearchParams()
-    if (options.width) params.append('width', options.width.toString())
-    if (options.height) params.append('height', options.height.toString())
-    if (options.quality) params.append('quality', options.quality)
-    if (options.format) params.append('format', options.format)
-
-    optimizedUrl = `${url}?${params.toString()}`
-  }
-
-  return optimizedUrl
-}
+export { getOptimizedImageUrl, imageSrcSet } from './imageUrl'

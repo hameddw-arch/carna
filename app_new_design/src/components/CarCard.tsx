@@ -4,6 +4,7 @@ import { useExchangeRate } from '../hooks/useExchangeRate';
 import { formatKm, formatNumber, formatPrice, formatPriceAlt } from '../lib/format';
 import type { CarCardData } from '../lib/listingMapper';
 import Icon from './Icon';
+import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
 
 export type { CarCardData };
 
@@ -46,7 +47,11 @@ export default function CarCard({ car, urgent }: { car: CarCardData; urgent?: bo
       <Link to={`/car/${car.id}`} className="block h-48 overflow-hidden relative">
         <img
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          src={car.image}
+          src={getOptimizedImageUrl(car.image, 600)}
+          srcSet={imageSrcSet(car.image)}
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+          width={600}
+          height={450}
           alt={car.title}
           loading="lazy"
           decoding="async"

@@ -12,12 +12,19 @@ routes = [{ pattern = "api.carna.online", custom_domain = true }]
 binding = "R2_BUCKET"
 bucket_name = "carna-images"
 
+# P1-14: WebP sizes at upload (Cloudflare Images, free plan: 5,000 unique transformations/month)
+[env.production.images]
+binding = "IMAGES"
+
 [env.development]
 vars = { R2_ACCOUNT_ID = "", R2_PUBLIC_URL = "http://localhost:8787", SUPABASE_URL = "https://hofuxamyrdbtqzethagl.supabase.co", ALLOWED_ORIGINS = "http://localhost:5173" }
 
 [[env.development.r2_buckets]]
 binding = "R2_BUCKET"
 bucket_name = "carna-images-preview"
+
+[env.development.images]
+binding = "IMAGES"
 
 [build]
 command = "npm install && npm run build"

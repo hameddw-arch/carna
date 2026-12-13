@@ -9,11 +9,21 @@ interface WorkerCache {
   put(request: Request, response: Response): Promise<void>
 }
 declare const caches: { default: WorkerCache }
+/** Cloudflare Images binding (P1-14); only the calls used here. */
+interface ImagesBinding {
+  input(stream: ReadableStream): {
+    transform(o: { width: number; fit: 'scale-down' }): {
+      output(o: { format: 'image/webp'; quality: number }): Promise<{ response(): Response }>
+    }
+  }
+}
 
 export interface Env {
   R2_BUCKET: any
   R2_ACCOUNT_ID: string
   R2_PUBLIC_URL: string
+  /** Optional: without it uploads keep only the original file. */
+  IMAGES?: ImagesBinding
   SUPABASE_URL: string
   SUPABASE_ANON_KEY: string
   /** Optional comma-separated extra origins (e.g. http://localhost:5173 for dev). */
@@ -177,15 +187,55 @@ async function handleImageUpload(
     const now = new Date()
     const key = `${prefix}/${caller.id}/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${randomUUID()}.${ext}`
 
-    await env.R2_BUCKET.put(key, await file.arrayBuffer(), {
+    const bytes = await file.arrayBuffer()
+    const customMetadata = { uploadedAt: now.toISOString(), uploadedBy: caller.id }
+    await env.R2_BUCKET.put(key, bytes, {
       httpMetadata: { contentType: file.type, contentDisposition: 'inline' },
-      customMetadata: { uploadedAt: now.toISOString(), uploadedBy: caller.id },
+      customMetadata,
     })
 
-    return json({ success: true, url: `${env.R2_PUBLIC_URL}/${key}`, key } as UploadResponse, 200, headers)
+    // P1-14: WebP copies at 1200/600/300 next to the original. The returned
+    // URL is the 1200 copy; the site derives the smaller ones from its name.
+    const base = key.slice(0, key.lastIndexOf('.'))
+    const variants = await storeWebpVariants(env, bytes, base, customMetadata)
+    const publicKey = variants ? `${base}-w1200.webp` : key
+
+    return json({ success: true, url: `${env.R2_PUBLIC_URL}/${publicKey}`, key } as UploadResponse, 200, headers)
   } catch (error) {
     console.error('Upload error:', error)
     return json({ success: false, error: 'Upload failed' }, 500, headers)
+  }
+}
+
+const VARIANT_WIDTHS = [1200, 600, 300] as const
+
+/** Returns false (and keeps only the original) when the binding is missing or fails, e.g. over quota. */
+async function storeWebpVariants(
+  env: Env,
+  bytes: ArrayBuffer,
+  base: string,
+  customMetadata: Record<string, string>
+): Promise<boolean> {
+  if (!env.IMAGES) return false
+  try {
+    for (const width of VARIANT_WIDTHS) {
+      const result = await env.IMAGES
+        .input(new Blob([bytes]).stream())
+        .transform({ width, fit: 'scale-down' })
+        .output({ format: 'image/webp', quality: 80 })
+      await env.R2_BUCKET.put(`${base}-w${width}.webp`, await result.response().arrayBuffer(), {
+        httpMetadata: {
+          contentType: 'image/webp',
+          contentDisposition: 'inline',
+          cacheControl: 'public, max-age=31536000, immutable',
+        },
+        customMetadata,
+      })
+    }
+    return true
+  } catch (error) {
+    console.error('WebP variants failed, keeping the original only:', error)
+    return false
   }
 }
 
@@ -208,7 +258,13 @@ async function handleImageDelete(
       return json({ success: false, error: 'Forbidden' }, 403, headers)
     }
 
-    await env.R2_BUCKET.delete(key)
+    // Delete the original together with its WebP copies (same name, different suffix).
+    const base = key.replace(/(-w\d+\.webp|\.[a-z0-9]+)$/i, '')
+    const listed = (await env.R2_BUCKET.list({ prefix: base })) as { objects: { key: string }[] }
+    const keys = listed.objects
+      .map(o => o.key)
+      .filter(k => k === key || k.startsWith(`${base}-w`) || k.startsWith(`${base}.`))
+    await env.R2_BUCKET.delete(keys.length ? keys : [key])
     return json({ success: true }, 200, headers)
   } catch (error) {
     console.error('Delete error:', error)
