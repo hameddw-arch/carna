@@ -1,7 +1,9 @@
 import { Mail, MessageCircle, Clock, MapPin } from 'lucide-react'
 import SEO from '../components/SEO'
+import { useSiteSettings, whatsappLink } from '../hooks/useSiteSettings';
 
 export default function Contact() {
+  const waHref = whatsappLink(useSiteSettings()?.admin_whatsapp);
   return (
     <main className="bg-background text-on-surface min-h-screen rtl flex flex-col">
       <SEO title="اتصل بنا" url="/contact"/>
@@ -33,7 +35,8 @@ export default function Contact() {
             </div>
           </a>
 
-          <a href="https://wa.me/963000000000" target="_blank" rel="noopener noreferrer" className="flex items-center gap-md bg-surface-white border border-border-light rounded-xl p-md transition-all hover:border-green-500 hover:shadow-sm group">
+{waHref && (
+          <a href={waHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-md bg-surface-white border border-border-light rounded-xl p-md transition-all hover:border-green-500 hover:shadow-sm group">
             <div className="w-12 h-12 rounded-lg bg-green-50 text-green-500 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <MessageCircle size={24} />
             </div>
@@ -42,6 +45,7 @@ export default function Contact() {
               <div className="font-headline-sm text-headline-sm font-bold text-text-primary">تواصل عبر واتساب</div>
             </div>
           </a>
+          )}
         </div>
 
         {/* Working Hours & Info */}

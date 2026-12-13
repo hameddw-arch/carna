@@ -4,16 +4,15 @@ import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { requestWalletTopup } from '../lib/queries/transactions';
+import { useSiteSettings, type PaymentMethod } from '../hooks/useSiteSettings';
 
-const TOPUP_METHODS = [
-  { id: 'syriatel', name: 'سيريتل كاش', icon: '📱', instructions: 'حوّل المبلغ على الرقم: 0991000000\nاكتب في الملاحظة: CARNA + رقمك المسجّل' },
-  { id: 'mtn', name: 'إم تي إن كاش', icon: '💚', instructions: 'حوّل المبلغ على الرقم: 0961000000\nاكتب في الملاحظة: CARNA + رقمك المسجّل' },
-  { id: 'bank', name: 'تحويل بنكي', icon: '🏦', instructions: 'البنك التجاري السوري\nرقم الحساب: 000-000-000\nباسم: إدارة موقع كارنا' },
-];
+// Top-up methods and their numbers come from system_settings.payment_methods
+// (P1-06). These names only label old transactions; they carry no numbers.
+const LEGACY_METHOD_NAMES: Record<string, string> = { syriatel: 'سيريتل كاش', mtn: 'إم تي إن كاش', bank: 'تحويل بنكي' };
 
-function txTitle(tx: { type: string; method?: string | null; ref?: string | null }) {
+function txTitle(tx: { type: string; method?: string | null; ref?: string | null }, methods: PaymentMethod[]) {
   if (tx.type === 'debit') return String(tx.ref ?? '').startsWith('plan:') ? 'شراء باقة' : 'خصم من المحفظة';
-  const m = TOPUP_METHODS.find(x => x.id === tx.method)?.name ?? tx.method ?? '';
+  const m = methods.find(x => x.id === tx.method)?.name ?? LEGACY_METHOD_NAMES[tx.method ?? ''] ?? tx.method ?? '';
   return `شحن المحفظة${m ? ` عبر ${m}` : ''}`;
 }
 
@@ -25,7 +24,9 @@ export default function WalletPage() {
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState(() => searchParams.get('amount') ?? '');
   const [minTopup, setMinTopup] = useState(5);
-  const [method, setMethod] = useState('syriatel');
+  const settings = useSiteSettings();
+  const methods = settings?.payment_methods ?? [];
+  const [method, setMethod] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -52,12 +53,12 @@ export default function WalletPage() {
 
   async function requestTopup() {
     if (!amount || Number(amount) < minTopup) return alert(`الحد الأدنى للشحن ${minTopup}$`);
-    if (!user) return;
+    if (!user || !selectedMethod) return;
 
     setSending(true);
     try {
       // Status lives in `type`, not in `ref`, so the label stays correct after review.
-      await requestWalletTopup(Number(amount), method);
+      await requestWalletTopup(Number(amount), selectedMethod.id);
       setSent(true);
       await loadWallet(user.id);
     } catch (err) {
@@ -74,7 +75,7 @@ export default function WalletPage() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  const selectedMethod = TOPUP_METHODS.find(m => m.id === method)!;
+  const selectedMethod = methods.find(m => m.id === method) ?? methods[0];
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
@@ -139,7 +140,7 @@ export default function WalletPage() {
                       </span>
                     </div>
                     <div>
-                      <h4 className="font-label-lg text-label-lg font-bold text-on-surface">{txTitle(tx)}</h4>
+                      <h4 className="font-label-lg text-label-lg font-bold text-on-surface">{txTitle(tx, methods)}</h4>
                       <div className="flex items-center gap-xs mt-1 text-tertiary font-body-sm text-[12px]">
                         <span>{new Date(tx.created_at).toLocaleDateString('ar-EG')}</span>
                         {tx.type === 'pending' && <span className="text-orange-500 font-bold bg-orange-50 px-2 py-0.5 rounded">بانتظار التأكيد</span>}
@@ -180,16 +181,22 @@ export default function WalletPage() {
                   <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">شحن المحفظة</h2>
                 </div>
 
+                {!settings ? (
+                  <p className="font-body-md text-body-md text-tertiary text-center py-md">جاري تحميل طرق الدفع...</p>
+                ) : !selectedMethod ? (
+                  <p className="font-body-md text-body-md text-tertiary text-center py-md">لا توجد طرق شحن متاحة حالياً. سيتم إضافتها قريباً.</p>
+                ) : (
+                <>
                 <div className="flex flex-col gap-xs">
                   <label className="font-label-md text-label-md text-on-surface-variant font-bold">طريقة الدفع</label>
                   <div className="flex flex-col gap-xs">
-                    {TOPUP_METHODS.map(m => (
-                      <button key={m.id} onClick={() => setMethod(m.id)} className={`flex items-center justify-between p-sm rounded-lg border transition-all ${method === m.id ? 'border-accent-yellow bg-accent-yellow/10' : 'border-border-light hover:border-accent-yellow/50'}`}>
+                    {methods.map(m => (
+                      <button key={m.id} onClick={() => setMethod(m.id)} className={`flex items-center justify-between p-sm rounded-lg border transition-all ${selectedMethod?.id === m.id ? 'border-accent-yellow bg-accent-yellow/10' : 'border-border-light hover:border-accent-yellow/50'}`}>
                         <div className="flex items-center gap-sm">
                           <span className="text-[20px]">{m.icon}</span>
-                          <span className={`font-label-md text-label-md ${method === m.id ? 'font-bold text-on-surface' : 'text-tertiary'}`}>{m.name}</span>
+                          <span className={`font-label-md text-label-md ${selectedMethod?.id === m.id ? 'font-bold text-on-surface' : 'text-tertiary'}`}>{m.name}</span>
                         </div>
-                        {method === m.id && <span className="material-symbols-outlined text-accent-yellow text-[18px]">check_circle</span>}
+                        {selectedMethod?.id === m.id && <span className="material-symbols-outlined text-accent-yellow text-[18px]">check_circle</span>}
                       </button>
                     ))}
                   </div>
@@ -223,6 +230,8 @@ export default function WalletPage() {
                 <p className="text-[12px] text-tertiary text-center leading-relaxed">
                   سيتم مراجعة طلبك وإضافة الرصيد مباشرة بعد تأكيد استلام الحوالة من قبل الإدارة.
                 </p>
+                </>
+                )}
               </>
             )}
           </div>

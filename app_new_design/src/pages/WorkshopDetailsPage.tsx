@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchService, fetchServiceReviews, insertReview, incrementServiceAnalytics } from '../lib/queries/index';
 import { useAuth } from '../contexts/AuthContext';
 import SEO from '../components/SEO';
+import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 
 export default function WorkshopDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -88,6 +89,7 @@ export default function WorkshopDetailsPage() {
     );
   }
 
+  const rating = workshopRating(service);
   const workshopSchema = {
     "@context": "https://schema.org/",
     "@type": "LocalBusiness",
@@ -95,17 +97,17 @@ export default function WorkshopDetailsPage() {
     "description": service.description || `ورشة متخصصة في ${service.specialties?.join(', ') || 'خدمات السيارات'}`,
     "image": service.image || '/placeholder-car.svg',
     "url": `https://carna.online/workshop/${id}`,
-    "telephone": service.phone,
+    "telephone": service.phone || undefined,
     "address": {
       "@type": "PostalAddress",
       "streetAddress": service.address || "",
       "addressLocality": service.city || "",
       "addressCountry": "SY"
     },
-    "aggregateRating": service.rating ? {
+    "aggregateRating": rating ? {
       "@type": "AggregateRating",
-      "ratingValue": service.rating,
-      "reviewCount": service.reviews_count || 0
+      "ratingValue": rating.value,
+      "reviewCount": rating.count
     } : undefined,
   };
 
@@ -115,7 +117,7 @@ export default function WorkshopDetailsPage() {
   const mapHref = service.maps_url || `https://maps.google.com/?q=${encodeURIComponent([service.city, service.address].filter(Boolean).join(' '))}`;
   const isPending = service.status && service.status !== 'active';
 
-  const description = `${service.name} في ${service.city} - تقييم ${service.rating || 'جديد'} ⭐. متخصصة في ${service.specialties?.join(', ') || 'خدمات السيارات'}.`;
+  const description = `${service.name} في ${service.city} - ${rating ? `تقييم ${rating.value} ⭐. ` : ''}متخصصة في ${service.specialties?.join(', ') || 'خدمات السيارات'}.`;
 
   return (
     <>
@@ -208,8 +210,14 @@ export default function WorkshopDetailsPage() {
             </div>
             <div className="flex items-center gap-xs">
               <span className="material-symbols-outlined text-[18px] text-accent-yellow" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-              <span className="text-text-primary font-bold">{service.rating || 'جديد'}</span>
-              <span>({service.reviews_count || 0} تقييم)</span>
+              {rating ? (
+                <>
+                  <span className="text-text-primary font-bold">{rating.value}</span>
+                  <span>({rating.count} تقييم)</span>
+                </>
+              ) : (
+                <span className="text-text-primary font-bold">{NEW_WORKSHOP_LABEL}</span>
+              )}
             </div>
           </div>
         </div>

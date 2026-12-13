@@ -2,13 +2,15 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import CarCard from '../components/CarCard';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
-import { fetchListings, fetchGovernorates, fetchDistinctMakes, fetchDistinctModels } from '../lib/queries/index';
+import { fetchListings, fetchGovernorates, fetchDistinctMakes, fetchDistinctModels, fetchServices } from '../lib/queries/index';
+import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 import CarFilters from '../components/CarFilters';
 import BodyTypeGrid from '../components/BodyTypeGrid';
 import { paramsFromFilters } from '../lib/listingSearch';
 import { usePageView } from '../hooks/useAnalytics';
 import SEO from '../components/SEO';
 import { organizationSchema, websiteSchema } from '../lib/schemas';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
 export default function HomePage() {
   usePageView('/');
@@ -31,6 +33,9 @@ export default function HomePage() {
   // null while loading, so the grid can show placeholders instead of "no cars".
   const [latestCars, setLatestCars] = useState<CarCardData[] | null>(null);
   const [urgentCars, setUrgentCars] = useState<CarCardData[]>([]);
+  // real active workshops; the section is hidden when there are none
+  const [topWorkshops, setTopWorkshops] = useState<any[] | null>(null);
+  const siteSettings = useSiteSettings();
 
   const [heroMakes, setHeroMakes] = useState<string[]>([]);
   const [heroModels, setHeroModels] = useState<string[]>([]);
@@ -43,6 +48,13 @@ export default function HomePage() {
       setDbGovernorates(data.filter(g => g.is_active).map(g => g.name));
     }).catch(console.error);
     fetchDistinctMakes().then(setHeroMakes).catch(console.error);
+    fetchServices({ sortBy: 'rating' })
+      .then(list => {
+        // verified first, then by a rating that is actually shown (3+ reviews), then newest
+        const score = (w: any) => (w.verified ? 2 : 0) + (workshopRating(w) ? 1 : 0);
+        setTopWorkshops([...list].sort((a, b) => score(b) - score(a)).slice(0, 6));
+      })
+      .catch(err => { console.error(err); setTopWorkshops([]); });
 
     Promise.all([
       fetchListings({ pageSize: 12 }),
@@ -73,11 +85,11 @@ export default function HomePage() {
     <>
       <SEO
         title="كارنا - منصة بيع وشراء السيارات والورشات في سوريا"
-        description="منصة كارنا للسيارات - ابحث عن السيارات المستعملة والجديدة من أفضل البائعين والموزعين في سوريا. اكتشف آلاف الإعلانات مع صور عالية الجودة وتفاصيل دقيقة."
+        description="منصة كارنا للسيارات - ابحث عن السيارات المستعملة والجديدة من أفضل البائعين والموزعين في سوريا. تصفّح الإعلانات بالصور والتفاصيل، وتواصل مع البائع مباشرة."
         image="/carna-logo.svg"
         url="/"
         type="website"
-        jsonLd={[organizationSchema(), websiteSchema()]}
+        jsonLd={[organizationSchema(siteSettings), websiteSchema()]}
       />
       <section 
         className="relative py-24 px-margin-mobile md:px-margin-desktop overflow-hidden bg-surface-container-low"
@@ -225,9 +237,9 @@ export default function HomePage() {
           <div className="bg-secondary-container/10 dark:bg-blue-900/30 border border-secondary-container/30 dark:border-blue-800/50 rounded-lg p-sm flex items-center justify-between text-secondary dark:text-blue-400">
             <div className="flex items-center gap-sm">
               <span className="material-symbols-outlined text-[24px]">verified_user</span>
-              <p className="font-body-md text-body-md font-medium">سوق آمن وموثوق: جميع السيارات المستعجلة تخضع للفحص المبدئي</p>
+              <p className="font-body-md text-body-md font-medium">اطلب فحص أي سيارة في ورشة معتمدة قبل الشراء</p>
             </div>
-            <button className="bg-secondary dark:bg-blue-600 text-on-secondary dark:text-white px-sm py-1 rounded-lg font-label-lg text-label-lg hover:bg-secondary/90 dark:hover:bg-blue-700 transition-all">اعرف المزيد</button>
+            <Link to="/inspection" className="shrink-0 bg-secondary dark:bg-blue-600 text-on-secondary dark:text-white px-sm py-1 rounded-lg font-label-lg text-label-lg hover:bg-secondary/90 dark:hover:bg-blue-700 transition-all">اعرف المزيد</Link>
           </div>
         </div>
       </section>
@@ -248,6 +260,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {topWorkshops && topWorkshops.length > 0 && (
       <section className="py-xl px-margin-desktop bg-surface-container-low dark:bg-background">
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-center mb-lg">
@@ -255,73 +268,47 @@ export default function HomePage() {
             <Link className="text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/workshops">استكشف الورشات</Link>
           </div>
           <div className="flex gap-md overflow-x-auto pb-sm no-scrollbar">
-            <div className="min-w-[300px] bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-lg p-sm flex items-center gap-sm hover:border-verification-blue dark:hover:border-blue-400 transition-all">
-              <div className="w-16 h-16 rounded-lg bg-surface-container dark:bg-surface-white flex items-center justify-center overflow-hidden flex-shrink-0">
-                <img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVVQkJJxTeMD1sbzbo4RghEqYS_PRNSnaTUDUaYogrnzkSH--C6yosPeO5lz442Um10NKrlXpH8kGa3YbF3EmBk2-3gqTWhdulXQzi9BnbIf7zrk8jeAujCGzQyB5AptccKpOd9knZ9wy4GR3k63iMlCqYlNinsyRKlRqd8SNr-qPICdxcvtvNpV5kuefNnkn6i35VLqe_Vv36-CVOYoWWi2Zg4alU4T0za1CUa1y4SzWPl58dJ84LsYJwP-A5PiBCdnZM8LTGs9mI" />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-1">
-                  <h4 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface">مركز التميز</h4>
-                  <span className="material-symbols-outlined text-verification-blue dark:text-blue-400 text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
-                </div>
-                <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-xs">صيانة المحركات والبرمجة</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center text-accent-yellow">
-                    <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="font-label-sm text-label-sm text-text-primary dark:text-on-surface mr-1">4.8</span>
+            {topWorkshops.map(w => {
+              const r = workshopRating(w);
+              return (
+                <Link key={w.id} to={`/workshop/${w.id}`} className="min-w-[280px] bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-lg p-sm flex items-center gap-sm hover:border-verification-blue dark:hover:border-blue-400 transition-all">
+                  <div className="w-16 h-16 rounded-lg bg-surface-container dark:bg-surface-white flex items-center justify-center overflow-hidden flex-shrink-0">
+                    {w.image ? (
+                      <img className="w-full h-full object-cover" src={w.image} alt={w.name} loading="lazy" />
+                    ) : (
+                      <span className="material-symbols-outlined text-[28px] text-tertiary">home_repair_service</span>
+                    )}
                   </div>
-                  <button className="text-secondary dark:text-blue-400 font-label-sm text-label-sm border border-secondary dark:border-blue-400 rounded px-2 py-0.5 hover:bg-secondary dark:hover:bg-blue-900 hover:text-white transition-all">عرض الخدمات</button>
-                </div>
-              </div>
-            </div>
-            {/* Workshop 2 */}
-            <div className="min-w-[300px] bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-lg p-sm flex items-center gap-sm hover:border-verification-blue dark:hover:border-blue-400 transition-all">
-              <div className="w-16 h-16 rounded-lg bg-surface-container dark:bg-surface-white flex items-center justify-center overflow-hidden flex-shrink-0">
-                <img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYOhTTNVnEYR1jcyoaLhoMDCBAgwEfoAim2n677F6K-abIKwkqtlVHr2JPfwqYZ8fZIZGzPAdp6KUp5WfJwsrBAVTiIhVzbOQ_mghrNkmUkyn4kqc_qNyZkn-1CBCb_sEbkSEupakG1uI25WrRPboOUE7pT4DMj-Frgysa9WTRlHGwaNidP2kojM4io7WrIkA7k5UYNkkzsiYDx0xqivil9JQjZjOsv7I2FXqAO6Ty4g6xxQHKfTymg5kaIr9xI-VOYC7LANEIM0Hb" />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-1">
-                  <h4 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface">ورشة المحترف</h4>
-                  <span className="material-symbols-outlined text-verification-blue dark:text-blue-400 text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
-                </div>
-                <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-xs">كهرباء وتكييف سيارات</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center text-accent-yellow">
-                    <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="font-label-sm text-label-sm text-text-primary dark:text-on-surface mr-1">4.9</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1">
+                      <h3 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface truncate">{w.name}</h3>
+                      {w.verified && (
+                        <span className="material-symbols-outlined text-verification-blue dark:text-blue-400 text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }} aria-label="ورشة موثّقة">verified</span>
+                      )}
+                    </div>
+                    <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-xs truncate">{[w.category, w.city].filter(Boolean).join(' · ') || 'ورشة صيانة'}</p>
+                    {r ? (
+                      <div className="flex items-center text-accent-yellow">
+                        <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                        <span className="font-label-sm text-label-sm text-text-primary dark:text-on-surface ms-1">{r.value}</span>
+                        <span className="font-label-sm text-label-sm text-text-muted ms-1">({r.count} تقييم)</span>
+                      </div>
+                    ) : (
+                      <span className="font-label-sm text-label-sm text-text-muted">{NEW_WORKSHOP_LABEL}</span>
+                    )}
                   </div>
-                  <button className="text-secondary dark:text-blue-400 font-label-sm text-label-sm border border-secondary dark:border-blue-400 rounded px-2 py-0.5 hover:bg-secondary dark:hover:bg-blue-900 hover:text-white transition-all">عرض الخدمات</button>
-                </div>
-              </div>
-            </div>
-            {/* Workshop 3 */}
-            <div className="min-w-[300px] bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-lg p-sm flex items-center gap-sm hover:border-verification-blue dark:hover:border-blue-400 transition-all">
-              <div className="w-16 h-16 rounded-lg bg-surface-container dark:bg-surface-white flex items-center justify-center overflow-hidden flex-shrink-0">
-                <img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9dc2AUftFJspg3YT0WlNALirbst_mtIeT67VLNAWjYBz-Jf1_rZTSSzprHHIzJj-cmBWItNS0u6mpMfIdIkWClvPDvdlsSdckKmDqft6jRRKQfLRhnBKq1fTu-CIDsyNizsBfmt4ORqoqpAnsEpekLFZRUJK1R2i-sYVPyuPuXjpUZWShEzWbFFb51zkd3YlXisxF_v1KlRWG7Qh5np7Vu9FdVhpcPSRR4zh-RPvQfluAr1_YCw84_hCCD5HB3uNQXCKOmTa7ib_N" />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-1">
-                  <h4 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface">الأمانة للأصباغ</h4>
-                  <span className="material-symbols-outlined text-verification-blue dark:text-blue-400 text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
-                </div>
-                <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-xs">حدادة وصبغ حراري</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center text-accent-yellow">
-                    <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="font-label-sm text-label-sm text-text-primary dark:text-on-surface mr-1">4.5</span>
-                  </div>
-                  <button className="text-secondary dark:text-blue-400 font-label-sm text-label-sm border border-secondary dark:border-blue-400 rounded px-2 py-0.5 hover:bg-secondary dark:hover:bg-blue-900 hover:text-white transition-all">عرض الخدمات</button>
-                </div>
-              </div>
-            </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
+      )}
 
       <section className="py-xl px-margin-desktop bg-surface-container-low dark:bg-background">
         <div className="max-w-container-max mx-auto text-center">
           <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-md">باقات اشتراك الورشات والمعارض</h2>
-          <p className="font-body-lg text-body-lg text-text-muted dark:text-on-surface-variant mb-xl max-w-2xl mx-auto">انضم إلى أكبر منصة سيارات في المنطقة وعزز مبيعاتك وأعمالك عبر باقاتنا الاحترافية</p>
+          <p className="font-body-lg text-body-lg text-text-muted dark:text-on-surface-variant mb-xl max-w-2xl mx-auto">انضم إلى كارنا ووصّل خدماتك لآلاف المهتمين بالسيارات في سوريا</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-lg max-w-5xl mx-auto">
             <div className="bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-xl p-lg flex flex-col items-center hover:border-text-muted dark:hover:border-border-light transition-all">
               <h3 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-xs">باقة مجانية</h3>

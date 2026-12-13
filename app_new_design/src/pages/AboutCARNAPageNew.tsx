@@ -25,11 +25,8 @@ export default function AboutCARNAPageNew() {
   usePageView('/about')
   const statsRef = useRef<HTMLElement>(null)
   const statsInView = useInView(statsRef)
-  const [stats, setStats] = useState([
-    { label: 'سيارة مدرجة', value: 0, final: 10000 },
-    { label: 'ورشة صيانة مسجلة', value: 0, final: 500 },
-    { label: 'مدينة سورية مغطاة', value: 0, final: 20 }
-  ])
+  // P1-06: no made-up totals. Empty until real counts are wired in; the section hides itself.
+  const [stats, setStats] = useState<{ label: string; value: number; final: number }[]>([])
 
   useEffect(() => {
     document.title = 'عن كارنا - منصة الإعلانات المبوبة للسيارات | CARNA'
@@ -166,7 +163,7 @@ export default function AboutCARNAPageNew() {
                 سوق السيارات
               </h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant text-lg">
-                أكبر تجمع للسيارات المستعملة والجديدة في سوريا. تصفية ذكية، بحث متقدم، وإضافة إعلانات بسهولة تامة لتصل إلى آلاف المشترين المحتملين.
+                سوق للسيارات المستعملة والجديدة في سوريا. تصفية ذكية، بحث متقدم، وإضافة إعلانات بسهولة لتصل إلى المهتمين.
               </p>
             </div>
           </div>
@@ -214,6 +211,7 @@ export default function AboutCARNAPageNew() {
       </section>
 
       {/* Stats Section */}
+      {stats.length > 0 && (
       <section ref={statsRef} className="bg-inverse-surface dark:bg-background text-white py-12 md:py-24 px-4 md:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
@@ -226,6 +224,7 @@ export default function AboutCARNAPageNew() {
           </div>
         </div>
       </section>
+      )}
 
       {/* CTA Section */}
       <section className="py-12 md:py-24 px-4 md:px-8">
