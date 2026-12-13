@@ -93,15 +93,21 @@ export default function HomePage() {
         type="website"
         jsonLd={[organizationSchema(siteSettings), websiteSchema()]}
       />
-      <section 
-        className="relative py-24 px-margin-mobile md:px-margin-desktop overflow-hidden bg-surface-container-low"
-        style={{
-          backgroundImage: 'url("/images/hero-bg.png")',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
-        }}
-      >
+      <section className="relative py-24 px-margin-mobile md:px-margin-desktop overflow-hidden bg-surface-container-low">
+        {/* Hero image: 640px WebP on phones, 1024px WebP on larger screens, JPEG fallback */}
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/images/hero-mobile.webp" type="image/webp" />
+          <source srcSet="/images/hero-desktop.webp" type="image/webp" />
+          <img
+            src="/images/hero.jpg"
+            alt=""
+            width={1024}
+            height={1024}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover z-0"
+          />
+        </picture>
         {/* Overlay gradient */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-black/80 z-0"></div>
 

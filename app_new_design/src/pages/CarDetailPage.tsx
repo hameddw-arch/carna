@@ -19,6 +19,7 @@ import {
 import Icon from '../components/Icon';
 import NotFound from './NotFound';
 import { isMissingRowError } from '../lib/notFound';
+import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
 
 export default function CarDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -182,7 +183,11 @@ export default function CarDetailPage() {
                 <img
                   alt={title}
                   className="w-full h-full object-cover"
-                  src={images[activeImg] || '/placeholder-car.svg'}
+                  src={images[activeImg] ? getOptimizedImageUrl(images[activeImg], 1200) : '/placeholder-car.svg'}
+                  srcSet={images[activeImg] ? imageSrcSet(images[activeImg]) : undefined}
+                  sizes="(min-width: 1024px) 66vw, 100vw"
+                  width={1200}
+                  height={675}
                   decoding="async"
                 />
               </div>
@@ -196,7 +201,9 @@ export default function CarDetailPage() {
                     <img
                       alt={`${title} - صورة ${idx + 1}`}
                       className="w-full h-full object-cover"
-                      src={img}
+                      src={getOptimizedImageUrl(img, 300)}
+                      width={300}
+                      height={300}
                       loading="lazy"
                       decoding="async"
                     />
