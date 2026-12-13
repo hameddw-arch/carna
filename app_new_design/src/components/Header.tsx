@@ -67,14 +67,14 @@ export default function Header() {
       <div className="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-16">
         <div className="flex items-center gap-md">
           <button
-            className="md:hidden flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95 dark:text-on-surface"
+            className="md:hidden flex items-center justify-center min-w-11 min-h-11 p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95 dark:text-on-surface"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
             aria-expanded={isMobileMenuOpen}
           >
             <Icon name={isMobileMenuOpen ? 'close' : 'menu'} />
           </button>
-          <Link to="/">
+          <Link to="/" className="flex items-center justify-center min-w-11 min-h-11">
             <img alt="CARNA" className="h-8" src={isDark ? logoLight : logoDark} />
           </Link>
         </div>
@@ -88,7 +88,7 @@ export default function Header() {
           {/* Dark Mode Toggle */}
           <button
             onClick={toggleDarkMode}
-            className="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95"
+            className="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center min-w-11 min-h-11 p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95"
             title={isDark ? "الوضع الفاتح" : "الوضع الليلي"}
             aria-label={isDark ? "تبديل إلى الوضع الفاتح" : "تبديل إلى الوضع الليلي"}
           >

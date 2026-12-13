@@ -38,14 +38,9 @@ function sanitizeSearch(q: string) {
   return q.replace(/[%_,()*:\\."']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)
 }
 
-/** Active listings matching the filters, one page at a time, with the total count. */
-export async function fetchListings(filters: ListingFilters = {}): Promise<{ rows: ListingRow[]; total: number }> {
-  const pageSize = Math.min(Math.max(filters.pageSize ?? LISTINGS_PAGE_SIZE, 1), 60)
-  const page = Math.max(filters.page ?? 1, 1)
+function buildListingsQuery(filters: ListingFilters, head: boolean) {
   // A tag filter needs an inner join so listings without that tag drop out (not just their tag rows).
   const select = filters.tag ? LISTING_SELECT.replace('listing_tags(tag)', 'listing_tags!inner(tag)') : LISTING_SELECT
-
-  const build = (head: boolean) => {
   let query = supabase
     .from('listings')
     .select(select, { count: 'exact', head })
@@ -77,7 +72,20 @@ export async function fetchListings(filters: ListingFilters = {}): Promise<{ row
   if (filters.sort === 'price_asc') query = query.order('price', { ascending: true, nullsFirst: false })
   else if (filters.sort === 'price_desc') query = query.order('price', { ascending: false, nullsFirst: false })
   return query.order('created_at', { ascending: false })
-  }
+}
+
+/** P1-07: how many active listings match, without fetching rows (for «عرض النتائج (العدد)»). */
+export async function countListings(filters: ListingFilters = {}): Promise<number> {
+  const { count, error } = await buildListingsQuery(filters, true)
+  if (error) throw error
+  return count ?? 0
+}
+
+/** Active listings matching the filters, one page at a time, with the total count. */
+export async function fetchListings(filters: ListingFilters = {}): Promise<{ rows: ListingRow[]; total: number }> {
+  const pageSize = Math.min(Math.max(filters.pageSize ?? LISTINGS_PAGE_SIZE, 1), 60)
+  const page = Math.max(filters.page ?? 1, 1)
+  const build = (head: boolean) => buildListingsQuery(filters, head)
 
   const from = (page - 1) * pageSize
   const { data, count, error } = await build(false).range(from, from + pageSize - 1)

@@ -134,7 +134,7 @@ export default function BrowseCarsPage() {
         </div>
       </section>
 
-      <section className="py-lg md:py-xl px-margin-mobile md:px-margin-desktop bg-surface-container-low dark:bg-surface">
+      <section className="py-lg md:py-xl max-md:pb-24 px-margin-mobile md:px-margin-desktop bg-surface-container-low dark:bg-surface">
         <div className="max-w-container-max mx-auto">
           <div className="flex flex-wrap gap-sm justify-between items-center mb-lg">
             <div>
@@ -147,24 +147,24 @@ export default function BrowseCarsPage() {
                 </p>
               )}
             </div>
-            <label className="flex items-center gap-xs font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">
+            <label className="hidden md:flex items-center gap-xs font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">
               <span>ترتيب حسب:</span>
               <select
                 value={filters.sort ?? 'newest'}
                 onChange={e => go({ sort: e.target.value as ListingSort, page: 1 })}
-                className="bg-transparent border-none focus:ring-0 font-bold text-primary dark:text-yellow-400"
+                className="min-h-11 bg-transparent border-none focus:ring-0 font-bold text-primary dark:text-yellow-400"
               >
                 {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </label>
           </div>
           <div className="flex flex-col md:flex-row gap-lg">
-            <aside className="w-full md:w-1/4 flex flex-col gap-sm">
-              <CarFilters governorates={dbGovernorates} tagStats={tagStats} />
+            <aside className="w-full md:w-1/4 flex flex-col gap-sm max-md:contents">
+              <CarFilters governorates={dbGovernorates} tagStats={tagStats} mobileSheet />
             </aside>
             <main className="w-full md:w-3/4">
               {loading ? (
-                <SkeletonGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md" />
+                <SkeletonGrid className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md" />
               ) : error ? (
                 <LoadError onRetry={() => setRetry(r => r + 1)} />
               ) : cars.length === 0 ? (
@@ -182,7 +182,7 @@ export default function BrowseCarsPage() {
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md">
                     {cars.map(car => (
                       <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} />
                     ))}

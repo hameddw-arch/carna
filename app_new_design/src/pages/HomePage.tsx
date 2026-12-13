@@ -132,33 +132,33 @@ export default function HomePage() {
           >
             <div className="flex flex-col gap-xs text-start">
               <label htmlFor="hero-make" className="font-label-sm text-label-sm text-text-muted">الماركة</label>
-              <select id="hero-make" value={heroMake} onChange={e => { setHeroMake(e.target.value); setHeroModel(''); }} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow dark:bg-surface dark:text-on-surface">
+              <select id="hero-make" value={heroMake} onChange={e => { setHeroMake(e.target.value); setHeroModel(''); }} className="min-h-11 border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow dark:bg-surface dark:text-on-surface">
                 <option value="">كل الماركات</option>
                 {heroMakes.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-xs text-start">
               <label htmlFor="hero-model" className="font-label-sm text-label-sm text-text-muted">الموديل</label>
-              <select id="hero-model" value={heroModel} onChange={e => setHeroModel(e.target.value)} disabled={!heroMake} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow disabled:opacity-50 dark:bg-surface dark:text-on-surface">
+              <select id="hero-model" value={heroModel} onChange={e => setHeroModel(e.target.value)} disabled={!heroMake} className="min-h-11 border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow disabled:opacity-50 dark:bg-surface dark:text-on-surface">
                 <option value="">{heroMake ? 'كل الموديلات' : 'اختر الماركة أولاً'}</option>
                 {heroModels.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-xs text-start">
               <label htmlFor="hero-city" className="font-label-sm text-label-sm text-text-muted">المحافظة</label>
-              <select id="hero-city" value={heroCity} onChange={e => setHeroCity(e.target.value)} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow dark:bg-surface dark:text-on-surface">
+              <select id="hero-city" value={heroCity} onChange={e => setHeroCity(e.target.value)} className="min-h-11 border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow dark:bg-surface dark:text-on-surface">
                 <option value="">كل المحافظات</option>
                 {dbGovernorates.map(gov => <option key={gov} value={gov}>{gov}</option>)}
               </select>
             </div>
-            <button type="submit" className="bg-accent-yellow text-text-primary h-[42px] rounded-lg font-headline-sm text-headline-sm hover:brightness-95 transition-all">
+            <button type="submit" className="bg-accent-yellow text-text-primary min-h-11 h-11 rounded-lg font-headline-sm text-headline-sm hover:brightness-95 transition-all">
               ابحث
             </button>
           </form>
         </div>
       </section>
 
-      <section className="py-xl px-margin-desktop bg-surface-white dark:bg-background">
+      <section className="py-xl px-margin-mobile md:px-margin-desktop bg-surface-white dark:bg-background">
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-end mb-lg">
             <div>
@@ -167,7 +167,7 @@ export default function HomePage() {
             </div>
             <Link
               to="/browse"
-              className="flex items-center gap-1 font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors">
+              className="flex items-center min-h-11 gap-1 font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors">
               كل الماركات <Icon name="chevron_right" className="text-[16px] rtl:rotate-180" />
             </Link>
           </div>
@@ -202,7 +202,7 @@ export default function HomePage() {
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-center mb-lg">
             <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">أحدث السيارات المعروضة</h2>
-            <Link className="text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/browse">عرض الكل</Link>
+            <Link className="inline-flex items-center min-h-11 text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/browse">عرض الكل</Link>
           </div>
           <div className="flex flex-col md:flex-row gap-lg">
             <aside className="w-full md:w-1/4 flex flex-col gap-sm">
@@ -212,9 +212,9 @@ export default function HomePage() {
               {latestError ? (
                 <LoadError onRetry={() => setLatestRetry(r => r + 1)} />
               ) : latestCars === null ? (
-                <SkeletonGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md" />
+                <SkeletonGrid className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md" />
               ) : latestCars.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md">
                   {latestCars.map(car => (
                     <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} />
                   ))}
@@ -234,13 +234,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-xl px-margin-desktop bg-surface-white dark:bg-background">
+      <section className="py-xl px-margin-mobile md:px-margin-desktop bg-surface-white dark:bg-background">
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-center mb-lg">
             <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">سيارات... على السريع</h2>
-            <Link className="text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/browse">عرض الكل</Link>
+            <Link className="inline-flex items-center min-h-11 text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/browse">عرض الكل</Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-sm md:gap-md">
             {urgentCars.map((car, idx) => (
               <CarCard key={car.id ?? idx} car={car} urgent={car.tags.includes('عاجل')} />
             ))}
@@ -255,7 +255,7 @@ export default function HomePage() {
               <Icon name="verified_user" className="text-[24px]" />
               <p className="font-body-md text-body-md font-medium">اطلب فحص أي سيارة في ورشة معتمدة قبل الشراء</p>
             </div>
-            <Link to="/inspection" className="shrink-0 bg-secondary dark:bg-blue-600 text-on-secondary dark:text-white px-sm py-1 rounded-lg font-label-lg text-label-lg hover:bg-secondary/90 dark:hover:bg-blue-700 transition-all">اعرف المزيد</Link>
+            <Link to="/inspection" className="shrink-0 bg-secondary dark:bg-blue-600 text-on-secondary dark:text-white inline-flex items-center min-h-11 px-sm py-1 rounded-lg font-label-lg text-label-lg hover:bg-secondary/90 dark:hover:bg-blue-700 transition-all">اعرف المزيد</Link>
           </div>
         </div>
       </section>
@@ -277,11 +277,11 @@ export default function HomePage() {
       </section>
 
       {topWorkshops && topWorkshops.length > 0 && (
-      <section className="py-xl px-margin-desktop bg-surface-container-low dark:bg-background">
+      <section className="py-xl px-margin-mobile md:px-margin-desktop bg-surface-container-low dark:bg-background">
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-center mb-lg">
             <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">أبرز ورشات الصيانة</h2>
-            <Link className="text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/workshops">استكشف الورشات</Link>
+            <Link className="inline-flex items-center min-h-11 text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/workshops">استكشف الورشات</Link>
           </div>
           <div className="flex gap-md overflow-x-auto pb-sm no-scrollbar">
             {topWorkshops.map(w => {

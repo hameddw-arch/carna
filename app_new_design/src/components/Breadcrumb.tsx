@@ -32,7 +32,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
         {items.map((item, idx) => (
           <div key={idx} className="flex items-center gap-xs">
             {item.href ? (
-              <Link to={item.href} className="hover:text-primary transition-colors">
+              <Link to={item.href} className="inline-flex items-center min-h-11 hover:text-primary transition-colors">
                 {item.label}
               </Link>
             ) : (

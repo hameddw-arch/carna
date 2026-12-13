@@ -196,3 +196,7 @@
 /* P1-08: floating sell button (mobile). Sits above the install banner when it shows. */
 .sell-fab { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
 body.has-install-prompt .sell-fab { bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }
+/* P1-07: the /browse filter button sits beside the sell button, and both rise above the install banner. */
+.filter-fab { bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+body.has-install-prompt .filter-fab { bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px)); }
+body.filter-sheet-open .sell-fab { display: none; }
