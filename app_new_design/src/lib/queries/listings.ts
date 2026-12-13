@@ -96,7 +96,7 @@ export async function fetchListings(filters: ListingFilters = {}): Promise<{ row
 export async function fetchListing(id: string) {
   const { data, error } = await supabase
     .from('listings')
-    .select(`*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count)`)
+    .select(`*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count, created_at)`)
     .eq('id', id)
     .single()
 
