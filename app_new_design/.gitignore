@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# P1-12: robots.txt is a source file (the sitemap script no longer writes it)
+!public/robots.txt

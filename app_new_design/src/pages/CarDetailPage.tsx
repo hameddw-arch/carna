@@ -17,6 +17,8 @@ import {
   labelOf,
 } from '../lib/listingFields';
 import Icon from '../components/Icon';
+import NotFound from './NotFound';
+import { isMissingRowError } from '../lib/notFound';
 
 export default function CarDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -25,6 +27,7 @@ export default function CarDetailPage() {
   const [listing, setListing] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
   const [activeImg, setActiveImg] = useState(0);
   const [chatLoading, setChatLoading] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
@@ -33,12 +36,14 @@ export default function CarDetailPage() {
   useEffect(() => {
     if (!id) return;
     setLoading(true);
+    setError(null);
+    setMissing(false);
     fetchListing(id)
       .then(data => {
         setListing(data);
         incrementListingViews(id).catch(err => console.warn('View count update failed:', err));
       })
-      .catch(err => setError(err.message))
+      .catch(err => (isMissingRowError(err) ? setMissing(true) : setError(err.message)))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -69,10 +74,12 @@ export default function CarDetailPage() {
     );
   }
 
+  if (missing) return <NotFound />;
+
   if (error || !listing) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background text-on-surface gap-4">
-        <p>السيارة غير موجودة أو حدث خطأ.</p>
+        <p>تعذّر تحميل الإعلان. تحقق من الاتصال وحاول مرة أخرى.</p>
         <button onClick={() => navigate('/browse')} className="bg-primary text-on-primary px-4 py-2 rounded">
           العودة لتصفح السيارات
         </button>

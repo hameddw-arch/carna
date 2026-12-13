@@ -1,0 +1,5 @@
+# P1-12: old paths that search engines or shared links may still hold.
+/listing/:id   /car/:id        301
+/services/:id  /workshop/:id   301
+/packages      /plans          301
+/services      /workshops      301
