@@ -87,6 +87,8 @@ export function readMarketFields(fd: FormData) {
   const ownersRaw = fd.get('owners_count');
   const owners = typeof ownersRaw === 'string' && ownersRaw.trim() !== '' ? Number(ownersRaw) : NaN;
   return {
+    condition: codeOrNull(CONDITION_LABELS, fd.get('condition')),
+    body_type: codeOrNull(BODY_TYPE_LABELS, fd.get('body_type')),
     customs_status: codeOrNull(CUSTOMS_STATUS_LABELS, fd.get('customs_status')),
     plate_type: plate,
     plate_governorate: plate && plate !== 'none' ? textOrNull(fd.get('plate_governorate'), 60) : null,

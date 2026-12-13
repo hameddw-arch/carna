@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import CarSearchBox from './CarSearchBox';
 import { useAuth } from '../contexts/AuthContext';
 import { useState, useEffect } from 'react';
 import logoDark from '../assets/carna logo.svg';
@@ -73,6 +74,7 @@ export default function Header() {
           <Link className={linkClass('/workshops')} to="/workshops">الورشات</Link>
           <Link className={linkClass('/about')} to="/about">حول كارنا</Link>
         </nav>
+        <CarSearchBox className="hidden lg:block w-64 xl:w-80" />
         <div className="flex items-center gap-sm ml-auto">
           {/* Dark Mode Toggle */}
           <button
@@ -126,6 +128,7 @@ export default function Header() {
       {isMobileMenuOpen && (
         <div className="md:hidden absolute top-16 left-0 right-0 bg-surface-white dark:bg-background border-b border-border-light dark:border-border-light shadow-lg">
           <nav className="flex flex-col p-md gap-4">
+            <CarSearchBox onSearch={() => setIsMobileMenuOpen(false)} />
             <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/')} to="/">السيارات</Link>
             <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/workshops')} to="/workshops">الورشات</Link>
             <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/about')} to="/about">حول كارنا</Link>

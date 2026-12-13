@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { ListingRow } from '../../types';
 import {
   ACCIDENT_HISTORY_LABELS,
+  BODY_TYPE_LABELS,
+  CONDITION_LABELS,
   CUSTOMS_STATUS_LABELS,
   PAINTABLE_PARTS,
   PAINT_STATUS_LABELS,
@@ -39,6 +41,18 @@ export default function MarketFields({ initial, governorates }: MarketFieldsProp
   return (
     <div className="flex flex-col gap-md">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
+        <div className="flex flex-col gap-xs">
+          <label htmlFor="mf-condition" className={labelClass}>الحالة</label>
+          <select id="mf-condition" name="condition" defaultValue={initial?.condition ?? ''} className={inputClass}>
+            <Options labels={CONDITION_LABELS} />
+          </select>
+        </div>
+        <div className="flex flex-col gap-xs">
+          <label htmlFor="mf-body" className={labelClass}>الفئة (نوع الهيكل)</label>
+          <select id="mf-body" name="body_type" defaultValue={initial?.body_type ?? ''} className={inputClass}>
+            <Options labels={BODY_TYPE_LABELS} />
+          </select>
+        </div>
         <div className="flex flex-col gap-xs">
           <label htmlFor="mf-customs" className={labelClass}>وضع الجمارك</label>
           <select id="mf-customs" name="customs_status" defaultValue={initial?.customs_status ?? ''} className={inputClass}>

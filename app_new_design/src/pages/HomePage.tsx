@@ -1,14 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import CarCard from '../components/CarCard';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
-import { fetchListings, fetchGovernorates } from '../lib/queries/index';
+import { fetchListings, fetchGovernorates, fetchDistinctMakes, fetchDistinctModels } from '../lib/queries/index';
+import CarFilters from '../components/CarFilters';
+import BodyTypeGrid from '../components/BodyTypeGrid';
+import { paramsFromFilters } from '../lib/listingSearch';
 import { usePageView } from '../hooks/useAnalytics';
 import SEO from '../components/SEO';
 import { organizationSchema, websiteSchema } from '../lib/schemas';
 
 export default function HomePage() {
   usePageView('/');
+  const navigate = useNavigate();
 
   const [dbGovernorates, setDbGovernorates] = useState<string[]>([]);
   const brands = [
@@ -24,66 +28,45 @@ export default function HomePage() {
     { name: 'فورد',     img: '/brands/ford.svg',       color: '#003478' },
   ];
 
+  // null while loading, so the grid can show placeholders instead of "no cars".
+  const [latestCars, setLatestCars] = useState<CarCardData[] | null>(null);
   const [urgentCars, setUrgentCars] = useState<CarCardData[]>([]);
+
+  const [heroMakes, setHeroMakes] = useState<string[]>([]);
+  const [heroModels, setHeroModels] = useState<string[]>([]);
+  const [heroMake, setHeroMake] = useState('');
+  const [heroModel, setHeroModel] = useState('');
+  const [heroCity, setHeroCity] = useState('');
 
   useEffect(() => {
     fetchGovernorates().then(data => {
       setDbGovernorates(data.filter(g => g.is_active).map(g => g.name));
     }).catch(console.error);
+    fetchDistinctMakes().then(setHeroMakes).catch(console.error);
 
-    fetchListings().then(data => {
-      const mapped = data.map(toCarCard);
-      const urgent = mapped.filter(c => c.tags.includes('عاجل')).slice(0, 4);
-      setUrgentCars(urgent.length ? urgent : mapped.slice(0, 4));
-    }).catch(console.error);
+    Promise.all([
+      fetchListings({ pageSize: 12 }),
+      fetchListings({ tag: 'عاجل', pageSize: 4 }),
+    ]).then(([latest, urgent]) => {
+      const mapped = latest.rows.map(toCarCard);
+      setLatestCars(mapped);
+      const urgentMapped = urgent.rows.map(toCarCard);
+      setUrgentCars(urgentMapped.length ? urgentMapped : mapped.slice(0, 4));
+    }).catch(err => { console.error(err); setLatestCars([]); });
   }, []);
 
-  const [heroBrand, setHeroBrand] = useState('اختر الماركة');
-  const [heroModel, setHeroModel] = useState('اختر الموديل');
-  const [heroCity, setHeroCity] = useState('كل المدن');
-  const [heroPrice, setHeroPrice] = useState('كل الأسعار');
-
-  const [sortOrder, setSortOrder] = useState('الأحدث أولاً');
-  const [conditionFilter, setConditionFilter] = useState('الكل');
-  const [locationFilter, setLocationFilter] = useState('كل المحافظات');
-  const [bodyTypeFilter, setBodyTypeFilter] = useState('جميع الفئات');
-  const [yearFilter, setYearFilter] = useState('الكل');
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
-  const [fuelTypeFilter, setFuelTypeFilter] = useState('الكل');
-  const [transmissionFilter, setTransmissionFilter] = useState('الكل');
-
-  const [filteredCars, setFilteredCars] = useState<CarCardData[]>([]);
-
-  const applyFilters = () => {
-    const dbFilters: any = {};
-    if (conditionFilter && conditionFilter !== 'الكل') dbFilters.condition = conditionFilter;
-    if (locationFilter && locationFilter !== 'كل المحافظات') dbFilters.city = locationFilter;
-    if (bodyTypeFilter && bodyTypeFilter !== 'جميع الفئات') dbFilters.body_type = bodyTypeFilter;
-    if (yearFilter && yearFilter !== 'الكل' && yearFilter !== 'أقدم') dbFilters.year = parseInt(yearFilter);
-    if (minPrice) dbFilters.priceMin = parseInt(minPrice);
-    if (maxPrice) dbFilters.priceMax = parseInt(maxPrice);
-    
-    // Apply Hero filters if they are not default
-    if (heroBrand && heroBrand !== 'اختر الماركة') dbFilters.make = heroBrand;
-    if (heroCity && heroCity !== 'كل المدن') dbFilters.city = heroCity;
-
-    fetchListings(dbFilters).then(data => {
-      const mapped = data.map(toCarCard);
-
-      // In-memory sort since supabase query doesn't handle all complex sorts directly yet
-      if (sortOrder === 'السعر: من الأقل للأعلى') {
-        mapped.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
-      } else if (sortOrder === 'السعر: من الأعلى للأقل') {
-        mapped.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
-      }
-      setFilteredCars(mapped);
-    }).catch(console.error);
-  };
-
   useEffect(() => {
-    applyFilters();
-  }, [sortOrder, bodyTypeFilter, heroBrand]); // Automatically re-fetch on quick filters
+    if (!heroMake) { setHeroModels([]); return; }
+    let alive = true;
+    fetchDistinctModels(heroMake).then(m => { if (alive) setHeroModels(m); }).catch(console.error);
+    return () => { alive = false; };
+  }, [heroMake]);
+
+  const searchFromHero = (e: React.FormEvent) => {
+    e.preventDefault();
+    const qs = paramsFromFilters({ make: heroMake || undefined, model: heroModel || undefined, city: heroCity || undefined }).toString();
+    navigate(qs ? `/browse?${qs}` : '/browse');
+  };
 
 
   return (
@@ -113,43 +96,35 @@ export default function HomePage() {
             كارنا... والكار كارنا <br />
             <span className="text-accent-yellow drop-shadow-md">وجهتك الأولى للسيارات والورشات</span>
           </h1>
-          <div className="w-full max-w-4xl bg-surface-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 p-md grid grid-cols-1 md:grid-cols-5 gap-sm items-end mt-2">
-            <div className="flex flex-col gap-xs text-right">
-              <label className="font-label-sm text-label-sm text-text-muted">الماركة</label>
-              <select value={heroBrand} onChange={e => setHeroBrand(e.target.value)} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow">
-                <option>اختر الماركة</option>
-                <option>تويوتا</option>
-                <option>مرسيدس</option>
-                <option>نيسان</option>
-                <option>هيونداي</option>
-                <option>كيا</option>
+          <form
+            onSubmit={searchFromHero}
+            className="w-full max-w-4xl bg-surface-white/95 dark:bg-surface/95 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 p-md grid grid-cols-1 md:grid-cols-4 gap-sm items-end mt-2"
+          >
+            <div className="flex flex-col gap-xs text-start">
+              <label htmlFor="hero-make" className="font-label-sm text-label-sm text-text-muted">الماركة</label>
+              <select id="hero-make" value={heroMake} onChange={e => { setHeroMake(e.target.value); setHeroModel(''); }} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow dark:bg-surface dark:text-on-surface">
+                <option value="">كل الماركات</option>
+                {heroMakes.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
             </div>
-            <div className="flex flex-col gap-xs text-right">
-              <label className="font-label-sm text-label-sm text-text-muted">الموديل</label>
-              <select value={heroModel} onChange={e => setHeroModel(e.target.value)} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow">
-                <option>اختر الموديل</option>
+            <div className="flex flex-col gap-xs text-start">
+              <label htmlFor="hero-model" className="font-label-sm text-label-sm text-text-muted">الموديل</label>
+              <select id="hero-model" value={heroModel} onChange={e => setHeroModel(e.target.value)} disabled={!heroMake} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow disabled:opacity-50 dark:bg-surface dark:text-on-surface">
+                <option value="">{heroMake ? 'كل الموديلات' : 'اختر الماركة أولاً'}</option>
+                {heroModels.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
             </div>
-            <div className="flex flex-col gap-xs text-right">
-              <label className="font-label-sm text-label-sm text-text-muted">المدينة</label>
-              <select value={heroCity} onChange={e => setHeroCity(e.target.value)} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow">
-                <option>كل المدن</option>
+            <div className="flex flex-col gap-xs text-start">
+              <label htmlFor="hero-city" className="font-label-sm text-label-sm text-text-muted">المحافظة</label>
+              <select id="hero-city" value={heroCity} onChange={e => setHeroCity(e.target.value)} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow dark:bg-surface dark:text-on-surface">
+                <option value="">كل المحافظات</option>
                 {dbGovernorates.map(gov => <option key={gov} value={gov}>{gov}</option>)}
               </select>
             </div>
-            <div className="flex flex-col gap-xs text-right">
-              <label className="font-label-sm text-label-sm text-text-muted">السعر</label>
-              <select value={heroPrice} onChange={e => setHeroPrice(e.target.value)} className="border-border-light rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow">
-                <option>كل الأسعار</option>
-              </select>
-            </div>
-            <button 
-               onClick={() => { applyFilters(); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }}
-               className="bg-accent-yellow text-text-primary h-[42px] rounded-lg font-headline-sm text-headline-sm hover:brightness-95 transition-all">
+            <button type="submit" className="bg-accent-yellow text-text-primary h-[42px] rounded-lg font-headline-sm text-headline-sm hover:brightness-95 transition-all">
               ابحث
             </button>
-          </div>
+          </form>
         </div>
       </section>
 
@@ -160,203 +135,71 @@ export default function HomePage() {
               <div className="font-label-lg text-label-lg text-primary dark:text-yellow-400 mb-1">ابحث بالماركة</div>
               <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">كل الماركات، مكان واحد</h2>
             </div>
-            <button
-              onClick={() => { setHeroBrand('اختر الماركة'); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }}
+            <Link
+              to="/browse"
               className="flex items-center gap-1 font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors">
-              كل الماركات <span className="material-symbols-outlined text-[16px]" style={{ transform: 'rotate(180deg)' }}>chevron_right</span>
-            </button>
+              كل الماركات <span className="material-symbols-outlined text-[16px] rtl:rotate-180">chevron_right</span>
+            </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-sm">
-            {brands.map((b, i) => {
-              const active = heroBrand === b.name;
-              return (
-                <div 
-                  key={i} 
-                  onClick={() => { setHeroBrand(b.name); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }}
-                  className={`border rounded-2xl p-sm cursor-pointer text-center transition-all flex flex-col items-center justify-center gap-xs
-                    ${active ? 'text-white shadow-md' : 'bg-surface-white border-border-light text-text-primary hover:shadow-sm'}`}
-                  style={{
-                    backgroundColor: active ? b.color : undefined,
-                    borderColor: active ? b.color : undefined,
-                    boxShadow: active ? `0 6px 18px ${b.color}55` : undefined
-                  }}
+          <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-sm">
+            {brands.map(b => (
+              <Link
+                key={b.name}
+                to={`/browse?make=${encodeURIComponent(b.name)}`}
+                className="border rounded-2xl p-sm text-center transition-all flex flex-col items-center justify-center gap-xs bg-surface-white dark:bg-surface border-border-light text-text-primary dark:text-on-surface hover:shadow-sm"
+              >
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center p-2 mb-1"
+                  style={{ backgroundColor: b.color }}
                 >
-                  <div 
-                    className="w-12 h-12 rounded-xl flex items-center justify-center p-2 mb-1 transition-colors"
-                    style={{ backgroundColor: active ? 'rgba(255,255,255,0.18)' : b.color }}
-                  >
-                    <img className="w-full h-full object-contain" style={{ filter: 'brightness(0) invert(1)' }} alt={b.name} src={b.img} />
-                  </div>
-                  <span className="font-label-lg text-label-lg font-bold">{b.name}</span>
+                  <img className="w-full h-full object-contain" style={{ filter: 'brightness(0) invert(1)' }} alt="" src={b.img} />
                 </div>
-              );
-            })}
+                <span className="font-label-lg text-label-lg font-bold">{b.name}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="py-xl px-margin-desktop bg-surface-white dark:bg-background border-b border-border-light dark:border-border-light">
+      <section className="py-xl px-margin-mobile md:px-margin-desktop bg-surface-white dark:bg-background border-b border-border-light">
         <div className="max-w-container-max mx-auto">
-          <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-lg text-right">تصفح حسب نوع الهيكل</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-md">
-            {/* Sedan */}
-            <div onClick={() => { setBodyTypeFilter('سيدان'); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-xl p-md flex flex-col items-center justify-center gap-sm cursor-pointer hover:border-accent-yellow dark:hover:border-yellow-400 transition-all group">
-              <img alt="سيدان" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRe7Pmv-uausgCO9nVynpcVDrV1nvpTH9hX9k_Zlxkm3etuHtRPblF3Ne-3MpVf-rRsbGSj-uk8jdArl1JFPsEV_SdqL2nzQdf7DbXz68Xh7-x-GQ2jE9C1TdlU84D-iNF3RNeKFNT1aUsfCPcro4QByXeTaXiuakagbby-NoU1oeF1kUqQStZWoUKJCY0MgJ464tAVRK7G8098f9E7HbWOCnwRyH5vxPCJT0QfHBKgxvdiDAB6ZOBjaLzaZZWLK4-7LPy9OYPNMvE" />
-              <span className="font-label-lg text-label-lg text-text-primary dark:text-on-surface">سيدان</span>
-            </div>
-            {/* SUV */}
-            <div onClick={() => { setBodyTypeFilter('دفع رباعي (SUV)'); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-xl p-md flex flex-col items-center justify-center gap-sm cursor-pointer hover:border-accent-yellow dark:hover:border-yellow-400 transition-all group">
-              <img alt="دفع رباعي" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDzLB_DdIsV0yI_jPKOOtDdHqr_4j6Qa0wgDZub-ZlXgruuS671MMfQBw2d6XLriTwavvJ2cpnJaO7JT6_N13vNq8Zk4kXdmo_WAQ-cQAmAHf4dBoKptevCpsUGiTOVVYZJEYTdfV2we_7AGGhrOVWQT3O4avebPt0UTenQL7J9_6aPUeOPh8PG5DLQtjN_EtPgcf2CX-fc9seJrkhAzVFdpv6doNulUF3EHHb5vgtdmhXo07eNUrYmFgglmJP7FCAIYfLSzbNFim1" />
-              <span className="font-label-lg text-label-lg text-text-primary dark:text-on-surface">دفع رباعي (SUV)</span>
-            </div>
-            {/* Pickup */}
-            <div onClick={() => { setBodyTypeFilter('بيك أب'); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-xl p-md flex flex-col items-center justify-center gap-sm cursor-pointer hover:border-accent-yellow dark:hover:border-yellow-400 transition-all group">
-              <img alt="بيكاب" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGXnaoi4LIdN540d-TrpwWf66L88-rmqZJSeAnuiTI3CekFwH5NFxk0s75eidTygb-yDhxS6gB9O_xsj4OKu8FI7-JJTY1kKc3llDaSP3Lb8AP40nIEZ0mr_iz0Y1DBejXUj8IxA2VVf5xQRSzlXgYPVE42hU1simn8QJjwtEyD0-9URZiL3tMlod6fLnqV7vZpfyCaZY3zK6Jkv3e7krHWchbPsQ2os8EdQOL68hlUywhTbjg-yPRaOeVXQnXinjNyMga954JS_w1" />
-              <span className="font-label-lg text-label-lg text-text-primary dark:text-on-surface">بيكاب</span>
-            </div>
-            {/* Van */}
-            <div onClick={() => { setBodyTypeFilter('فان'); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-xl p-md flex flex-col items-center justify-center gap-sm cursor-pointer hover:border-accent-yellow dark:hover:border-yellow-400 transition-all group">
-              <img alt="فان" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPEsE-Jv_FTcfRGnLoipy2y16ya_75NJIMHMR7KuXCXRpOFjvKVFp3jg2OfrsUFG1hiGOkQTPekyjID7DEQK0Ni1nZle-LW4ZAv0ixhV-mrB6UyVar5RBstj9RNeMDCT3ke12X-RBaqKIC3HtAIzU8V_bBPTw6JZ4Fv_2eLNRmddQHeVD9fMmyI5Al_PjQqonXS8UmJuXLM7UAeeo1l3Ujao2r-TJcQ8-oMnE-rUjQTDEi3qKtReEV61lYvEEvXlI8vUa9ekpe6D1C" />
-              <span className="font-label-lg text-label-lg text-text-primary dark:text-on-surface">فان</span>
-            </div>
-            {/* Hatchback */}
-            <div onClick={() => { setBodyTypeFilter('هاتشباك'); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-xl p-md flex flex-col items-center justify-center gap-sm cursor-pointer hover:border-accent-yellow dark:hover:border-yellow-400 transition-all group">
-              <img alt="هاتشباك" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADf9kt3gs-aOWpfXuu2cu58dcr4RRVanPtUv0MW6BODK2oMdODxRUzCwbmEb2g5yVuuEpsKz3_9fMNF03NQwsfDzK2pNIYrR1yadmfWP3TU-Dlsf2G-WRmwnysGutoUH0TtLy31n8XwQZyRvX8tpKc_-QQlC2EgprtfiYzyKKZiFDWwGfBg9JrTkd5zNPUXgmaZDSnw6ZIYwxnpooOC72X5zR4eQTO7Z00AAw34sVUhHsZFaruGfK-cTkKLloLaAa5qBaaRO9EVJ3V" />
-              <span className="font-label-lg text-label-lg text-text-primary dark:text-on-surface">هاتشباك</span>
-            </div>
-            {/* Coupe */}
-            <div onClick={() => { setBodyTypeFilter('كوبيه'); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-xl p-md flex flex-col items-center justify-center gap-sm cursor-pointer hover:border-accent-yellow dark:hover:border-yellow-400 transition-all group">
-              <img alt="كوبيه" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXNLZep3ROC_TvWHwtiv2q6fpj7icKPRMXlrUcSmPMpqE3tNXHLKofju06UVkSXkfpre-YeaMToUzfHHVdfA7TiAiyuQu7NpEBT-w9jvQYGan97-G1f_lCtlMBY6IGl6jWr2Qpls2iSzinBGSNWEk_EMMi7oxPYVmYJtrWp7WwK_Kf7r6CxBWUX-oxPjAFUG54rumex8IBpGY4YPO8juTvmUwyxip2ZnkE9tTZzAtm8uQa2Y8To3b0Bec9sxQgOijPKzSfpapQvFCC" />
-              <span className="font-label-lg text-label-lg text-text-primary dark:text-on-surface">كوبيه</span>
-            </div>
-          </div>
+          <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-lg text-start">تصفح حسب نوع الهيكل</h2>
+          <BodyTypeGrid />
         </div>
       </section>
 
-      <section id="all-cars-section" className="py-xl px-margin-desktop bg-surface-container-low dark:bg-background">
+      <section id="all-cars-section" className="py-xl px-margin-mobile md:px-margin-desktop bg-surface-container-low dark:bg-background">
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-center mb-lg">
-            <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">جميع السيارات المعروضة</h2>
-            <div className="flex items-center gap-xs font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">
-              <span className="">ترتيب حسب:</span>
-              <select value={sortOrder} onChange={e => setSortOrder(e.target.value)} className="bg-transparent dark:bg-surface border-none dark:border-border-light dark:text-yellow-400 focus:ring-0 font-bold text-primary dark:text-yellow-400">
-                <option>الأحدث أولاً</option>
-                <option>السعر: من الأقل للأعلى</option>
-                <option>السعر: من الأعلى للأقل</option>
-              </select>
-            </div>
+            <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">أحدث السيارات المعروضة</h2>
+            <Link className="text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/browse">عرض الكل</Link>
           </div>
-          <div className="flex flex-col md:flex-row-reverse gap-lg">
-            {/* Sidebar Filters (Right) */}
+          <div className="flex flex-col md:flex-row gap-lg">
             <aside className="w-full md:w-1/4 flex flex-col gap-sm">
-              <div className="bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-xl p-md">
-                <h3 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-md">الفلاتر</h3>
-                <div className="space-y-md">
-                  <div className="flex flex-col gap-xs">
-                    <label className="font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant">حالة السيارة</label>
-                    <div className="flex gap-xs">
-                      <button onClick={() => setConditionFilter('الكل')} className={`flex-1 py-2 rounded-lg font-label-lg transition-colors ${conditionFilter === 'الكل' ? 'border border-primary dark:border-yellow-400 bg-primary-container/10 dark:bg-yellow-400/20 text-primary dark:text-yellow-400' : 'border border-border-light dark:border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400'}`}>الكل</button>
-                      <button onClick={() => setConditionFilter('جديد')} className={`flex-1 py-2 rounded-lg font-label-lg transition-colors ${conditionFilter === 'جديد' ? 'border border-primary dark:border-yellow-400 bg-primary-container/10 dark:bg-yellow-400/20 text-primary dark:text-yellow-400' : 'border border-border-light dark:border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400'}`}>جديد</button>
-                      <button onClick={() => setConditionFilter('مستعمل')} className={`flex-1 py-2 rounded-lg font-label-lg transition-colors ${conditionFilter === 'مستعمل' ? 'border border-primary dark:border-yellow-400 bg-primary-container/10 dark:bg-yellow-400/20 text-primary dark:text-yellow-400' : 'border border-border-light dark:border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400'}`}>مستعمل</button>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-xs text-right">
-                    <label className="font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant">المحافظة</label>
-                    <select value={locationFilter} onChange={e => setLocationFilter(e.target.value)} className="border-border-light dark:border-border-light dark:bg-surface-white dark:text-on-surface rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow dark:focus:ring-yellow-400">
-                      <option>كل المحافظات</option>
-                      {dbGovernorates.map(gov => <option key={gov} value={gov}>{gov}</option>)}
-                    </select>
-                  </div>
-                  <div className="flex flex-col gap-xs text-right">
-                    <label className="font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant">الفئة</label>
-                    <select value={bodyTypeFilter} onChange={e => setBodyTypeFilter(e.target.value)} className="border-border-light dark:border-border-light dark:bg-surface-white dark:text-on-surface rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow dark:focus:ring-yellow-400">
-                      <option>جميع الفئات</option>
-                      <option>سيدان</option>
-                      <option>دفع رباعي (SUV)</option>
-                      <option>بيك أب</option>
-                      <option>هاتشباك</option>
-                      <option>كوبيه</option>
-                      <option>فان</option>
-                    </select>
-                  </div>
-                  <div className="flex flex-col gap-xs text-right">
-                    <label className="font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant">سنة الصنع</label>
-                    <select value={yearFilter} onChange={e => setYearFilter(e.target.value)} className="border-border-light dark:border-border-light dark:bg-surface-white dark:text-on-surface rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow dark:focus:ring-yellow-400">
-                      <option>الكل</option>
-                      <option>2024</option>
-                      <option>2023</option>
-                      <option>2022</option>
-                      <option>2021</option>
-                      <option>2020</option>
-                      <option>2019</option>
-                      <option>أقدم</option>
-                    </select>
-                  </div>
-                  <div className="flex flex-col gap-xs text-right">
-                    <label className="font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant">السعر</label>
-                    <div className="flex gap-xs">
-                      <input value={minPrice} onChange={e => setMinPrice(e.target.value)} className="w-1/2 border-border-light dark:border-border-light dark:bg-surface-white dark:text-on-surface rounded-lg font-body-md text-body-md focus:ring-accent-yellow dark:focus:ring-yellow-400" placeholder="من" type="number" />
-                      <input value={maxPrice} onChange={e => setMaxPrice(e.target.value)} className="w-1/2 border-border-light dark:border-border-light dark:bg-surface-white dark:text-on-surface rounded-lg font-body-md text-body-md focus:ring-accent-yellow dark:focus:ring-yellow-400" placeholder="إلى" type="number" />
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-xs text-right">
-                    <label className="font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant">نوع الوقود</label>
-                    <select value={fuelTypeFilter} onChange={e => setFuelTypeFilter(e.target.value)} className="border-border-light dark:border-border-light dark:bg-surface-white dark:text-on-surface rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow dark:focus:ring-yellow-400">
-                      <option>الكل</option>
-                      <option>بنزين</option>
-                      <option>ديزل</option>
-                      <option>كهرباء</option>
-                      <option>هجين (Hybrid)</option>
-                    </select>
-                  </div>
-                  <div className="flex flex-col gap-xs text-right">
-                    <label className="font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant">ناقل الحركة</label>
-                    <select value={transmissionFilter} onChange={e => setTransmissionFilter(e.target.value)} className="border-border-light dark:border-border-light dark:bg-surface-white dark:text-on-surface rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow dark:focus:ring-yellow-400">
-                      <option>الكل</option>
-                      <option>أوتوماتيك</option>
-                      <option>يدوي (عادي)</option>
-                    </select>
-                  </div>
-                  <button onClick={() => { applyFilters(); document.getElementById('all-cars-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="w-full bg-primary dark:bg-yellow-500 text-on-primary dark:text-black py-sm rounded-lg font-label-lg mt-md hover:brightness-110 dark:hover:brightness-90 transition-all">تطبيق الفلاتر</button>
-                </div>
-              </div>
+              <CarFilters governorates={dbGovernorates} />
             </aside>
-            {/* Main Grid (Left) */}
             <main className="w-full md:w-3/4">
-              {filteredCars.length > 0 ? (
+              {latestCars === null ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md" aria-busy="true">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <div key={i} className="h-72 rounded-xl bg-surface-white dark:bg-surface border border-border-light animate-pulse" />
+                  ))}
+                </div>
+              ) : latestCars.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
-                  {filteredCars.map((car, idx) => (
-                    <CarCard key={idx} car={car} />
+                  {latestCars.map(car => (
+                    <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} />
                   ))}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-lg py-xl px-md h-full">
-                  <span className="material-symbols-outlined text-[64px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm">search_off</span>
-                  <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">لا توجد سيارات مطابقة</h3>
-                  <p className="font-body-md text-body-md text-text-muted dark:text-on-surface-variant text-center max-w-[384px] mb-md">
-                    حاول تغيير خيارات الفلترة أو التوسّع في نطاق البحث لرؤية المزيد من النتائج.
-                  </p>
-                  <button 
-                    onClick={() => {
-                      setConditionFilter('الكل');
-                      setLocationFilter('كل المحافظات');
-                      setBodyTypeFilter('جميع الفئات');
-                      setYearFilter('الكل');
-                      setMinPrice('');
-                      setMaxPrice('');
-                      setFuelTypeFilter('الكل');
-                      setTransmissionFilter('الكل');
-                      setHeroBrand('اختر الماركة');
-                      setHeroCity('كل المدن');
-                      setTimeout(applyFilters, 0); // Apply after state updates
-                    }}
-                    className="bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-lg py-xs rounded-lg font-label-lg hover:bg-inverse-primary dark:hover:brightness-90 transition-all">
-                    مسح جميع الفلاتر
-                  </button>
+                <div className="flex flex-col items-center justify-center bg-surface-white dark:bg-surface border border-border-light rounded-lg py-xl px-md h-full">
+                  <span className="material-symbols-outlined text-[64px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm">directions_car</span>
+                  <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">لا توجد سيارات معروضة بعد</h3>
+                  <Link to="/post-ad" className="bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-lg py-xs rounded-lg font-label-lg mt-sm">أضف سيارتك</Link>
                 </div>
               )}
               <div className="mt-xl flex justify-center">
-                <Link to="/browse" className="px-xl py-sm border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-yellow-400/10 transition-all">مشاهدة المزيد من السيارات</Link>
+                <Link to="/browse" className="px-xl py-sm border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-yellow-500/10 transition-all">مشاهدة المزيد من السيارات</Link>
               </div>
             </main>
           </div>

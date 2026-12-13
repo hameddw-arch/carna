@@ -191,6 +191,10 @@ export default function PostAdPage() {
                       <input required className="hidden" name="fuel" type="radio" value="كهرباء" />
                       <span className="font-body-md text-body-md">كهرباء</span>
                     </label>
+                    <label className="flex-1 flex items-center justify-center gap-xs border border-border-light p-sm rounded-lg cursor-pointer hover:bg-surface-container transition-all has-[:checked]:bg-surface-container has-[:checked]:border-accent-yellow text-text-muted has-[:checked]:text-primary">
+                      <input required className="hidden" name="fuel" type="radio" value="غاز" />
+                      <span className="font-body-md text-body-md">غاز</span>
+                    </label>
                   </div>
                 </div>
                 <div className="flex flex-col gap-xs">

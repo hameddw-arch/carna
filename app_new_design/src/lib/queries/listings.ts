@@ -1,54 +1,96 @@
 import { supabase } from '../supabase'
 import { PLACEHOLDER } from './utils'
-import type { ListingRow } from '../../types'
+import type { BodyType, CarCondition, CustomsStatus, ListingRow, SellerType } from '../../types'
+import type { Currency } from '../format'
 
 export const LISTING_SELECT = `*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count)`
 
-export async function fetchListings(filters?: {
+export type ListingSort = 'newest' | 'price_asc' | 'price_desc'
+
+/** Every filter the car search understands. All optional; empty means "any". */
+export interface ListingFilters {
+  q?: string
   city?: string
   make?: string
+  model?: string
   yearFrom?: number
   yearTo?: number
   priceFrom?: number
   priceTo?: number
+  currency?: Currency
+  kmMax?: number
+  fuel?: string
+  transmission?: string
+  bodyType?: BodyType
+  condition?: CarCondition
+  customsStatus?: CustomsStatus
+  sellerType?: SellerType
   tag?: string
-  sellerType?: 'individual' | 'dealer'
-  offset?: number
-  limit?: number
-}) {
-  const offset = filters?.offset ?? 0
-  const limit = filters?.limit ?? 12
+  sort?: ListingSort
+  page?: number
+  pageSize?: number
+}
+
+export const LISTINGS_PAGE_SIZE = 24
+
+/** Strips the characters PostgREST uses as syntax inside or()/ilike, so free text can't break the filter. */
+function sanitizeSearch(q: string) {
+  return q.replace(/[%_,()*:\\."']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)
+}
+
+/** Active listings matching the filters, one page at a time, with the total count. */
+export async function fetchListings(filters: ListingFilters = {}): Promise<{ rows: ListingRow[]; total: number }> {
+  const pageSize = Math.min(Math.max(filters.pageSize ?? LISTINGS_PAGE_SIZE, 1), 60)
+  const page = Math.max(filters.page ?? 1, 1)
+  // A tag filter needs an inner join so listings without that tag drop out (not just their tag rows).
+  const select = filters.tag ? LISTING_SELECT.replace('listing_tags(tag)', 'listing_tags!inner(tag)') : LISTING_SELECT
+
+  const build = (head: boolean) => {
   let query = supabase
     .from('listings')
-    .select(`*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count)`)
+    .select(select, { count: 'exact', head })
     .eq('status', 'active')
-    .order('created_at', { ascending: false })
 
-  if (filters?.city) query = query.eq('city', filters.city)
-  if (filters?.make) query = query.eq('make', filters.make)
-  if (filters?.yearFrom) query = query.gte('year', filters.yearFrom)
-  if (filters?.yearTo) query = query.lte('year', filters.yearTo)
-  if (filters?.priceFrom) query = query.gte('price', filters.priceFrom)
-  if (filters?.priceTo) query = query.lte('price', filters.priceTo)
-  if (filters?.sellerType) query = query.eq('seller_type', filters.sellerType)
-  if (filters?.tag) {
-    query = query.filter('listing_tags.tag', 'eq', filters.tag)
+  const q = filters.q ? sanitizeSearch(filters.q) : ''
+  if (q) {
+    const like = `%${q}%`
+    query = query.or(`title.ilike.${like},make.ilike.${like},model.ilike.${like},city.ilike.${like}`)
+  }
+  if (filters.city) query = query.eq('city', filters.city)
+  if (filters.make) query = query.eq('make', filters.make)
+  if (filters.model) query = query.eq('model', filters.model)
+  if (filters.yearFrom) query = query.gte('year', filters.yearFrom)
+  if (filters.yearTo) query = query.lte('year', filters.yearTo)
+  if (filters.currency) query = query.eq('price_currency', filters.currency)
+  if (filters.priceFrom) query = query.gte('price', filters.priceFrom)
+  if (filters.priceTo) query = query.lte('price', filters.priceTo)
+  if (filters.kmMax) query = query.lte('km', filters.kmMax)
+  if (filters.fuel) query = query.eq('fuel', filters.fuel)
+  if (filters.transmission) query = query.eq('transmission', filters.transmission)
+  if (filters.bodyType) query = query.eq('body_type', filters.bodyType)
+  if (filters.condition) query = query.eq('condition', filters.condition)
+  if (filters.customsStatus) query = query.eq('customs_status', filters.customsStatus)
+  if (filters.sellerType) query = query.eq('seller_type', filters.sellerType)
+  if (filters.tag) query = query.eq('listing_tags.tag', filters.tag)
+
+  // Price sorts compare raw numbers; without a currency filter USD and SYP prices mix (see DECISIONS.md).
+  if (filters.sort === 'price_asc') query = query.order('price', { ascending: true, nullsFirst: false })
+  else if (filters.sort === 'price_desc') query = query.order('price', { ascending: false, nullsFirst: false })
+  return query.order('created_at', { ascending: false })
   }
 
-  query = query.range(offset, offset + limit - 1)
-
-  const { data, error } = await query
-  if (error) throw error
-
-  return (data ?? []).map(l => ({
-    ...l,
-    image: l.listing_images?.[0]?.url ?? PLACEHOLDER,
-    imageCount: l.listing_images?.length ?? 0,
-    tags: l.listing_tags?.map((t: { tag: string }) => t.tag) ?? [],
-    hours: Math.floor((Date.now() - new Date(l.created_at).getTime()) / 3600000),
-    sellerRating: l.users?.rating ?? null,
-    sellerRatingCount: l.users?.rating_count ?? 0,
-  }))
+  const from = (page - 1) * pageSize
+  const { data, count, error } = await build(false).range(from, from + pageSize - 1)
+  if (error) {
+    // A page past the end (an old link, or listings sold since) means no rows, not a failure.
+    if (error.code === 'PGRST103') {
+      const { count: total, error: countError } = await build(true)
+      if (countError) throw countError
+      return { rows: [], total: total ?? 0 }
+    }
+    throw error
+  }
+  return { rows: (data ?? []) as unknown as ListingRow[], total: count ?? 0 }
 }
 
 export async function fetchListing(id: string) {
@@ -173,15 +215,40 @@ export async function fetchUserListings(userId: string, offset = 0, limit = 10, 
   return { listings, count: count ?? 0 }
 }
 
-export async function fetchDistinctMakes() {
+/** Makes of active listings, most listed first. */
+export async function fetchDistinctMakes(): Promise<string[]> {
   const { data } = await supabase
     .from('listings')
     .select('make')
     .eq('status', 'active')
     .not('make', 'is', null)
+    .limit(5000)
 
-  const unique = [...new Set((data ?? []).map(r => r.make as string))].filter(Boolean)
-  return unique.slice(0, 8)
+  const counts = new Map<string, number>()
+  for (const r of data ?? []) {
+    const make = (r.make as string | null)?.trim()
+    if (make) counts.set(make, (counts.get(make) ?? 0) + 1)
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ar')).map(([m]) => m)
+}
+
+/** Models of active listings for one make, most listed first. */
+export async function fetchDistinctModels(make: string): Promise<string[]> {
+  if (!make) return []
+  const { data } = await supabase
+    .from('listings')
+    .select('model')
+    .eq('status', 'active')
+    .eq('make', make)
+    .not('model', 'is', null)
+    .limit(5000)
+
+  const counts = new Map<string, number>()
+  for (const r of data ?? []) {
+    const model = (r.model as string | null)?.trim()
+    if (model) counts.set(model, (counts.get(model) ?? 0) + 1)
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ar')).map(([m]) => m)
 }
 
 export async function insertListing(listingData: any) {

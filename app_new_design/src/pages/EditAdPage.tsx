@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import ImageUploader from '../components/ImageUploader';
+import { FUEL_OPTIONS } from '../lib/listingSearch';
 import PriceField from '../components/listing/PriceField';
 import MarketFields from '../components/listing/MarketFields';
 import { readMarketFields } from '../lib/listingFields';
@@ -197,7 +198,7 @@ export default function EditAdPage() {
                   <div className="flex flex-col gap-xs">
                     <label className="font-label-lg text-label-lg text-on-surface-variant">نوع الوقود</label>
                     <div className="flex flex-wrap gap-sm">
-                      {['بنزين', 'ديزل', 'هجين', 'كهرباء'].map(fuelType => (
+                      {FUEL_OPTIONS.map(fuelType => (
                         <label key={fuelType} className="flex-1 flex items-center justify-center gap-xs border border-border-light p-sm rounded-lg cursor-pointer hover:bg-surface-container transition-all has-[:checked]:bg-surface-container has-[:checked]:border-accent-yellow text-text-muted has-[:checked]:text-primary">
                           <input required defaultChecked={listing.fuel === fuelType} className="hidden" name="fuel" type="radio" value={fuelType} />
                           <span className="font-body-md text-body-md">{fuelType}</span>
