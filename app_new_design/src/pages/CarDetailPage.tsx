@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { fetchListing, incrementListingViews, getOrCreateChat } from '../lib/queries/index';
+import { fetchListing, incrementListingViews, startListingChat, chatErrorMessage } from '../lib/queries/index';
 import { useAuth } from '../contexts/AuthContext';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
@@ -26,6 +26,7 @@ export default function CarDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeImg, setActiveImg] = useState(0);
   const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
   const sypPerUsd = useExchangeRate();
 
   useEffect(() => {
@@ -47,11 +48,13 @@ export default function CarDetailPage() {
     }
     if (!listing || user.id === listing.user_id) return;
     setChatLoading(true);
+    setChatError(null);
     try {
-      await getOrCreateChat(user.id, listing.user_id, listing.id);
-      navigate('/messages');
+      const chatId = await startListingChat(listing.id);
+      navigate(`/messages?chat=${chatId}`);
     } catch (err) {
       console.error('Failed to start chat:', err);
+      setChatError(chatErrorMessage(err));
     } finally {
       setChatLoading(false);
     }
@@ -137,7 +140,7 @@ export default function CarDetailPage() {
     "seller": {
       "@type": "Person",
       "name": listing.users?.name || "بائع",
-      "aggregateRating": listing.users?.rating ? {
+      "aggregateRating": listing.users?.rating && (listing.users.rating_count ?? 0) >= 3 ? {
         "@type": "AggregateRating",
         "ratingValue": listing.users.rating,
         "reviewCount": listing.users.rating_count || 0
@@ -247,10 +250,12 @@ export default function CarDetailPage() {
             {/* Main Info Card */}
             <section className="bg-surface-white border border-border-light rounded-lg p-md">
               <div className="flex justify-between items-start mb-sm">
-                <span className="bg-secondary-container text-on-secondary-container px-xs py-1 rounded font-label-sm text-label-sm flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
-                  مفحوصة ومضمونة
-                </span>
+                {listing.inspected_at ? (
+                  <span className="bg-secondary-container text-on-secondary-container px-xs py-1 rounded font-label-sm text-label-sm flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+                    مفحوصة
+                  </span>
+                ) : <span />}
                 <button className="text-text-muted hover:text-error transition-colors flex items-center gap-1 font-label-sm text-label-sm">
                   <span className="material-symbols-outlined text-[18px]">report</span>
                   تبليغ عن الإعلان
@@ -283,6 +288,9 @@ export default function CarDetailPage() {
                 chatLoading={chatLoading}
                 onChat={handleStartChat}
               />
+              {chatError && (
+                <p role="alert" className="mt-sm text-body-sm text-error">{chatError}</p>
+              )}
             </section>
 
             {/* Seller Info */}
@@ -293,7 +301,7 @@ export default function CarDetailPage() {
                   <span className="material-symbols-outlined text-on-surface-variant">person</span>
                 </div>
                 <div>
-                  <p className="font-headline-sm text-headline-sm font-bold">{listing.users?.name || 'بائع غير معروف'}</p>
+                  <p className="font-headline-sm text-headline-sm font-bold">{listing.users?.name || 'مالك خاص'}</p>
                   <span className="bg-surface-variant px-xs py-0.5 rounded font-label-sm text-label-sm">
                     {listing.seller_type === 'dealer' ? 'معرض سيارات' : 'مالك'}
                   </span>

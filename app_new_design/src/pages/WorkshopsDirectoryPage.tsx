@@ -4,6 +4,7 @@ import { fetchServices, fetchGovernorates, fetchPlans, type Plan } from '../lib/
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { localBusinessSchema } from '../lib/schemas';
+import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 
 export default function WorkshopsDirectoryPage() {
   const sliderRef = useRef<HTMLDivElement>(null);
@@ -124,11 +125,18 @@ export default function WorkshopsDirectoryPage() {
                     <span className="material-symbols-outlined text-[18px]">location_on</span>
                     <span className="font-body-sm text-body-sm">{service.city || 'غير محدد'}</span>
                   </div>
-                  <div className="flex items-center gap-xs">
-                    <span className="material-symbols-outlined text-accent-yellow text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="font-label-lg text-label-lg">{service.rating || '4.5'}</span>
-                    <span className="text-tertiary font-body-sm text-body-sm">({service.reviews_count || 0} تقييم)</span>
-                  </div>
+                  {(() => {
+                    const r = workshopRating(service);
+                    return r ? (
+                      <div className="flex items-center gap-xs">
+                        <span className="material-symbols-outlined text-accent-yellow text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                        <span className="font-label-lg text-label-lg">{r.value}</span>
+                        <span className="text-tertiary font-body-sm text-body-sm">({r.count} تقييم)</span>
+                      </div>
+                    ) : (
+                      <span className="font-body-sm text-body-sm text-tertiary">{NEW_WORKSHOP_LABEL}</span>
+                    );
+                  })()}
                 </div>
               </Link>
               );
@@ -246,10 +254,18 @@ export default function WorkshopsDirectoryPage() {
                       <span className="text-tertiary text-[12px] flex items-center gap-xs"><span className="material-symbols-outlined text-[14px]">location_on</span> {service.city || 'غير محدد'}</span>
                       <span className="text-tertiary text-[12px] flex items-center gap-xs"><span className="material-symbols-outlined text-[14px]">build</span> {service.category || 'صيانة عامة'}</span>
                     </div>
-                    <div className="flex items-center gap-xs">
-                      <span className="material-symbols-outlined text-accent-yellow text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                      <span className="font-label-sm text-label-sm">{service.rating || '4.0'}</span>
-                    </div>
+                    {(() => {
+                      const r = workshopRating(service);
+                      return r ? (
+                        <div className="flex items-center gap-xs">
+                          <span className="material-symbols-outlined text-accent-yellow text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                          <span className="font-label-sm text-label-sm">{r.value}</span>
+                          <span className="text-tertiary text-[12px]">({r.count})</span>
+                        </div>
+                      ) : (
+                        <span className="text-tertiary text-[12px]">{NEW_WORKSHOP_LABEL}</span>
+                      );
+                    })()}
                   </div>
                 </Link>
                 );

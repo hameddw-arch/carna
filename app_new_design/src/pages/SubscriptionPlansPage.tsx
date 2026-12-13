@@ -4,8 +4,10 @@ import { useAuth } from '../contexts/AuthContext';
 import { fetchUserService, fetchPlans, purchasePlan, InsufficientFundsError, type Plan } from '../lib/queries/index';
 import { supabase } from '../lib/supabase';
 import SEO from '../components/SEO';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
 export default function SubscriptionPlansPage() {
+  const supportPhone = useSiteSettings()?.support_phone ?? null;
   const { user } = useAuth();
   const navigate = useNavigate();
   const [balance, setBalance] = useState(0);
@@ -239,7 +241,9 @@ export default function SubscriptionPlansPage() {
                   <span className="material-symbols-outlined text-primary">info</span>
                   <p className="font-body-sm text-body-sm text-on-primary-container">للمزيد من الاستفسارات حول طرق الدفع في المحافظات (حلب، حمص، اللاذقية)، يرجى التواصل مع الدعم الفني.</p>
                 </div>
-                <a className="font-label-lg text-label-lg text-primary font-bold hover:underline" href="tel:0119999">اتصل بنا: 0119999</a>
+                {supportPhone && (
+                  <a className="font-label-lg text-label-lg text-primary font-bold hover:underline" href={`tel:${supportPhone.replace(/[^\d+]/g, '')}`}>اتصل بنا: <span dir="ltr">{supportPhone}</span></a>
+                )}
               </div>
             </section>
 

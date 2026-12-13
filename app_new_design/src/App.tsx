@@ -22,6 +22,7 @@ import './App.css';
 const LoadingPage = () => <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
 
 const CarComparisonPage = lazy(() => import('./pages/CarComparisonPage'));
+const InspectionPage = lazy(() => import('./pages/InspectionPage'));
 const PostAdPage = lazy(() => import('./pages/PostAdPage'));
 const EditAdPage = lazy(() => import('./pages/EditAdPage'));
 const UserDashboard = lazy(() => import('./pages/UserDashboard'));
@@ -93,6 +94,7 @@ export default function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
+              <Route path="/inspection" element={<InspectionPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
