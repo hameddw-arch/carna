@@ -51,8 +51,7 @@ export function SettingsTabContent({
   onAddGovernorate,
   onToggleGovStatus,
   onDeleteGov,
-  onUpdateSetting,
-  onAddLog
+  onUpdateSetting
 }: SettingsTabContentProps) {
   return (
     <div className="space-y-lg">

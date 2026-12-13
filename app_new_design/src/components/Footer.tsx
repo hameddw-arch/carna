@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import logoLight from '../assets/carna logo W.svg';
+import logoLight from '../assets/carna-logo-white.svg';
 import { useSiteSettings, whatsappLink } from '../hooks/useSiteSettings';
 
 // Social links come from system_settings.social_links (https only); WhatsApp

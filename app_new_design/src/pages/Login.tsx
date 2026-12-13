@@ -5,7 +5,7 @@ import { Mail, Loader2, ShieldCheck, User, Car, Heart, MessageCircle } from 'luc
 import { requestEmailOTP, verifyEmailOTP, signInWithGoogle } from '../lib/auth'
 import { setMyPhone, updateUserProfile } from '../lib/queries/index'
 import { useAuth } from '../contexts/AuthContext'
-import logoDark from '../assets/carna logo.svg'
+import logoDark from '../assets/carna-logo.svg'
 import SEO from '../components/SEO'
 
 // One page, three steps:

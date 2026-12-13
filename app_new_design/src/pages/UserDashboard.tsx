@@ -43,6 +43,8 @@ export default function UserDashboard() {
   useEffect(() => {
     setOffset(0);
     loadListings(0, true);
+    // Reload only when the user or tab changes; `loadListings` is recreated every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, activeTab]);
 
   const handleLoadMore = () => {

@@ -14,8 +14,7 @@ export function UsersTabContent({
   userSearch,
   onUserSearchChange,
   onToggleUserAdmin,
-  onToggleUserBan,
-  onAddLog
+  onToggleUserBan
 }: UsersTabContentProps) {
   const filteredUsers = allUsers.filter(u =>
     u.email?.toLowerCase().includes(userSearch.toLowerCase()) ||

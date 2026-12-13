@@ -10,8 +10,7 @@ interface WorkshopsTabContentProps {
 export function WorkshopsTabContent({
   workshops,
   onToggleWorkshop,
-  onDeleteWorkshop,
-  onAddLog
+  onDeleteWorkshop
 }: WorkshopsTabContentProps) {
   return (
     <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden shadow-sm">

@@ -29,7 +29,7 @@ import {
   approveWorkshop,
   rejectWorkshop
 } from '../lib/queries/index';
-import logoDark from '../assets/carna logo.svg';
+import logoDark from '../assets/carna-logo.svg';
 import { DashboardTabContent } from './admin/DashboardTabContent';
 import { SettingsTabContent } from './admin/SettingsTabContent';
 import { LogsTabContent } from './admin/LogsTabContent';
@@ -37,7 +37,6 @@ import { ReviewsTabContent } from './admin/ReviewsTabContent';
 import { WorkshopsTabContent } from './admin/WorkshopsTabContent';
 import { WorkshopApprovalsTabContent } from './admin/WorkshopApprovalsTabContent';
 import { UsersTabContent } from './admin/UsersTabContent';
-import { ServicesTabContent } from './admin/ServicesTabContent';
 import { AnalyticsTabContent } from './admin/AnalyticsTabContent';
 import Icon from '../components/Icon';
 

@@ -8,8 +8,7 @@ interface WorkshopApprovalsTabContentProps {
 export function WorkshopApprovalsTabContent({
   pendingWorkshops,
   onApproveWorkshop,
-  onRejectWorkshop,
-  onAddLog
+  onRejectWorkshop
 }: WorkshopApprovalsTabContentProps) {
   return (
     <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden shadow-sm">

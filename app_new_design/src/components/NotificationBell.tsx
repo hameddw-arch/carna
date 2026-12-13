@@ -24,6 +24,8 @@ export default function NotificationBell() {
       setUnread(u => u + 1)
       if (open) load()
     })
+    // Re-subscribes when the user or open state changes; `load` is recreated every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, open])
 
   // close on outside click

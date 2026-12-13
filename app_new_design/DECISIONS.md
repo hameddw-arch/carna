@@ -273,3 +273,14 @@
 - **`hero-bg.png` بقي في المستودع** دون استخدام، ويمكن حذفه لاحقاً. هو JPEG رغم امتداده.
 - `src/lib/imageUrl.ts` منفصل عن `imageUpload.ts` حتى لا تستورد البطاقات كود الرفع.
 
+## 2026-12-13 — P1-15: التنظيف
+
+- **`npm run deploy` في `workers/` صار `--env production`.** النشر من دون `--env` ذهب إلى `carna-api`، وهو Worker قديم بلا bindings. أما `api.carna.online` فيخدمه `carna-api-production`.
+  - `carna-api` القديم لم يُحذف (يرد على `/health` في workers.dev فقط). حذفه قرار المستخدم.
+- **العنوان الواحد بمساعد صغير** بدل حذف `<title>` من `index.html`. الثابت مطلوب قبل تشغيل الـ JS، والـ Functions تعتمد عليه.
+  - React 19 يضيف عنوان الصفحة دون حذف الثابت، فالمساعد يُخفي الثابت ويعيده حسب الحاجة.
+- **"strict":** كان `strict: true` مفعّلاً. أضيف `noUnusedLocals` و`noUnusedParameters`.
+- **تحذيرا exhaustive-deps** في `NotificationBell` و`UserDashboard` عولجا بتعليق تعطيل مع السبب، لا بتغيير السلوك. إضافة الدالة إلى الاعتماديات كانت ستعيد التحميل في كل رسم.
+- **`supabase/functions` مستثنى من ESLint:** كود Deno عليه `@ts-nocheck` عمداً، ويفحصه Supabase CLI.
+- **`onAddLog`** أزيل من مكوّنات تبويبات لوحة المشرف التي لا تستعمله. بقي في واجهات الـ props لأن اللوحة ما زالت تمرّره.
+

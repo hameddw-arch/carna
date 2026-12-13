@@ -6,6 +6,9 @@ import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './contexts/AuthContext'
 import { registerSW } from 'virtual:pwa-register'
+import { keepSingleHeadDefaults } from './lib/headDefaults'
+
+keepSingleHeadDefaults()
 
 const updateSW = registerSW({
   onNeedRefresh() {

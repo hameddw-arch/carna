@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { X, Download } from 'lucide-react'
-import logoLight from '../assets/carna logo W.svg'
+import logoLight from '../assets/carna-logo-white.svg'
 
 // P1-13: show from the second visit only, and not again for 30 days after
 // the user closes it. A "visit" is a new browser session (sessionStorage).

@@ -30,7 +30,7 @@ export function useFavorites() {
       if (saved) {
         try {
           localFavs = JSON.parse(saved);
-        } catch (e) {
+        } catch {
           localFavs = [];
         }
       }
