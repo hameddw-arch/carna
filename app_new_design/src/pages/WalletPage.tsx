@@ -92,9 +92,12 @@ export default function WalletPage() {
             <span className="text-on-surface">محفظتي</span>
           </div>
           <h1 className="font-headline-lg text-headline-lg font-black text-on-surface mb-sm">المحفظة الإلكترونية</h1>
-          <div className="flex items-end gap-xs">
-            <span className="font-display-md text-display-md font-black text-accent-yellow leading-none">{balance.toLocaleString('en-US')}</span>
-            <span className="font-headline-sm text-headline-sm text-tertiary font-bold pb-1">$</span>
+          <p className="font-label-md text-label-md text-on-surface-variant mb-xs">رصيدك الحالي</p>
+          <div className="flex items-baseline gap-xs" dir="ltr" aria-label={`الرصيد ${balance} دولار أمريكي`}>
+            <span className="font-display-md text-display-md font-black text-accent-yellow leading-none">
+              ${balance.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+            </span>
+            <span className="font-label-lg text-label-lg text-on-surface-variant font-bold">USD</span>
           </div>
         </div>
       </div>
@@ -111,8 +114,8 @@ export default function WalletPage() {
             </div>
             <div>
               <h3 className="font-label-lg font-bold text-on-surface mb-xs">ما هي فائدة رصيد المحفظة؟</h3>
-              <p className="text-body-sm text-tertiary leading-relaxed">
-                لا يُستخدم هذا الرصيد في عمليات بيع وشراء السيارات (حيث تتم خارج الموقع)، بل يُستخدم لشراء <strong>الخدمات المدفوعة</strong> داخل منصة كارنا مثل: تمييز إعلانك ليظهر في القمة، إعادة تحديث الإعلان، شراء باقات للمعارض والورشات، وزيادة الحد المسموح للإعلانات.
+              <p className="text-body-sm text-on-surface-variant leading-relaxed">
+                لا يُستخدم هذا الرصيد في عمليات بيع وشراء السيارات (حيث تتم خارج الموقع)، بل يُستخدم لشراء <strong className="text-on-surface">الخدمات المدفوعة</strong> داخل منصة كارنا مثل: تمييز إعلانك ليظهر في القمة، إعادة تحديث الإعلان، شراء باقات للمعارض والورشات، وزيادة الحد المسموح للإعلانات.
               </p>
             </div>
           </div>
