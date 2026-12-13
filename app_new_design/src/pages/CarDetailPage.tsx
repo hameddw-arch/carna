@@ -4,6 +4,8 @@ import { fetchListing, incrementListingViews, getOrCreateChat } from '../lib/que
 import { useAuth } from '../contexts/AuthContext';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
+import { formatKm, formatPrice, formatPriceAlt } from '../lib/format';
+import { useExchangeRate } from '../hooks/useExchangeRate';
 
 export default function CarDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -14,6 +16,7 @@ export default function CarDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeImg, setActiveImg] = useState(0);
   const [chatLoading, setChatLoading] = useState(false);
+  const sypPerUsd = useExchangeRate();
 
   useEffect(() => {
     if (!id) return;
@@ -65,7 +68,14 @@ export default function CarDetailPage() {
 
   const title = listing.title || `${listing.make} ${listing.model} ${listing.year}`;
   const images = listing.images || [];
-  const description = `${listing.make} ${listing.model} سنة ${listing.year} - $${listing.price?.toLocaleString('en-US')} - ${listing.city}. ${listing.mileage} كم، ${listing.condition || 'مستعمل'}. شاهد صور وتفاصيل السيارة على كارنا.`;
+  const priceText = formatPrice(listing.price, listing.price_currency);
+  const priceAlt = formatPriceAlt(listing.price, listing.price_currency, sypPerUsd);
+  const description = [
+    [listing.make, listing.model, listing.year ? `سنة ${listing.year}` : null].filter(Boolean).join(' '),
+    priceText !== '—' ? priceText : null,
+    listing.city,
+    listing.km != null ? formatKm(listing.km) : null,
+  ].filter(Boolean).join(' - ') + '. شاهد صور وتفاصيل السيارة على كارنا.';
   const imageUrl = images[0] || '/placeholder-car.svg';
 
   const vehicleSchema = {
@@ -82,13 +92,13 @@ export default function CarDetailPage() {
     "productionDate": `${listing.year}`,
     "mileageFromOdometer": {
       "@type": "QuantitativeValue",
-      "value": listing.mileage || 0,
+      "value": listing.km ?? undefined,
       "unitCode": "KMT"
     },
     "offers": {
       "@type": "Offer",
       "price": listing.price,
-      "priceCurrency": "SYP",
+      "priceCurrency": listing.price_currency === 'SYP' ? 'SYP' : 'USD',
       "availability": "https://schema.org/InStock"
     },
     "vehicleCondition": listing.condition === 'جديدة' ? "New" : "Used",
@@ -179,7 +189,7 @@ export default function CarDetailPage() {
                 <div className="flex flex-col gap-base">
                   <span className="font-label-sm text-label-sm text-text-muted">المسافة المقطوعة</span>
                   <span className="font-body-md text-body-md font-bold">
-                    {listing.km ? `${Number(listing.km).toLocaleString()} كم` : 'غير محدد'}
+                    {listing.km != null ? formatKm(listing.km) : 'غير محدد'}
                   </span>
                 </div>
                 <div className="flex flex-col gap-base">
@@ -236,8 +246,9 @@ export default function CarDetailPage() {
               <h2 className="font-headline-md text-headline-md font-bold mb-xs">{title}</h2>
               <div className="flex items-baseline gap-xs mb-lg">
                 <span className="font-display-lg text-display-lg font-bold text-primary" dir="ltr">
-                  {listing.price ? `$${Number(listing.price).toLocaleString('en-US')}` : 'غير محدد'}
+                  {priceText !== '—' ? priceText : 'غير محدد'}
                 </span>
+                {priceAlt && <span className="text-body-sm text-tertiary" dir="ltr">{priceAlt}</span>}
               </div>
               <div className="flex items-center gap-xs mb-lg text-text-muted font-body-sm text-body-sm">
                 <span className="material-symbols-outlined text-[16px]">visibility</span>

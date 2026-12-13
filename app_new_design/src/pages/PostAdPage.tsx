@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { insertListing, uploadListingImages, fetchGovernorates } from '../lib/queries/index';
 import ImageUploader from '../components/ImageUploader';
 import SEO from '../components/SEO';
+import PriceField from '../components/listing/PriceField';
 
 export default function PostAdPage() {
   const navigate = useNavigate();
@@ -52,6 +53,7 @@ export default function PostAdPage() {
       model: formData.get('model'),
       year: parseInt(formData.get('year') as string, 10),
       price: parseInt(formData.get('price') as string, 10),
+      price_currency: formData.get('price_currency') === 'SYP' ? 'SYP' : 'USD',
       km: parseInt(formData.get('km') as string, 10),
       fuel: formData.get('fuel'),
       transmission: formData.get('transmission'),
@@ -152,10 +154,7 @@ export default function PostAdPage() {
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-                <div className="flex flex-col gap-xs">
-                  <label className="font-label-lg text-label-lg text-on-surface-variant">السعر ($)</label>
-                  <input name="price" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: 15,000" type="number" dir="ltr" />
-                </div>
+                <PriceField />
                 <div className="flex flex-col gap-xs">
                   <label className="font-label-lg text-label-lg text-on-surface-variant">المسافة المقطوعة (كم)</label>
                   <input name="km" required className="bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all" placeholder="مثال: 50,000" type="number" dir="ltr" />

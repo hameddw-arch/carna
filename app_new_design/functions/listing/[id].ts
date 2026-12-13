@@ -34,7 +34,7 @@ export const onRequest = async (context: { params: { id: string }; env: Env; req
   if (!UUID_RE.test(id)) return shell
   try {
     const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/listings?id=eq.${id}&status=eq.active&select=title,make,model,year,city,price,km,fuel,color,description,listing_images(url)`,
+      `${SUPABASE_URL}/rest/v1/listings?id=eq.${id}&status=eq.active&select=title,make,model,year,city,price,price_currency,km,fuel,color,description,listing_images(url)`,
       { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
     )
     const rows = await r.json()
@@ -44,7 +44,7 @@ export const onRequest = async (context: { params: { id: string }; env: Env; req
   if (!listing) return shell
 
   const title = `${listing.title} | ${SITE}`
-  const desc  = `${listing.make} ${listing.model} ${listing.year} — ${listing.city} — ${Number(listing.price).toLocaleString()} ل.س`
+  const desc  = `${listing.make} ${listing.model} ${listing.year} — ${listing.city} — ${formatListingPrice(listing.price, listing.price_currency)}`
   const img   = listing.listing_images?.[0]?.url ?? `${BASE}/og-default.jpg`
   const url   = `${BASE}/listing/${id}`
 
@@ -60,7 +60,7 @@ export const onRequest = async (context: { params: { id: string }; env: Env; req
     color: listing.color,
     image: img,
     description: listing.description,
-    offers: { '@type': 'Offer', price: listing.price, priceCurrency: 'SYP', availability: 'https://schema.org/InStock', areaServed: listing.city },
+    offers: { '@type': 'Offer', price: listing.price, priceCurrency: listing.price_currency === 'USD' ? 'USD' : 'SYP', availability: 'https://schema.org/InStock', areaServed: listing.city },
   })
 
   const head = `
@@ -85,4 +85,12 @@ export const onRequest = async (context: { params: { id: string }; env: Env; req
     .on('title', { element(el: any) { el.setInnerContent(title) } })
     .on('head', { element(el: any) { el.append(head, { html: true }) } })
     .transform(shell)
+}
+
+// P1-02: same rule as src/lib/format.ts formatPrice (kept local: functions are bundled separately).
+function formatListingPrice(price: unknown, currency: unknown): string {
+  const n = Number(price)
+  if (!Number.isFinite(n) || n <= 0) return ''
+  const digits = n.toLocaleString('en-US')
+  return currency === 'USD' ? '$' + digits : digits + ' ل.س'
 }

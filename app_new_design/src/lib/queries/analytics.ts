@@ -5,7 +5,7 @@ export async function fetchPopularListings(limit = 10) {
   try {
     const { data, error } = await supabase
       .from('listings')
-      .select('id, title, make, model, price, views, created_at, listing_images(url)')
+      .select('id, title, make, model, price, price_currency, views, created_at, listing_images(url)')
       .eq('status', 'active')
       .order('views', { ascending: false })
       .limit(limit)

@@ -1,3 +1,5 @@
+import { PriceReviewPanel } from './PriceReviewPanel';
+
 interface DashboardTabContentProps {
   stats: any;
   listings: any[];
@@ -51,6 +53,8 @@ export function DashboardTabContent({
           </div>
         </div>
       </div>
+
+      <PriceReviewPanel onAddLog={onAddLog} />
 
       {/* Pending / Active Ads Table */}
       <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden shadow-sm mb-lg">
