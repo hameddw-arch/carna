@@ -8,6 +8,7 @@ import CarFilters from '../components/CarFilters';
 import BodyTypeGrid from '../components/BodyTypeGrid';
 import { paramsFromFilters } from '../lib/listingSearch';
 import { usePageView } from '../hooks/useAnalytics';
+import PlansTable from '../components/plans/PlansTable';
 import SEO from '../components/SEO';
 import { organizationSchema, websiteSchema } from '../lib/schemas';
 import { useSiteSettings } from '../hooks/useSiteSettings';
@@ -305,43 +306,12 @@ export default function HomePage() {
       </section>
       )}
 
-      <section className="py-xl px-margin-desktop bg-surface-container-low dark:bg-background">
+      <section className="py-xl px-margin-mobile md:px-margin-desktop bg-surface-container-low dark:bg-background">
         <div className="max-w-container-max mx-auto text-center">
-          <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-md">باقات اشتراك الورشات والمعارض</h2>
+          <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-md">باقات اشتراك الورشات</h2>
           <p className="font-body-lg text-body-lg text-text-muted dark:text-on-surface-variant mb-xl max-w-2xl mx-auto">انضم إلى كارنا ووصّل خدماتك لآلاف المهتمين بالسيارات في سوريا</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-lg max-w-5xl mx-auto">
-            <div className="bg-surface-white dark:bg-surface border border-border-light dark:border-border-light rounded-xl p-lg flex flex-col items-center hover:border-text-muted dark:hover:border-border-light transition-all">
-              <h3 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-xs">باقة مجانية</h3>
-              <div className="text-display-lg font-display-lg text-text-primary dark:text-on-surface mb-md">$0 <span className="text-body-sm font-body-sm text-text-muted dark:text-on-surface-variant">/شهرياً</span></div>
-              <ul className="text-right w-full space-y-sm mb-lg">
-                <li className="flex items-center gap-xs font-body-md text-body-md dark:text-on-surface"><span className="material-symbols-outlined text-verification-blue dark:text-blue-400">check</span> 3 إعلانات سيارات</li>
-                <li className="flex items-center gap-xs font-body-md text-body-md dark:text-on-surface"><span className="material-symbols-outlined text-verification-blue dark:text-blue-400">check</span> ملف ورشة أساسي</li>
-                <li className="flex items-center gap-xs font-body-md text-body-md opacity-40 dark:text-on-surface-variant"><span className="material-symbols-outlined">close</span> ترويج الإعلانات</li>
-              </ul>
-              <button className="mt-auto w-full border border-border-light dark:border-border-light dark:text-on-surface py-xs rounded-lg font-label-lg text-label-lg hover:bg-surface-container dark:hover:bg-surface transition-all">ابدأ الآن</button>
-            </div>
-            <div className="bg-surface-white dark:bg-surface border-2 border-secondary dark:border-blue-600 rounded-xl p-lg flex flex-col items-center relative overflow-hidden scale-105 shadow-md">
-              <div className="absolute top-4 left-[-35px] bg-secondary dark:bg-blue-600 text-white py-1 px-10 -rotate-45 font-label-sm text-label-sm">رائجة</div>
-              <h3 className="font-headline-sm text-headline-sm text-secondary dark:text-blue-400 mb-xs">باقة متوسطة</h3>
-              <div className="text-display-lg font-display-lg text-text-primary dark:text-on-surface mb-md">$49 <span className="text-body-sm font-body-sm text-text-muted dark:text-on-surface-variant">/شهرياً</span></div>
-              <ul className="text-right w-full space-y-sm mb-lg">
-                <li className="flex items-center gap-xs font-body-md text-body-md dark:text-on-surface"><span className="material-symbols-outlined text-verification-blue dark:text-blue-400">check</span> 15 إعلان سيارة</li>
-                <li className="flex items-center gap-xs font-body-md text-body-md dark:text-on-surface"><span className="material-symbols-outlined text-verification-blue dark:text-blue-400">check</span> ملف ورشة موثق</li>
-                <li className="flex items-center gap-xs font-body-md text-body-md dark:text-on-surface"><span className="material-symbols-outlined text-verification-blue dark:text-blue-400">check</span> 3 إعلانات مميزة</li>
-              </ul>
-              <button className="mt-auto w-full bg-secondary dark:bg-blue-600 text-on-secondary dark:text-white py-xs rounded-lg font-label-lg text-label-lg hover:brightness-110 dark:hover:brightness-125 transition-all">اختر الباقة</button>
-            </div>
-            <div className="bg-surface-white dark:bg-surface border-2 border-accent-yellow dark:border-yellow-500 rounded-xl p-lg flex flex-col items-center hover:shadow-lg dark:hover:shadow-lg dark:shadow-yellow-500/20 transition-all">
-              <div className="bg-accent-yellow dark:bg-yellow-500 text-text-primary dark:text-black px-3 py-1 rounded-full font-label-sm text-label-sm mb-sm">الأكثر طلباً</div>
-              <h3 className="font-headline-sm text-headline-sm text-primary dark:text-yellow-400 mb-xs font-bold">باقة مميزة</h3>
-              <div className="text-display-lg font-display-lg text-text-primary dark:text-on-surface mb-md">$99 <span className="text-body-sm font-body-sm text-text-muted dark:text-on-surface-variant">/شهرياً</span></div>
-              <ul className="text-right w-full space-y-sm mb-lg">
-                <li className="flex items-center gap-xs font-body-md text-body-md font-bold dark:text-on-surface"><span className="material-symbols-outlined text-verification-blue dark:text-blue-400">check</span> إعلانات غير محدودة</li>
-                <li className="flex items-center gap-xs font-body-md text-body-md dark:text-on-surface"><span className="material-symbols-outlined text-verification-blue dark:text-blue-400">check</span> إدارة كاملة للمخزون</li>
-                <li className="flex items-center gap-xs font-body-md text-body-md dark:text-on-surface"><span className="material-symbols-outlined text-verification-blue dark:text-blue-400">check</span> ترويج VIP دائم</li>
-              </ul>
-              <button className="mt-auto w-full bg-accent-yellow dark:bg-yellow-500 text-text-primary dark:text-black py-xs rounded-lg font-label-lg text-label-lg hover:brightness-95 dark:hover:brightness-110 transition-all">تواصل للمزيد</button>
-            </div>
+          <div className="max-w-5xl mx-auto">
+            <PlansTable audience="workshop" ctaTo="/plans" freeTo="/workshop-registration" />
           </div>
         </div>
       </section>
