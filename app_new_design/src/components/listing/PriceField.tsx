@@ -24,7 +24,7 @@ export default function PriceField({ defaultPrice, defaultCurrency = 'USD', onCh
   return (
     <div className="flex flex-col gap-xs">
       <label htmlFor="listing-price" className="font-label-lg text-label-lg text-on-surface-variant">السعر</label>
-      <div className="flex gap-sm">
+      <div className="flex flex-col sm:flex-row gap-sm">
         <input
           id="listing-price"
           name="price"
@@ -38,7 +38,7 @@ export default function PriceField({ defaultPrice, defaultCurrency = 'USD', onCh
           className={`${inputClass} flex-grow min-w-0`}
           placeholder={currency === 'USD' ? 'مثال: 6800' : 'مثال: 680000'}
         />
-        <div role="radiogroup" aria-label="العملة" className="flex shrink-0 gap-xs">
+        <div role="radiogroup" aria-label="العملة" className="grid grid-cols-2 sm:flex shrink-0 gap-xs">
           {(['USD', 'SYP'] as Currency[]).map(c => (
             <label
               key={c}

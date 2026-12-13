@@ -296,7 +296,8 @@ export async function deleteListing(id: string) {
   return true
 }
 
-export async function uploadListingImages(listingId: string, imageUrls: string[], imageKeys?: string[]) {
+/** Links uploaded image URLs to a listing; startOrder continues after its existing images. */
+export async function uploadListingImages(listingId: string, imageUrls: string[], startOrder = 0) {
   if (!imageUrls || imageUrls.length === 0) return []
 
   const uploadPromises = imageUrls.map(async (url, index) => {
@@ -305,7 +306,7 @@ export async function uploadListingImages(listingId: string, imageUrls: string[]
       .insert({
         listing_id: listingId,
         url: url,
-        order: index
+        order: startOrder + index
       })
 
     if (dbError) throw dbError
