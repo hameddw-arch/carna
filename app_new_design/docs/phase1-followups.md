@@ -27,9 +27,9 @@
 9. **تعبئة `payment_methods`** على الإنتاج. بدونها تقول المحفظة «لا توجد طرق شحن متاحة»، فلا دخل. هذه بيانات مؤقتة تُملأ بأرقام حقيقية في المرحلة النهائية، لكن يلزم شيء للتجربة.
 
 ### أمان (من Supabase advisors على الإنتاج)
-10. **`public_profiles` معرّف SECURITY DEFINER** (مستوى ERROR). يجب مراجعة ما يكشفه، أو تحويله إلى `security_invoker`، في migration جديدة.
-11. **`increment_service_stat(row_id, col_name)` متاح للزائر.** يجب التأكد من أن `col_name` مقيّد بقائمة أعمدة ثابتة، وإلا فهو ثغرة. `increment_listing_views` و`get_listing_contact` متاحة للزائر عمداً.
-12. **Leaked Password Protection معطّلة.** تُفعَّل من Authentication → Settings، وهي خطوة 7 من خطوات النشر ولم تُنفَّذ.
+10. ~~**`public_profiles` معرّف SECURITY DEFINER**~~ ✅ **رُوجع في 2026-12-17، ولا تغيير.** هذا مقصود ومسجّل في DECISIONS.md منذ migration 14. على الإنتاج، العرض يعرض 6 أعمدة فقط: `id` و`name` و`avatar_url` و`rating` و`rating_count` و`created_at`، ويستثني المحظور والمعطَّل. ليس فيه هاتف ولا بريد ولا رصيد ولا صلاحيات، والصلاحية عليه SELECT فقط. تحويله إلى `security_invoker` يكسره، لأن سياسة `users` تقصر القراءة على صاحب الصف والمشرف، فيختفي اسم البائع والطرف الآخر في الرسائل.
+11. ~~**`increment_service_stat` متاح للزائر**~~ ✅ **رُوجع في 2026-12-17، ولا تغيير.** الدالة على الإنتاج تقبل ثلاثة أعمدة ثابتة فقط: `views_count` و`whatsapp_clicks` و`shares_count`، وتتجاهل أي اسم آخر، فلا حقن. يبقى أن أي زائر يستطيع رفع العدادات، وهذا حال `increment_listing_views` أيضاً، وهو مقبول لعدادات المشاهدة.
+12. **Leaked Password Protection معطّلة (ما زالت، 2026-12-17).** خطوة يدوية منك. تُفعَّل من Authentication → Settings، وهي خطوة 7 من خطوات النشر ولم تُنفَّذ.
 
 ### اختبارات المواصفات (القسم 4)
 13. **Vitest** لـ `formatPrice` و`formatKm` و`toCarCard` وأمثالها.
