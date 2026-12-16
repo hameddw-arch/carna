@@ -61,10 +61,4 @@ export function useSiteSettings(): SiteSettings | null {
   return s;
 }
 
-/** wa.me link for a Syrian number written locally (09…) or internationally; null if empty. */
-export function whatsappLink(raw: string | null | undefined): string | null {
-  const d = (raw ?? '').replace(/\D/g, '').replace(/^00/, '');
-  if (d.length < 8) return null;
-  const intl = d.startsWith('963') ? d : '963' + d.replace(/^0/, '');
-  return `https://wa.me/${intl}`;
-}
+export { whatsappLink } from '../lib/phone';

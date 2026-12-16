@@ -2,17 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import Icon from '../Icon';
+import { toInternationalPhone } from '../../lib/phone';
 
 const SITE = 'https://carna.online';
-
-/** Digits in international form (9639xxxxxxxx), whatever format an older row was saved in. */
-function toInternational(phone: string): string | null {
-  const d = phone.replace(/\D/g, '');
-  if (/^09\d{8}$/.test(d)) return '963' + d.slice(1);
-  if (/^009639\d{8}$/.test(d)) return d.slice(2);
-  if (/^9639\d{8}$/.test(d)) return d;
-  return d.length >= 8 ? d : null;
-}
 
 function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
@@ -57,7 +49,7 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
       setState('error');
       return null;
     }
-    const intl = typeof data === 'string' ? toInternational(data) : null;
+    const intl = typeof data === 'string' ? toInternationalPhone(data) : null;
     if (!intl) {
       setState('hidden');
       return null;
