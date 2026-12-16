@@ -123,7 +123,7 @@ export default function SubscriptionPlansPage() {
           <div className="max-w-5xl mx-auto">
             {/* Page Title */}
             <div className="mb-lg">
-              <h1 className="font-headline-lg text-headline-lg text-text-primary mb-xs">إدارة باقات الاشتراك</h1>
+              <h1 className="font-headline-lg text-headline-lg text-text-primary mb-xs">باقات الاشتراك</h1>
               <p className="font-body-md text-body-md text-text-muted">اختر الباقة المناسبة لاحتياجاتك في سوق السيارات السوري</p>
             </div>
 
