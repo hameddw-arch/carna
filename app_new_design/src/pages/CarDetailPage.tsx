@@ -277,7 +277,7 @@ export default function CarDetailPage() {
                 </button>
               </div>
               
-              <h2 className="font-headline-md text-headline-md font-bold mb-xs">{title}</h2>
+              <h1 className="font-headline-md text-headline-md font-bold mb-xs">{title}</h1>
               <div className="flex items-baseline gap-xs mb-lg">
                 <span className="font-display-lg text-display-lg font-bold text-primary" dir="ltr">
                   {priceText !== '—' ? priceText : 'غير محدد'}

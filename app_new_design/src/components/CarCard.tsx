@@ -8,7 +8,8 @@ import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
 
 export type { CarCardData };
 
-export default function CarCard({ car, urgent }: { car: CarCardData; urgent?: boolean }) {
+/** priority: the card is in the first screen of a list, so its image loads at once (LCP) instead of lazily. */
+export default function CarCard({ car, urgent, priority }: { car: CarCardData; urgent?: boolean; priority?: boolean }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const rate = useExchangeRate();
   const fav = isFavorite(car.id);
@@ -53,7 +54,8 @@ export default function CarCard({ car, urgent }: { car: CarCardData; urgent?: bo
           width={600}
           height={450}
           alt={car.title}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
         />
         {(car.isNegotiable || car.acceptsSwap) && (
@@ -71,7 +73,7 @@ export default function CarCard({ car, urgent }: { car: CarCardData; urgent?: bo
         <Link to={`/car/${car.id}`} className="flex items-center min-h-11 mb-xs hover:opacity-80 transition-opacity">
           <h3 className="font-label-lg text-label-lg md:font-headline-sm md:text-headline-sm text-text-primary line-clamp-2 md:line-clamp-none">{car.title}</h3>
         </Link>
-        <p className="font-label-lg text-label-lg md:font-headline-sm md:text-headline-sm text-primary font-bold" dir="ltr" style={{ textAlign: 'right' }}>
+        <p className="font-label-lg text-label-lg md:font-headline-sm md:text-headline-sm text-primary dark:text-primary-fixed-dim font-bold" dir="ltr" style={{ textAlign: 'right' }}>
           {formatPrice(car.price, car.currency)}
         </p>
         {alt && <p className="hidden md:block text-body-sm text-text-muted" dir="ltr" style={{ textAlign: 'right' }}>{alt}</p>}

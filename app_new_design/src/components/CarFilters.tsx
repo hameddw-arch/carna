@@ -187,7 +187,7 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
         </span>
         <Icon name={open ? 'expand_less' : 'expand_more'} />
       </button>}
-      <h3 className="hidden md:block font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-md">الفلاتر</h3>
+      <h2 className="hidden md:block font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-md">الفلاتر</h2>
 
       <form
         onSubmit={e => { e.preventDefault(); apply(); }}

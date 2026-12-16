@@ -182,9 +182,10 @@ export default function BrowseCarsPage() {
                 </div>
               ) : (
                 <>
+                  <h2 className="sr-only">قائمة السيارات</h2>
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md">
-                    {cars.map(car => (
-                      <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} />
+                    {cars.map((car, i) => (
+                      <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} priority={i < 3} />
                     ))}
                   </div>
                   <div className="mt-xl flex flex-col items-center gap-sm">

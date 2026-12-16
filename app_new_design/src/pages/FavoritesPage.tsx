@@ -66,11 +66,6 @@ export default function FavoritesPage() {
                   >
                     <Icon name="delete" />
                   </button>
-                  {car.verified && (
-                    <div className="absolute top-3 right-3">
-                      <span className="bg-verification-blue text-white text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wider">موثوق</span>
-                    </div>
-                  )}
                 </div>
                 <div className="p-md flex-1 flex flex-col">
                   <div className="flex justify-between items-start mb-2">
