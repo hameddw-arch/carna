@@ -41,9 +41,4 @@ export async function setMyPhone(phone: string): Promise<string> {
   return data as string
 }
 
-// 9639xxxxxxxx → 09xxxxxxxx for display and editing; anything else unchanged.
-export function toLocalPhone(phone: string | null | undefined): string {
-  if (!phone) return ''
-  const d = phone.replace(/\D/g, '')
-  return /^9639\d{8}$/.test(d) ? '0' + d.slice(3) : phone
-}
+export { toLocalPhone } from '../phone'
