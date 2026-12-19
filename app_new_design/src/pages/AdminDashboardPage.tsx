@@ -32,6 +32,7 @@ import {
 import logoDark from '../assets/carna-logo.svg';
 import { DashboardTabContent } from './admin/DashboardTabContent';
 import { SettingsTabContent } from './admin/SettingsTabContent';
+import { PlansTabContent } from './admin/PlansTabContent';
 import { LogsTabContent } from './admin/LogsTabContent';
 import { ReviewsTabContent } from './admin/ReviewsTabContent';
 import { WorkshopsTabContent } from './admin/WorkshopsTabContent';
@@ -133,7 +134,7 @@ export default function AdminDashboardPage() {
     try {
       await approveTransaction(txId, userId, amount);
       setPendingTxs(prev => prev.filter(tx => tx.id !== txId));
-      addLog(`تم شحن رصيد بقيمة ${amount}$ للمستخدم`, 'add', 'green', 'payments');
+      addLog(`تم شحن رصيد بقيمة ${Number(amount).toLocaleString('en-US')} ل.س للمستخدم`, 'add', 'green', 'payments');
       alert('تم تأكيد الحوالة بنجاح وتحديث رصيد المستخدم');
     } catch (error) {
       console.error('Error approving transaction:', error);
@@ -330,6 +331,12 @@ export default function AdminDashboardPage() {
                 <span className="font-label-lg text-label-lg">الإعدادات</span>
               </div>
             </button>
+            <button onClick={() => setActiveTab('plans')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'plans' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
+              <div className="flex items-center gap-xs">
+                <Icon name="sell" />
+                <span className="font-label-lg text-label-lg">الباقات</span>
+              </div>
+            </button>
             <button onClick={() => setActiveTab('logs')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'logs' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
               <div className="flex items-center gap-xs">
                 <Icon name="list_alt" />
@@ -416,6 +423,10 @@ export default function AdminDashboardPage() {
             />
           )}
 
+          {activeTab === 'plans' && (
+            <PlansTabContent onAddLog={addLog} />
+          )}
+
           {activeTab === 'logs' && (
             <LogsTabContent activityLogs={activityLogs} />
           )}
@@ -495,6 +506,10 @@ export default function AdminDashboardPage() {
         <button onClick={() => setActiveTab('analytics')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'analytics' ? 'text-primary' : 'text-tertiary'}`}>
           <Icon name="analytics" />
           <span className="text-[10px]">التحليلات</span>
+        </button>
+        <button onClick={() => setActiveTab('plans')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'plans' ? 'text-primary' : 'text-tertiary'}`}>
+          <Icon name="sell" />
+          <span className="text-[10px]">الباقات</span>
         </button>
       </nav>
     </div>

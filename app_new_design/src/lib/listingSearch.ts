@@ -1,6 +1,5 @@
 // The car search lives in the URL (/browse?make=…&yearFrom=…) so results can be shared and the back button works.
 import type { ListingFilters, ListingSort } from './queries/listings';
-import { isCurrency } from './format';
 import { BODY_TYPE_LABELS, CONDITION_LABELS, CUSTOMS_STATUS_LABELS } from './listingFields';
 import type { BodyType, CarCondition, CustomsStatus } from '../types';
 
@@ -42,7 +41,6 @@ function oneOf<T extends string>(v: string | null, allowed: Record<T, string>): 
 /** Reads only known keys with valid values; anything else in the URL is ignored. */
 export function filtersFromParams(sp: URLSearchParams): ListingFilters {
   const sort = sp.get('sort');
-  const currency = sp.get('currency');
   const fuel = sp.get('fuel');
   const transmission = sp.get('transmission');
   return {
@@ -54,7 +52,6 @@ export function filtersFromParams(sp: URLSearchParams): ListingFilters {
     yearTo: int(sp.get('yearTo')),
     priceFrom: int(sp.get('priceFrom')),
     priceTo: int(sp.get('priceTo')),
-    currency: isCurrency(currency) ? currency : undefined,
     kmMax: int(sp.get('kmMax')),
     fuel: fuel && (FUEL_OPTIONS as readonly string[]).includes(fuel) ? fuel : undefined,
     transmission: transmission && TRANSMISSION_OPTIONS.some(t => t.value === transmission) ? transmission : undefined,

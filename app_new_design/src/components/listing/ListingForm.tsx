@@ -7,7 +7,6 @@ import { FUEL_OPTIONS, TRANSMISSION_OPTIONS, yearOptions } from '../../lib/listi
 import { readMarketFields } from '../../lib/listingFields';
 import { fetchDistinctMakes, fetchDistinctModels } from '../../lib/queries/index';
 import { supabase } from '../../lib/supabase';
-import type { Currency } from '../../lib/format';
 import type { ListingRow } from '../../types';
 import Icon from '../Icon';
 
@@ -99,7 +98,7 @@ function collect(form: HTMLFormElement): FormValues {
     color: text('color') || null,
     description: text('description'),
     price: intOrNull(fd.get('price')),
-    price_currency: fd.get('price_currency') === 'SYP' ? 'SYP' : 'USD',
+    price_currency: 'SYP',
     city: text('city'),
     sub_city: text('sub_city'),
     seller_type: fd.get('seller_type') === 'dealer' ? 'dealer' : 'individual',
@@ -133,9 +132,8 @@ function ListingFormSteps({
   const [make, setMake] = useState(v.make ?? '');
   const [model, setModel] = useState(v.model ?? '');
   const [year, setYear] = useState(v.year ? String(v.year) : '');
-  const [price, setPrice] = useState<{ value: number | null; currency: Currency }>({
+  const [price, setPrice] = useState<{ value: number | null }>({
     value: v.price ?? null,
-    currency: v.price_currency === 'SYP' ? 'SYP' : 'USD',
   });
   const [priceFar, setPriceFar] = useState(false);
 
@@ -167,7 +165,7 @@ function ListingFormSteps({
     let live = true;
     const t = window.setTimeout(async () => {
       const { data, error } = await supabase.rpc('check_listing_price', {
-        p_make: make.trim(), p_model: model.trim(), p_year: y, p_price: price.value, p_currency: price.currency,
+        p_make: make.trim(), p_model: model.trim(), p_year: y, p_price: price.value, p_currency: 'SYP',
       });
       if (live) setPriceFar(!error && data === 'far');
     }, 700);
@@ -410,8 +408,7 @@ function ListingFormSteps({
         <div data-field="السعر">
           <PriceField
             defaultPrice={v.price}
-            defaultCurrency={v.price_currency === 'SYP' ? 'SYP' : 'USD'}
-            onChange={(value, currency) => setPrice({ value, currency })}
+            onChange={value => setPrice({ value })}
           />
         </div>
         {priceFar && (

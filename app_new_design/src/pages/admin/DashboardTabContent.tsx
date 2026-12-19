@@ -1,5 +1,6 @@
 import { PriceReviewPanel } from './PriceReviewPanel';
 import Icon from '../../components/Icon';
+import { formatSyp } from '../../lib/format';
 
 interface DashboardTabContentProps {
   stats: any;
@@ -47,7 +48,7 @@ export function DashboardTabContent({
         <div className="bg-surface-white border border-border-light p-lg rounded-xl shadow-sm relative overflow-hidden flex justify-between items-center">
           <div>
             <p className="text-tertiary font-label-lg text-label-lg mb-1">الإيرادات (مبيعات الباقات)</p>
-            <p className="font-headline-md text-headline-md text-on-surface">{Number(stats?.revenue ?? 0).toLocaleString('en-US')}$</p>
+            <p className="font-headline-md text-headline-md text-on-surface">{formatSyp(Number(stats?.revenue ?? 0))}</p>
           </div>
           <div className="bg-primary-container/20 p-2 rounded-lg text-primary">
             <Icon name="trending_up" />
@@ -136,7 +137,7 @@ export function DashboardTabContent({
                 pendingTxs.map(tx => (
                   <tr key={tx.id} className="hover:bg-surface-container-lowest transition-colors">
                     <td className="p-md font-bold">{tx.users?.name || 'مستخدم غير معروف'} <br/><span className="text-[11px] text-tertiary">{tx.users?.phone}</span></td>
-                    <td className="p-md text-orange-500 font-bold">{Number(tx.amount).toLocaleString('en-US')}$</td>
+                    <td className="p-md text-orange-500 font-bold">{formatSyp(Number(tx.amount))}</td>
                     <td className="p-md">{tx.method}</td>
                     <td className="p-md text-tertiary">{new Date(tx.created_at).toLocaleDateString('ar-EG')}</td>
                     <td className="p-md text-center">

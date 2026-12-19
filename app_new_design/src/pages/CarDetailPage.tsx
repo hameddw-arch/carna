@@ -139,7 +139,7 @@ export default function CarDetailPage() {
     "offers": {
       "@type": "Offer",
       "price": listing.price,
-      "priceCurrency": listing.price_currency === 'SYP' ? 'SYP' : 'USD',
+      "priceCurrency": "SYP",
       "availability": "https://schema.org/InStock"
     },
     "vehicleCondition": listing.condition === 'new' ? "New" : listing.condition === 'used' ? "Used" : undefined,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { adminSetListingPrice, fetchListingsNeedingPriceReview } from '../../lib/queries/index';
-import { CURRENCY_LABELS, formatNumber, formatPrice, isCurrency, type Currency } from '../../lib/format';
+import { formatNumber, formatPrice } from '../../lib/format';
 
 interface ReviewRow {
   id: string;
@@ -14,7 +14,7 @@ interface ReviewRow {
   status: string | null;
 }
 
-interface Draft { price: string; currency: Currency }
+interface Draft { price: string }
 
 interface PriceReviewPanelProps {
   onAddLog: (action: string, type: string, color: string, icon: string) => void;
@@ -34,7 +34,6 @@ export function PriceReviewPanel({ onAddLog }: PriceReviewPanelProps) {
         setRows(list);
         setDrafts(Object.fromEntries(list.map(r => [r.id, {
           price: r.price != null ? String(r.price) : '',
-          currency: isCurrency(r.price_currency) ? r.price_currency : 'SYP',
         }])));
       })
       .catch(err => console.error('Error loading price review list:', err))
@@ -53,7 +52,7 @@ export function PriceReviewPanel({ onAddLog }: PriceReviewPanelProps) {
     }
     setSavingId(row.id);
     try {
-      await adminSetListingPrice(row.id, Math.round(price), draft.currency);
+      await adminSetListingPrice(row.id, Math.round(price));
       setRows(prev => prev.filter(r => r.id !== row.id));
       onAddLog(`مراجعة سعر إعلان: ${row.title || row.make || row.id}`, 'edit', 'blue', 'price_check');
     } catch (error) {
@@ -97,15 +96,7 @@ export function PriceReviewPanel({ onAddLog }: PriceReviewPanelProps) {
                   className="w-32 px-3 py-2 rounded border border-border-light text-body-sm"
                   dir="ltr"
                 />
-                <select
-                  aria-label="العملة"
-                  value={draft?.currency ?? 'SYP'}
-                  onChange={e => setDraft(row.id, { currency: e.target.value as Currency })}
-                  className="px-3 py-2 rounded border border-border-light text-body-sm"
-                >
-                  <option value="USD">{CURRENCY_LABELS.USD}</option>
-                  <option value="SYP">{CURRENCY_LABELS.SYP}</option>
-                </select>
+                <span className="self-center text-body-sm text-text-muted">ل.س</span>
                 <button
                   onClick={() => save(row)}
                   disabled={savingId === row.id}

@@ -14,7 +14,7 @@ import {
   yearOptions,
 } from '../lib/listingSearch';
 import { BODY_TYPE_LABELS, CONDITION_LABELS, CUSTOMS_STATUS_LABELS } from '../lib/listingFields';
-import { CURRENCY_LABELS, formatNumber, type Currency } from '../lib/format';
+import { formatNumber } from '../lib/format';
 import Icon from './Icon';
 
 interface CarFiltersProps {
@@ -275,7 +275,7 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
         </div>
 
         <div className="flex flex-col gap-xs">
-          <span className={labelClass}>السعر</span>
+          <span className={labelClass}>السعر (ل.س)</span>
           <div className="grid grid-cols-2 gap-xs">
             <input
               aria-label="السعر من"
@@ -300,12 +300,6 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
               className={selectClass}
             />
           </div>
-          <select aria-label="عملة السعر" value={draft.currency ?? ''} onChange={e => set('currency', e.target.value as Currency | '')} className={selectClass}>
-            <option value="">كل العملات</option>
-            {(Object.entries(CURRENCY_LABELS) as [Currency, string][]).map(([code, label]) => (
-              <option key={code} value={code}>{label}</option>
-            ))}
-          </select>
         </div>
 
         <div className="flex flex-col gap-xs">
