@@ -61,7 +61,10 @@ export function SettingsTabContent({
           <h2 className="font-headline-sm text-headline-sm">إعدادات المنصة</h2>
         </div>
         <div className="p-md space-y-md">
-          {systemSettings.map(setting => (
+          {/* JSON settings (payment_methods, social_links) are not plain text: editing them here
+              would overwrite the array or object with a string. Payment methods are edited
+              in the «الباقات» tab. */}
+          {systemSettings.filter(s => s.value === null || typeof s.value !== 'object').map(setting => (
             <div key={setting.id} className="flex flex-col gap-2 p-sm bg-surface-container-low rounded-lg">
               <div className="flex justify-between items-center">
                 <label className="font-label-lg font-bold">{setting.description}</label>

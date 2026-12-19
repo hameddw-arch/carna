@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { adminUpdatePlan, fetchAllPlansForAdmin, type Plan } from '../../lib/queries/index';
 import { formatPlanPrice } from '../../lib/planUtils';
 import Icon from '../../components/Icon';
+import { PaymentMethodsEditor } from './PaymentMethodsEditor';
 
 const AUDIENCE_LABELS: Record<Plan['audience'], string> = {
   workshop: 'الورشات',
@@ -99,6 +100,7 @@ export function PlansTabContent({ onAddLog }: { onAddLog: (action: string, type:
           </ul>
         </section>
       ))}
+      <PaymentMethodsEditor onAddLog={onAddLog} />
     </div>
   );
 }
