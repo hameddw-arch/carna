@@ -391,3 +391,8 @@
 - `e2e/messaging.spec.ts` يغطي البند 3 من المتابعات.
 - اختبار الرسائل كشف أن نشر `supabase_realtime` على staging كان فارغاً، فلم تصل الرسائل الحية. أُضيفت `chats` و`messages` و`notifications` على staging فقط، لتطابق الإنتاج (الإنتاج فيه الثلاثة ولم يتغيّر).
 - `notifications` في نشر الإنتاج لا تضيفها أي migration (أُضيفت من لوحة Supabase). إن أُعيد بناء قاعدة من الـ migrations يجب إضافتها يدوياً، أو بـ migration لاحقة.
+
+## 2026-12-20 — تعطيل الإعلان من لوحة الإدارة يضع الحالة `expired`
+- زر التبديل في لوحة الإدارة كان يرسل `inactive`، وهي ليست من حالات `listings_status_check` (`pending` و`active` و`rejected` و`expired` و`sold`)، فيفشل على staging والإنتاج.
+- بقرار المالك صار التعطيل يضع `expired`، ولا migration. التفعيل يعيدها إلى `active` كما كان.
+- `admin/ListingsTabContent.tsx` غير مستخدم في أي صفحة. أُصلح أيضاً كي لا يُعاد الخطأ إن استُعمل.
