@@ -2,6 +2,10 @@
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/container-queries";
 
+/* Follow-up 16: dark: utilities follow the site's theme button (html.dark),
+   not the system setting, so the two never mix on one page. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: 'Tajawal', system-ui, sans-serif;
 
@@ -165,6 +169,11 @@
     --color-secondary-bright: #9ecaff;
     --color-success-container: rgb(34 197 94 / 0.15);
     --color-on-success-container: #4ade80;
+  }
+  /* The forms plugin paints fields white; in dark mode they kept light text on white. */
+  html.dark :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+    background-color: var(--color-surface-white);
+    color: var(--color-on-surface);
   }
   body {
     font-family: var(--font-sans);
