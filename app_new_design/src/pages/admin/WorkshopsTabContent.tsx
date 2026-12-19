@@ -1,8 +1,15 @@
 import Icon from '../../components/Icon';
 
+const STATUS: Record<string, { label: string; color: string }> = {
+  active: { label: 'فعالة', color: 'bg-green-500' },
+  inactive: { label: 'معطلة', color: 'bg-gray-400' },
+  pending: { label: 'بانتظار الموافقة', color: 'bg-orange-500' },
+  rejected: { label: 'مرفوضة', color: 'bg-red-500' },
+};
+
 interface WorkshopsTabContentProps {
   workshops: any[];
-  onToggleWorkshop: (id: string, currentStatus: boolean) => void;
+  onToggleWorkshop: (id: string, currentStatus: string) => void;
   onDeleteWorkshop: (id: string) => void;
   onAddLog: (action: string, type: string, color: string, icon: string) => void;
 }
@@ -22,8 +29,8 @@ export function WorkshopsTabContent({
           <thead className="bg-surface-container-low text-tertiary text-label-sm border-b border-border-light">
             <tr>
               <th className="p-md font-medium">اسم الورشة</th>
-              <th className="p-md font-medium">المدرب</th>
-              <th className="p-md font-medium">التاريخ</th>
+              <th className="p-md font-medium">المالك</th>
+              <th className="p-md font-medium">تاريخ الإضافة</th>
               <th className="p-md font-medium text-center">الحالة</th>
               <th className="p-md font-medium text-center">إجراءات</th>
             </tr>
@@ -36,24 +43,27 @@ export function WorkshopsTabContent({
             ) : (
               workshops.map(ws => (
                 <tr key={ws.id} className="hover:bg-surface-container-lowest transition-colors">
-                  <td className="p-md font-bold">{ws.title}</td>
-                  <td className="p-md">{ws.instructor_name}</td>
-                  <td className="p-md text-tertiary">{new Date(ws.date).toLocaleDateString('ar-EG')}</td>
+                  <td className="p-md font-bold">{ws.name}</td>
+                  <td className="p-md">{ws.users?.name ?? '—'}</td>
+                  <td className="p-md text-tertiary">{ws.created_at ? new Date(ws.created_at).toLocaleDateString('ar-EG') : '—'}</td>
                   <td className="p-md text-center">
-                    <span className={`px-2 py-1 rounded text-[10px] font-bold text-white
-                      ${ws.is_active ? 'bg-green-500' : 'bg-gray-400'}`}>
-                      {ws.is_active ? 'فعال' : 'معطل'}
+                    <span className={`px-2 py-1 rounded text-[10px] font-bold text-white ${(STATUS[ws.status] ?? STATUS.inactive).color}`}>
+                      {(STATUS[ws.status] ?? STATUS.inactive).label}
                     </span>
                   </td>
                   <td className="p-md text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <button
-                        onClick={() => onToggleWorkshop(ws.id, ws.is_active)}
-                        className="p-1 text-tertiary hover:text-primary transition-colors"
-                        title={ws.is_active ? 'تعطيل' : 'تفعيل'}
-                      >
-                        <Icon name={ws.is_active ? 'toggle_on' : 'toggle_off'} className="text-sm" />
-                      </button>
+                      {/* Pending and rejected workshops are handled in the approvals tab. */}
+                      {(ws.status === 'active' || ws.status === 'inactive') && (
+                        <button
+                          onClick={() => onToggleWorkshop(ws.id, ws.status)}
+                          className="p-1 text-tertiary hover:text-primary transition-colors"
+                          title={ws.status === 'active' ? 'تعطيل' : 'تفعيل'}
+                          aria-label={ws.status === 'active' ? 'تعطيل' : 'تفعيل'}
+                        >
+                          <Icon name={ws.status === 'active' ? 'toggle_on' : 'toggle_off'} className="text-sm" />
+                        </button>
+                      )}
                       <button
                         onClick={() => onDeleteWorkshop(ws.id)}
                         className="p-1 text-tertiary hover:text-error transition-colors"

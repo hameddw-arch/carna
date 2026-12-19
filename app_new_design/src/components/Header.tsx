@@ -110,9 +110,10 @@ export default function Header() {
               </Link>
               {/* Notification Bell */}
               <NotificationBell />
+              {/* On phones logout is in the menu: seven icons do not fit in 375px. */}
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-1 text-error dark:text-red-400 hover:bg-error-container/30 dark:hover:bg-red-900/30 px-2 md:px-3 py-1.5 rounded-lg transition-colors font-bold text-xs md:text-label-md"
+                className="hidden md:flex items-center gap-1 text-error dark:text-red-400 hover:bg-error-container/30 dark:hover:bg-red-900/30 px-2 md:px-3 py-1.5 rounded-lg transition-colors font-bold text-xs md:text-label-md"
                 title="تسجيل الخروج"
                 aria-label="تسجيل الخروج"
               >

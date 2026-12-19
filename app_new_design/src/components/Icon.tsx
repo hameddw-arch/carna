@@ -1,12 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpDown, ArrowUpRight, Award, BadgeCheck, BadgeDollarSign, Ban,
+  ArrowDown, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpDown, ArrowUp, ArrowUpRight, Award, BadgeCheck, BadgeDollarSign, Ban,
   Banknote, Bell, BellRing, Building2, Calendar, Camera, Car, ChartColumn, Check, CheckCheck, ChevronDown,
   ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleHelp, CirclePlus, CircleUser, CircleX, ClipboardCheck,
   ClipboardList, Clock, CloudOff, CloudUpload, Construction, Copy, ExternalLink, Eye, EyeOff, FilePen, FileText,
   Gauge, Hammer, Handshake, Heart, Hourglass, ImagePlus, Info, LayoutDashboard, LayoutGrid, Lightbulb, List,
   ListFilter, LoaderCircle, Lock, LogOut, Mail, Map, MapPin, Megaphone, Menu, MessageCircle, MessageSquare,
-  MessagesSquare, Moon, OctagonAlert, Pencil, Phone, Plus, Search, SearchX, Send, Settings, Share2, Shield,
+  MessagesSquare, Moon, OctagonAlert, Pencil, Phone, Plus, Save, Search, SearchX, Send, Settings, Share2, Shield,
   ShieldCheck, ShieldUser, ShoppingCart, SlidersHorizontal, Star, Store, Sun, Tag, ToggleLeft, ToggleRight,
   Trash2, TrendingUp, TriangleAlert, Trophy, User, Users, UserX, Wallet, Wrench, X, Zap,
 } from 'lucide-react';
@@ -17,7 +17,7 @@ import {
 const ICONS: Record<string, LucideIcon> = {
   account_balance_wallet: Wallet, account_circle: CircleUser, add: Plus, add_a_photo: ImagePlus,
   add_business: Store, add_circle: CirclePlus, admin_panel_settings: ShieldUser, analytics: ChartColumn,
-  arrow_back: ArrowLeft, arrow_forward: ArrowRight, block: Ban, bolt: Zap, build: Wrench,
+  arrow_back: ArrowLeft, arrow_downward: ArrowDown, arrow_forward: ArrowRight, arrow_upward: ArrowUp, block: Ban, bolt: Zap, build: Wrench,
   calendar_today: Calendar, call: Phone, call_made: ArrowUpRight, call_received: ArrowDownLeft,
   campaign: Megaphone, cancel: CircleX, car_repair: Wrench, chat: MessageCircle, chat_bubble: MessageSquare,
   check: Check, check_circle: CircleCheck, chevron_left: ChevronLeft, chevron_right: ChevronRight, close: X,
@@ -37,7 +37,7 @@ const ICONS: Record<string, LucideIcon> = {
   social_leaderboard: Trophy, sort: ArrowUpDown, speed: Gauge, star: Star, star_rate: Star, storefront: Store,
   toggle_off: ToggleLeft, toggle_on: ToggleRight, trending_up: TrendingUp, tune: SlidersHorizontal,
   verified: BadgeCheck, verified_user: ShieldCheck, visibility: Eye, visibility_off: EyeOff,
-  warning: TriangleAlert, workspace_premium: Award,
+  save: Save, warning: TriangleAlert, workspace_premium: Award,
 };
 
 // Only solid shapes are filled: filling an icon with inner lines would hide them.
