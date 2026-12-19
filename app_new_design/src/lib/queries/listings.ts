@@ -279,6 +279,13 @@ export async function updateListing(id: string, listingData: any) {
   return data
 }
 
+/** The listing's current status, read back after an edit (migration 28 may set 'pending'). */
+export async function fetchListingStatus(id: string): Promise<string | null> {
+  const { data, error } = await supabase.from('listings').select('status').eq('id', id).single()
+  if (error) throw error
+  return data?.status ?? null
+}
+
 export async function updateListingStatus(id: string, status: 'active' | 'expired' | 'sold') {
   const { data, error } = await supabase
     .from('listings')
