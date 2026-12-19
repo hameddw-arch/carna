@@ -87,3 +87,75 @@ test('owner edits an ad; far price warns; others cannot edit', async ({ browser 
     await seller.context.close(); await admin.context.close(); await buyer.context.close()
   }
 })
+
+// Follow-up 27 (migration 28): editing an active listing sends it back to
+// review. Saving with no change, the admin's own edits and marking as sold do
+// not. Test listings end expired; nothing is deleted.
+test('editing an active listing sends it back to review', async ({ browser }) => {
+  const seller = await contextFor(browser, 'seller')
+  const admin = await contextFor(browser, 'admin')
+  const model = `E2E-REVIEW-${Date.now()}`
+  const row = {
+    user_id: seller.user.id, make: 'E2E', model, year: 2020, km: 50000, fuel: 'بنزين',
+    transmission: 'أوتوماتيك', color: 'أبيض', city: 'اللاذقية', title: `E2E ${model} 2020`,
+    price: 1000000, price_currency: 'SYP', description: 'اختبار آلي على staging',
+  }
+  const made: string[] = []
+  const status = async (id: string) =>
+    (await admin.client.from('listings').select('status').eq('id', id).single()).data!.status
+  const approve = async (id: string) => {
+    const { error } = await admin.client.from('listings').update({ status: 'active' }).eq('id', id)
+    expect(error).toBeNull()
+    expect(await status(id)).toBe('active')
+  }
+  try {
+    const { data: ads, error } = await seller.client.from('listings').insert([row, row]).select('id')
+    expect(error).toBeNull()
+    made.push(...ads!.map(a => a.id))
+    const [a, b] = made
+    await seller.client.from('listing_images')
+      .insert([0, 1, 2].map(order => ({ listing_id: a, url: `https://img.e2e.test/${model}/${order}.png`, order })))
+    await seller.context.route(url => url.hostname === 'img.e2e.test', r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }))
+
+    // Saving the same values keeps it active.
+    await approve(a)
+    await seller.client.from('listings').update({ price: row.price, description: row.description }).eq('id', a)
+    expect(await status(a)).toBe('active')
+
+    // The admin's own edit keeps it active.
+    await admin.client.from('listings').update({ km: 50001 }).eq('id', a)
+    expect(await status(a)).toBe('active')
+
+    // An owner's change to any field sends it back to review.
+    await seller.client.from('listings').update({ description: 'وصف جديد' }).eq('id', a)
+    expect(await status(a)).toBe('pending')
+
+    // So does a photo change alone.
+    await approve(a)
+    const { error: imgErr } = await seller.client.from('listing_images')
+      .insert({ listing_id: a, url: `https://img.e2e.test/${model}/3.png`, order: 3 })
+    expect(imgErr).toBeNull()
+    expect(await status(a)).toBe('pending')
+
+    // Marking as sold is not an edit: it stays sold, not pending.
+    await approve(b)
+    await seller.client.from('listings').update({ status: 'sold' }).eq('id', b)
+    expect(await status(b)).toBe('sold')
+
+    // In the UI: the page warns first, and says so after saving.
+    await approve(a)
+    const page = seller.page
+    await page.goto(`/edit-ad/${a}`)
+    await expect(page.getByRole('note')).toContainText('يعود إلى المراجعة')
+    const next = page.getByRole('button', { name: 'التالي' })
+    for (let i = 0; i < 3; i++) await next.click()
+    await page.locator('#listing-price').fill('1100000')
+    await page.getByRole('button', { name: 'حفظ التعديلات' }).click()
+    await expect(page.getByText('تم تعديل إعلانك بنجاح')).toBeVisible()
+    await expect(page.getByText('عاد إعلانك إلى المراجعة')).toBeVisible()
+    expect(await status(a)).toBe('pending')
+  } finally {
+    if (made.length) await admin.client.from('listings').update({ status: 'expired' }).in('id', made)
+    await seller.context.close(); await admin.context.close()
+  }
+})

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchListing, updateListing, uploadListingImages, fetchGovernorates } from '../lib/queries/index';
+import { fetchListing, fetchListingStatus, updateListing, uploadListingImages, fetchGovernorates } from '../lib/queries/index';
 import ListingForm, { type ListingFormResult } from '../components/listing/ListingForm';
 import type { ListingRow } from '../types';
 import Icon from '../components/Icon';
@@ -12,6 +12,7 @@ export default function EditAdPage() {
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [backToReview, setBackToReview] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [listing, setListing] = useState<ListingRow | null>(null);
   const [existingImages, setExistingImages] = useState<string[]>([]);
@@ -52,6 +53,9 @@ export default function EditAdPage() {
       await updateListing(id, data);
       // Only the newly uploaded images; the existing ones are already linked.
       await uploadListingImages(id, newImages.map(i => i.url), existingImages.length);
+      if (listing?.status === 'active') {
+        setBackToReview(await fetchListingStatus(id).then(s => s === 'pending', () => false));
+      }
       setShowSuccess(true);
       setTimeout(() => navigate('/dashboard'), 2000);
       return true;
@@ -62,6 +66,9 @@ export default function EditAdPage() {
       setIsSubmitting(false);
     }
   };
+
+  // Migration 28: the server sends an edited active listing back to review.
+  const wasActive = listing?.status === 'active';
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
@@ -74,6 +81,9 @@ export default function EditAdPage() {
           <div className="bg-verification-blue/10 border border-verification-blue rounded-xl p-xl flex flex-col items-center justify-center text-center py-20">
             <Icon name="check_circle" className="text-[64px] text-verification-blue mb-md" />
             <h2 className="font-headline-md text-headline-md text-primary mb-sm font-bold">تم تعديل إعلانك بنجاح!</h2>
+            {backToReview && (
+              <p className="font-body-md text-body-md text-on-surface mb-sm">عاد إعلانك إلى المراجعة، وسيظهر في الموقع بعد موافقة الإدارة.</p>
+            )}
             <p className="font-body-md text-body-md text-tertiary">جاري توجيهك إلى لوحة التحكم...</p>
           </div>
         </main>
@@ -87,6 +97,11 @@ export default function EditAdPage() {
         <section className="flex flex-col gap-base max-w-3xl w-full mx-auto">
           <h1 className="font-headline-lg text-headline-lg text-primary">تعديل الإعلان</h1>
           <p className="font-body-md text-body-md text-tertiary">قم بتحديث تفاصيل سيارتك بدقة.</p>
+          {wasActive && (
+            <p role="note" className="bg-accent-yellow/15 border border-accent-yellow rounded-lg p-sm text-body-sm">
+              إعلانك منشور الآن. عند حفظ أي تعديل يعود إلى المراجعة، ويختفي من الموقع حتى توافق عليه الإدارة.
+            </p>
+          )}
           {error && <div role="alert" className="bg-error/10 text-error p-sm rounded-lg font-bold">{error}</div>}
         </section>
         {listing && (
