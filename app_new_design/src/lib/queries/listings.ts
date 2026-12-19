@@ -279,7 +279,7 @@ export async function updateListing(id: string, listingData: any) {
   return data
 }
 
-export async function updateListingStatus(id: string, status: 'active' | 'inactive' | 'sold') {
+export async function updateListingStatus(id: string, status: 'active' | 'expired' | 'sold') {
   const { data, error } = await supabase
     .from('listings')
     .update({ status })

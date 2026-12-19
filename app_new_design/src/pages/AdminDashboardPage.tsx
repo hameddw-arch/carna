@@ -83,7 +83,8 @@ export default function AdminDashboardPage() {
 
   const handleToggleListing = async (id: string, currentStatus: string) => {
     try {
-      const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+      // 'expired' takes it off the site; listings_status_check has no 'inactive'.
+      const newStatus = currentStatus === 'active' ? 'expired' : 'active';
       await updateListingStatus(id, newStatus);
       setListings(prev => prev.map(l => l.id === id ? { ...l, status: newStatus } : l));
       addLog(`تغيير حالة إعلان إلى ${newStatus === 'active' ? 'مفعل' : 'معطل'}`, 'edit', 'blue', 'toggle_on');
