@@ -17,6 +17,12 @@ export function formatNumber(n: number | null | undefined, maxFractionDigits = 0
   return Number(n).toLocaleString('en-US', { maximumFractionDigits: maxFractionDigits })
 }
 
+/** Wallet / plan amounts: «25,000 ل.س» (0 allowed). All money is in new SYP since 2026-12-19. */
+export function formatSyp(amount: number | null | undefined): string {
+  if (amount == null || !Number.isFinite(Number(amount))) return '—'
+  return `${formatNumber(amount)} ل.س`
+}
+
 /** «$6,800» or «680,000 ل.س». Returns «—» when the amount is missing. */
 export function formatPrice(amount: number | null | undefined, currency: Currency | string | null | undefined): string {
   if (amount == null || !Number.isFinite(Number(amount)) || Number(amount) <= 0) return '—'

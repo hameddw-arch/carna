@@ -8,7 +8,7 @@ describe('filtersFromParams', () => {
     expect(f.model).toBe('سيراتو')
     expect(f.yearFrom).toBe(2015)
     expect(f.priceTo).toBe(10000)
-    expect(f.currency).toBe('USD')
+    expect('currency' in f).toBe(false) // all prices are SYP; the old param is ignored
     expect(f.fuel).toBe('بنزين')
     expect(f.sort).toBe('price_asc')
     expect(f.page).toBe(2)
@@ -18,7 +18,6 @@ describe('filtersFromParams', () => {
     const f = filtersFromParams(new URLSearchParams('yearFrom=abc&priceFrom=-5&currency=EUR&fuel=نووي&sort=random&page=0&bodyType=tank&evil=1'))
     expect(f.yearFrom).toBeUndefined()
     expect(f.priceFrom).toBeUndefined()
-    expect(f.currency).toBeUndefined()
     expect(f.fuel).toBeUndefined()
     expect(f.bodyType).toBeUndefined()
     expect(f.sort).toBe('newest')

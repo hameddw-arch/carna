@@ -53,7 +53,7 @@ export default function PlansTable({ audience, onSelect, ctaTo = '/plans', freeT
     <div className={`grid grid-cols-1 ${cols} gap-md`}>
       {plans.map(plan => {
         const isCurrent = !!currentPlanId && plan.id === currentPlanId;
-        const free = plan.price_usd === 0;
+        const free = plan.price_syp === 0;
         const btnClass = `mt-auto block w-full text-center py-sm rounded-lg font-label-lg text-label-lg transition-all active:scale-95 disabled:opacity-50 ${
           plan.is_highlighted
             ? 'bg-accent-yellow text-black hover:brightness-95'

@@ -1,7 +1,7 @@
 import { supabase } from '../supabase'
 
 // All money operations run server-side (migration 15_wallet_rpcs.sql).
-// Wallet unit: USD (numeric(12,2)).
+// Wallet unit: new Syrian pounds (numeric(12,2)), since migration 27.
 
 export async function fetchPendingTransactions() {
   const { data, error } = await supabase
@@ -43,7 +43,7 @@ export interface Plan {
   audience: 'workshop' | 'dealer' | 'rental_office'
   code: string
   name_ar: string
-  price_usd: number
+  price_syp: number
   duration_days: number
   features: { text: string; included: boolean }[]
   limits: Record<string, number | null>
@@ -54,12 +54,32 @@ export interface Plan {
 export async function fetchPlans(audience: Plan['audience']) {
   const { data, error } = await supabase
     .from('plans')
-    .select('id, audience, code, name_ar, price_usd, duration_days, features, limits, is_highlighted, sort_order')
+    .select('id, audience, code, name_ar, price_syp, duration_days, features, limits, is_highlighted, sort_order')
     .eq('audience', audience)
     .eq('is_active', true)
     .order('sort_order')
   if (error) throw error
-  return (data || []).map(p => ({ ...p, price_usd: Number(p.price_usd) })) as Plan[]
+  return (data || []).map(p => ({ ...p, price_syp: Number(p.price_syp) })) as Plan[]
+}
+
+/** Admin: every plan, active or not, for the plans tab. */
+export async function fetchAllPlansForAdmin() {
+  const { data, error } = await supabase
+    .from('plans')
+    .select('id, audience, code, name_ar, price_syp, duration_days, features, limits, is_highlighted, sort_order')
+    .order('audience')
+    .order('sort_order')
+  if (error) throw error
+  return (data || []).map(p => ({ ...p, price_syp: Number(p.price_syp) })) as Plan[]
+}
+
+/** Admin only (checked in the RPC): set a plan's price in SYP and its duration in days. */
+export async function adminUpdatePlan(planId: string, priceSyp: number, durationDays: number) {
+  const { data, error } = await supabase.rpc('admin_update_plan', {
+    p_plan_id: planId, p_price_syp: priceSyp, p_duration_days: durationDays,
+  })
+  if (error) throw error
+  return data as { id: string; code: string; price_syp: number; duration_days: number }
 }
 
 export class InsufficientFundsError extends Error {
@@ -96,20 +116,20 @@ export interface MySubscription {
   starts_at: string
   ends_at: string | null
   status: 'active' | 'expired' | 'cancelled'
-  plan: Pick<Plan, 'id' | 'code' | 'name_ar' | 'price_usd' | 'duration_days' | 'limits'> | null
+  plan: Pick<Plan, 'id' | 'code' | 'name_ar' | 'price_syp' | 'duration_days' | 'limits'> | null
 }
 
 /** The signed-in user's subscriptions, newest first (RLS: own rows only). */
 export async function fetchMySubscriptions(userId: string) {
   const { data, error } = await supabase
     .from('subscriptions')
-    .select('id, target_type, target_id, starts_at, ends_at, status, plan:plans(id, code, name_ar, price_usd, duration_days, limits)')
+    .select('id, target_type, target_id, starts_at, ends_at, status, plan:plans(id, code, name_ar, price_syp, duration_days, limits)')
     .eq('user_id', userId)
     .order('starts_at', { ascending: false })
   if (error) throw error
   return (data || []).map((s: any) => ({
     ...s,
-    plan: s.plan ? { ...s.plan, price_usd: Number(s.plan.price_usd) } : null,
+    plan: s.plan ? { ...s.plan, price_syp: Number(s.plan.price_syp) } : null,
   })) as MySubscription[]
 }
 

@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { requestWalletTopup } from '../lib/queries/transactions';
 import { useSiteSettings, type PaymentMethod } from '../hooks/useSiteSettings';
 import Icon from '../components/Icon';
+import { formatNumber, formatSyp } from '../lib/format';
 
 // Top-up methods and their numbers come from system_settings.payment_methods
 // (P1-06). These names only label old transactions; they carry no numbers.
@@ -24,7 +25,7 @@ export default function WalletPage() {
   const [txs, setTxs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState(() => searchParams.get('amount') ?? '');
-  const [minTopup, setMinTopup] = useState(5);
+  const [minTopup, setMinTopup] = useState(500);
   const settings = useSiteSettings();
   const methods = settings?.payment_methods ?? [];
   const [method, setMethod] = useState('');
@@ -48,12 +49,12 @@ export default function WalletPage() {
   }, [user]);
 
   useEffect(() => {
-    supabase.from('system_settings').select('value').eq('key', 'wallet_min_topup_usd').maybeSingle()
+    supabase.from('system_settings').select('value').eq('key', 'wallet_min_topup_syp').maybeSingle()
       .then(({ data }) => { const n = Number(data?.value); if (n > 0) setMinTopup(n); });
   }, []);
 
   async function requestTopup() {
-    if (!amount || Number(amount) < minTopup) return alert(`الحد الأدنى للشحن ${minTopup}$`);
+    if (!amount || Number(amount) < minTopup) return alert(`الحد الأدنى للشحن ${formatSyp(minTopup)}`);
     if (!user || !selectedMethod) return;
 
     setSending(true);
@@ -95,11 +96,11 @@ export default function WalletPage() {
           </div>
           <h1 className="font-headline-lg text-headline-lg font-black text-on-surface mb-sm">المحفظة الإلكترونية</h1>
           <p className="font-label-md text-label-md text-on-surface-variant mb-xs">رصيدك الحالي</p>
-          <div className="flex items-baseline gap-xs" dir="ltr" aria-label={`الرصيد ${balance} دولار أمريكي`}>
+          <div className="flex items-baseline gap-xs" dir="ltr" aria-label={`الرصيد ${formatNumber(balance)} ليرة سورية`}>
             <span className="font-display-md text-display-md font-black text-accent-yellow leading-none">
-              ${balance.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+              {formatNumber(balance)}
             </span>
-            <span className="font-label-lg text-label-lg text-on-surface-variant font-bold">USD</span>
+            <span className="font-label-lg text-label-lg text-on-surface-variant font-bold">ل.س</span>
           </div>
         </div>
       </div>
@@ -151,7 +152,7 @@ export default function WalletPage() {
                       tx.type === 'credit' ? 'text-green-600' :
                       tx.type === 'pending' ? 'text-orange-500' : 'text-red-600'
                     }`}>
-                    <span dir="ltr">{tx.type === 'credit' ? '+' : tx.type === 'debit' ? '-' : ''}{Math.abs(Number(tx.amount)).toLocaleString('en-US')}$</span>
+                    <span dir="ltr">{tx.type === 'credit' ? '+' : tx.type === 'debit' ? '-' : ''}{formatSyp(Math.abs(Number(tx.amount)))}</span>
                   </div>
                 </div>
               ))}
@@ -211,12 +212,12 @@ export default function WalletPage() {
                 </div>
 
                 <div className="flex flex-col gap-xs">
-                  <label className="font-label-md text-label-md text-on-surface-variant font-bold">المبلغ المحول ($)</label>
-                  <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="أدخل المبلغ بالدولار (مثل: 25)" className="w-full bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all text-center" />
+                  <label className="font-label-md text-label-md text-on-surface-variant font-bold">المبلغ المحول (ل.س)</label>
+                  <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="أدخل المبلغ بالليرة (مثل: 25000)" inputMode="numeric" min={minTopup} dir="ltr" className="w-full bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all text-center" />
                   <div className="flex flex-wrap gap-xs mt-xs">
-                    {[10, 25, 50, 100].map(n => (
+                    {[5000, 10000, 25000, 50000].map(n => (
                       <button key={n} onClick={() => setAmount(String(n))} className="flex-1 bg-surface-container-low border border-border-light py-xs rounded text-tertiary font-label-sm hover:bg-surface-container hover:text-primary transition-all">
-                        {n.toLocaleString()}
+                        {formatNumber(n)}
                       </button>
                     ))}
                   </div>

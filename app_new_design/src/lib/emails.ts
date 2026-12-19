@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import { formatPrice } from './format'
+import { formatPrice, formatSyp } from './format'
 
 // استدعاء Supabase Edge Function لإرسال البريد عبر Resend
 async function sendEmail(to: string, subject: string, html: string) {
@@ -63,11 +63,11 @@ export async function emailAdminTopupRequest(userPhone: string, amount: number, 
   if (!adminEmail) return
   await sendEmail(
     adminEmail,
-    `💰 طلب شحن محفظة: ${amount.toLocaleString('en-US')}$`,
+    `💰 طلب شحن محفظة: ${formatSyp(amount)}`,
     `<div dir="rtl" style="font-family:sans-serif;max-width:500px;margin:auto">
       <h2>طلب شحن محفظة جديد</h2>
       <p>المستخدم: <strong>${userPhone}</strong></p>
-      <p>المبلغ: <strong>${amount.toLocaleString('en-US')}$</strong></p>
+      <p>المبلغ: <strong>${formatSyp(amount)}</strong></p>
       <p>الطريقة: ${method}</p>
       <a href="https://carna.online/admin" style="display:inline-block;background:#FDB700;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
         تأكيد الشحن من الإدارة

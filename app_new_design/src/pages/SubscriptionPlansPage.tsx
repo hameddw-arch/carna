@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase';
 import SEO from '../components/SEO';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 import Icon from '../components/Icon';
+import { formatSyp } from '../lib/format';
 
 export default function SubscriptionPlansPage() {
   const settings = useSiteSettings();
@@ -57,7 +58,7 @@ export default function SubscriptionPlansPage() {
     }
 
     // Price shown for confirmation only; the server charges the price stored in `plans`.
-    if (!window.confirm(`هل أنت متأكد من خصم ${plan.price_usd}$ من محفظتك للاشتراك بباقة ${plan.name_ar}؟`)) return;
+    if (!window.confirm(`هل أنت متأكد من خصم ${formatSyp(plan.price_syp)} من محفظتك للاشتراك بباقة ${plan.name_ar}؟`)) return;
     setBusy(true);
     try {
       const res = await purchasePlan(plan.id, 'workshop', service.id);
@@ -66,7 +67,7 @@ export default function SubscriptionPlansPage() {
       alert('تم الاشتراك بالباقة بنجاح!');
     } catch (err) {
       if (err instanceof InsufficientFundsError) {
-        const missing = err.shortfall ? ` (ينقصك ${err.shortfall}$)` : '';
+        const missing = err.shortfall ? ` (ينقصك ${formatSyp(err.shortfall)})` : '';
         if (window.confirm(`رصيدك الحالي غير كافٍ${missing}. هل تريد الانتقال لصفحة المحفظة لشحن الرصيد؟`)) {
           navigate(err.shortfall ? `/wallet?amount=${Math.ceil(err.shortfall)}` : '/wallet');
         }
@@ -90,11 +91,11 @@ export default function SubscriptionPlansPage() {
     "name": "باقات اشتراك كارنا",
     "description": "باقات اشتراك مرنة للورشات والمعارض السوري",
     "url": "https://carna.online/plans",
-    "offers": plans.filter(p => p.price_usd > 0).map(p => ({
+    "offers": plans.filter(p => p.price_syp > 0).map(p => ({
       "@type": "Offer",
       "name": p.name_ar,
-      "price": String(p.price_usd),
-      "priceCurrency": "USD"
+      "price": String(p.price_syp),
+      "priceCurrency": "SYP"
     }))
   };
 
@@ -150,7 +151,7 @@ export default function SubscriptionPlansPage() {
                           تنتهي في {new Date(subscription.ends_at).toLocaleDateString('ar-SY', { year: 'numeric', month: 'long', day: 'numeric' })} (متبقٍ {daysLeft} يوماً)
                         </p>
                       )}
-                      <p className="font-body-sm text-body-sm text-text-muted">الرصيد المتاح: <span className="text-text-primary font-bold" dir="ltr">{balance.toLocaleString('en-US')}$</span></p>
+                      <p className="font-body-sm text-body-sm text-text-muted">الرصيد المتاح: <span className="text-text-primary font-bold" dir="ltr">{formatSyp(balance)}</span></p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-sm">

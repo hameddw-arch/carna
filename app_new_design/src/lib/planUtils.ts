@@ -1,7 +1,8 @@
 import type { Plan, MySubscription } from './queries/index';
+import { formatSyp } from './format';
 
-export function formatPlanPrice(plan: Pick<Plan, 'price_usd'>) {
-  return plan.price_usd === 0 ? 'مجاناً' : `${plan.price_usd.toLocaleString('en-US')}$`;
+export function formatPlanPrice(plan: Pick<Plan, 'price_syp'>) {
+  return plan.price_syp === 0 ? 'مجاناً' : formatSyp(plan.price_syp);
 }
 
 /** Whole days until `endsAt` (never negative); null when there is no end date. */

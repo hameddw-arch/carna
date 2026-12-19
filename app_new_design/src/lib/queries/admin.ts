@@ -4,8 +4,8 @@ export async function fetchAdminStats() {
   const { count: listingsCount } = await supabase.from('listings').select('*', { count: 'exact', head: true })
   const { count: usersCount } = await supabase.from('users').select('*', { count: 'exact', head: true })
   const { count: servicesCount } = await supabase.from('services').select('*', { count: 'exact', head: true })
-  // Revenue in USD = sum of plan purchases, computed on the server (18_admin_revenue.sql).
-  const { data: revenue, error: revenueError } = await supabase.rpc('admin_revenue_usd')
+  // Revenue in new SYP = sum of plan purchases, computed on the server (27_syp_currency_admin_plans.sql).
+  const { data: revenue, error: revenueError } = await supabase.rpc('admin_revenue_syp')
   if (revenueError) console.warn('Failed to fetch revenue:', revenueError)
 
   return {
@@ -196,10 +196,10 @@ export async function fetchListingsNeedingPriceReview(limit = 100) {
 }
 
 // Admin-only: RLS and trg_listings_guard reject this for anyone else.
-export async function adminSetListingPrice(id: string, price: number, currency: 'USD' | 'SYP') {
+export async function adminSetListingPrice(id: string, price: number) {
   const { error } = await supabase
     .from('listings')
-    .update({ price, price_currency: currency, price_needs_review: false })
+    .update({ price, price_currency: 'SYP', price_needs_review: false })
     .eq('id', id)
   if (error) throw error
   return true

@@ -24,8 +24,8 @@ describe('getOptimizedImageUrl / imageSrcSet', () => {
 describe('planUtils', () => {
   afterEach(() => { vi.useRealTimers() })
   it('formats plan prices', () => {
-    expect(formatPlanPrice({ price_usd: 0 })).toBe('مجاناً')
-    expect(formatPlanPrice({ price_usd: 1500 })).toBe('1,500$')
+    expect(formatPlanPrice({ price_syp: 0 })).toBe('مجاناً')
+    expect(formatPlanPrice({ price_syp: 150000 })).toBe('150,000 ل.س')
   })
   it('counts whole days left, never negative', () => {
     vi.useFakeTimers()

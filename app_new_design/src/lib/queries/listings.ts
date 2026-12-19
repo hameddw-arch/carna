@@ -1,7 +1,6 @@
 import { supabase } from '../supabase'
 import { PLACEHOLDER } from './utils'
 import type { BodyType, CarCondition, CustomsStatus, ListingRow, SellerType } from '../../types'
-import type { Currency } from '../format'
 
 export const LISTING_SELECT = `*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count)`
 
@@ -17,7 +16,6 @@ export interface ListingFilters {
   yearTo?: number
   priceFrom?: number
   priceTo?: number
-  currency?: Currency
   kmMax?: number
   fuel?: string
   transmission?: string
@@ -56,7 +54,6 @@ function buildListingsQuery(filters: ListingFilters, head: boolean) {
   if (filters.model) query = query.eq('model', filters.model)
   if (filters.yearFrom) query = query.gte('year', filters.yearFrom)
   if (filters.yearTo) query = query.lte('year', filters.yearTo)
-  if (filters.currency) query = query.eq('price_currency', filters.currency)
   if (filters.priceFrom) query = query.gte('price', filters.priceFrom)
   if (filters.priceTo) query = query.lte('price', filters.priceTo)
   if (filters.kmMax) query = query.lte('km', filters.kmMax)
@@ -68,7 +65,7 @@ function buildListingsQuery(filters: ListingFilters, head: boolean) {
   if (filters.sellerType) query = query.eq('seller_type', filters.sellerType)
   if (filters.tag) query = query.eq('listing_tags.tag', filters.tag)
 
-  // Price sorts compare raw numbers; without a currency filter USD and SYP prices mix (see DECISIONS.md).
+  // All prices are in new SYP (migration 27), so price sorts compare like with like.
   if (filters.sort === 'price_asc') query = query.order('price', { ascending: true, nullsFirst: false })
   else if (filters.sort === 'price_desc') query = query.order('price', { ascending: false, nullsFirst: false })
   return query.order('created_at', { ascending: false })

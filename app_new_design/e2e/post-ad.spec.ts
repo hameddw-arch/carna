@@ -52,7 +52,7 @@ test('post an ad in four steps with three photos', async ({ browser }) => {
 
   // Step 4: price and place.
   await expect(page.getByRole('group', { name: 'السعر والتواصل' })).toBeVisible()
-  await page.locator('#listing-price').fill('12000')
+  await page.locator('#listing-price').fill('950000')
   await page.locator('#lf-city').selectOption({ index: 1 })
   await page.getByRole('button', { name: 'أرسل الإعلان للمراجعة' }).click()
 
@@ -69,7 +69,7 @@ test('post an ad in four steps with three photos', async ({ browser }) => {
     .eq('model', model)
     .single()
   expect(error).toBeNull()
-  expect(listing).toMatchObject({ status: 'pending', make: 'E2E', price: 12000, price_currency: 'USD', user_id: user.id })
+  expect(listing).toMatchObject({ status: 'pending', make: 'E2E', price: 950000, price_currency: 'SYP', user_id: user.id })
   const images = [...(listing!.listing_images as { url: string; order: number }[])].sort((a, b) => a.order - b.order)
   expect(images.map(i => i.url)).toEqual([1, 2, 3].map(n => `https://img.e2e.test/${model}/${n}.png`))
 
