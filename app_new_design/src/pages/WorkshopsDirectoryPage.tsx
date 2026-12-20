@@ -10,6 +10,7 @@ import Icon from '../components/Icon';
 import { SkeletonGrid } from '../components/ui/Skeletons';
 import LoadError from '../components/ui/LoadError';
 import { formatNumber } from '../lib/format';
+import AdSlot from '../components/AdSlot';
 
 // P1-04: the directory shows this many rows, then «مشاهدة المزيد» adds the same again.
 const WORKSHOPS_PAGE_SIZE = 12;
@@ -83,6 +84,9 @@ export default function WorkshopsDirectoryPage() {
         { label: 'الورشات والخدمات' }
       ]} />
 
+      {/* P2-02: workshops_top slot, matched to the chosen governorate */}
+      <AdSlot placement="workshops_top" governorate={city || null} className="mb-xl" />
+
       {/* Subscription Plans Section */}
       <section className="mb-xl text-center">
         <h2 className="font-headline-lg text-headline-lg mb-md">اختر باقة التميز لورشتك</h2>
@@ -152,19 +156,6 @@ export default function WorkshopsDirectoryPage() {
       </section>
       )}
 
-      {/* Sponsorship Banner */}
-      <section className="mb-xl">
-        <div className="w-full h-32 md:h-48 bg-surface-container-highest rounded-xl flex items-center justify-between px-lg overflow-hidden relative border border-border-light">
-          <div className="z-10 text-right">
-            <h3 className="font-headline-md text-headline-md text-text-primary mb-xs">أعلن هنا لمن يبحث عن سيارة أو ورشة</h3>
-            <p className="font-body-md text-body-md text-tertiary">روّج لورشتك أو قطع غيارك بأقل التكاليف.</p>
-          </div>
-          <div className="hidden md:flex flex-col items-center justify-center bg-accent-yellow px-xl py-md transform rotate-12 -ml-20">
-            <Link to="/contact" className="font-headline-lg text-headline-lg font-black text-on-primary-container">أعلن هنا</Link>
-          </div>
-          <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent"></div>
-        </div>
-      </section>
 
       {/* Workshop Directory with Filters */}
       <section className="grid grid-cols-1 lg:grid-cols-4 gap-lg">

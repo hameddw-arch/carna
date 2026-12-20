@@ -9,7 +9,9 @@ import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
 export type { CarCardData };
 
 /** priority: the card is in the first screen of a list, so its image loads at once (LCP) instead of lazily. */
-export default function CarCard({ car, urgent, priority }: { car: CarCardData; urgent?: boolean; priority?: boolean }) {
+/** Badges come from live paid promotions (car.urgent / car.pinned, P2-03). */
+/** sponsored: a paid «native» ad in the results (P2-02); «ممول» is always shown. onOpen logs the click. */
+export default function CarCard({ car, priority, sponsored, onOpen }: { car: CarCardData; priority?: boolean; sponsored?: boolean; onOpen?: () => void }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const rate = useExchangeRate();
   const fav = isFavorite(car.id);
@@ -33,9 +35,20 @@ export default function CarCard({ car, urgent, priority }: { car: CarCardData; u
   return (
     <div className="bg-surface-white border border-border-light rounded-lg overflow-hidden relative group hover:border-accent-yellow transition-all">
 
-      {urgent && (
-        <div className="absolute top-0 end-0 z-10">
-          <div className="bg-accent-yellow text-text-primary px-sm py-1 font-label-sm text-label-sm shadow-sm">مستعجل</div>
+      {(sponsored || car.urgent || car.pinned) && (
+        <div className="absolute top-0 end-0 z-10 flex flex-col items-end">
+          {sponsored && (
+            <div className="bg-secondary text-on-secondary dark:bg-blue-600 dark:text-white px-sm py-1 font-label-sm text-label-sm shadow-sm">ممول</div>
+          )}
+          {car.pinned && (
+            <div className="flex items-center gap-1 bg-text-primary text-accent-yellow dark:bg-black px-sm py-1 font-label-sm text-label-sm shadow-sm">
+              <Icon name="star" className="text-[14px]" fill />
+              مميز
+            </div>
+          )}
+          {car.urgent && (
+            <div className="bg-accent-yellow text-black px-sm py-1 font-label-sm text-label-sm shadow-sm">مستعجل</div>
+          )}
         </div>
       )}
       <button
@@ -45,7 +58,7 @@ export default function CarCard({ car, urgent, priority }: { car: CarCardData; u
       >
         <Icon name="favorite" className="text-[20px]" fill={fav} />
       </button>
-      <Link to={`/car/${car.id}`} className="block h-28 md:h-48 overflow-hidden relative">
+      <Link to={`/car/${car.id}`} onClick={onOpen} className="block h-28 md:h-48 overflow-hidden relative">
         <img
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           src={getOptimizedImageUrl(car.image, 600)}
@@ -70,7 +83,7 @@ export default function CarCard({ car, urgent, priority }: { car: CarCardData; u
         )}
       </Link>
       <div className="p-xs md:p-sm">
-        <Link to={`/car/${car.id}`} className="flex items-center min-h-11 mb-xs hover:opacity-80 transition-opacity">
+        <Link to={`/car/${car.id}`} onClick={onOpen} className="flex items-center min-h-11 mb-xs hover:opacity-80 transition-opacity">
           <h3 className="font-label-lg text-label-lg md:font-headline-sm md:text-headline-sm text-text-primary line-clamp-2 md:line-clamp-none">{car.title}</h3>
         </Link>
         <p className="font-label-lg text-label-lg md:font-headline-sm md:text-headline-sm text-primary dark:text-primary-fixed-dim font-bold" dir="ltr" style={{ textAlign: 'right' }}>

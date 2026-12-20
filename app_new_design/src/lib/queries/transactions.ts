@@ -14,11 +14,13 @@ export async function fetchPendingTransactions() {
   return data || []
 }
 
-export async function requestWalletTopup(amount: number, method: string, ref?: string) {
+/** receiptKey: from uploadReceipt (private bucket); the server checks it is the caller's. */
+export async function requestWalletTopup(amount: number, method: string, ref?: string, receiptKey?: string | null) {
   const { data, error } = await supabase.rpc('request_wallet_topup', {
     p_amount: amount,
     p_method: method,
     p_ref: ref ?? null,
+    ...(receiptKey ? { p_receipt_key: receiptKey } : {}),
   })
   if (error) throw new Error(error.message)
   return data as string

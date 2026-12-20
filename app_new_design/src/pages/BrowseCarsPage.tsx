@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import CarCard from '../components/CarCard';
+import { SponsoredCarCard } from '../components/AdSlot';
+import { fetchNativeAds } from '../lib/queries/promotions';
 import CarFilters from '../components/CarFilters';
 import CarSearchBox from '../components/CarSearchBox';
 import BodyTypeGrid from '../components/BodyTypeGrid';
@@ -35,6 +37,8 @@ export default function BrowseCarsPage() {
   const [moreError, setMoreError] = useState(false);
   const [tagStats, setTagStats] = useState<Array<{ tag: string; count: number }>>([]);
   const [dbGovernorates, setDbGovernorates] = useState<string[]>([]);
+  // P2-02: up to two sponsored listings, shown at grid positions 3 and 10.
+  const [nativeAds, setNativeAds] = useState<{ promotionId: string; car: CarCardData }[]>([]);
   const lastTracked = useRef('');
 
   useEffect(() => {
@@ -45,13 +49,22 @@ export default function BrowseCarsPage() {
     }).catch(() => setDbGovernorates([]));
   }, []);
 
+  // Sponsored listings follow the chosen governorate and make. A failure just shows no ads.
+  useEffect(() => {
+    let alive = true;
+    fetchNativeAds(filters.city, filters.make)
+      .then(ads => { if (alive) setNativeAds(ads.map(a => ({ promotionId: a.promotionId, car: toCarCard(a.row) }))); })
+      .catch(() => { if (alive) setNativeAds([]); });
+    return () => { alive = false; };
+  }, [filters.city, filters.make]);
+
   useEffect(() => {
     let alive = true;
     setLoading(true);
     setError(false);
     setMoreError(false);
     setLastPage(filters.page ?? 1);
-    fetchListings(filters)
+    fetchListings(filters, { pinnedFirst: true })
       .then(({ rows, total }) => {
         if (!alive) return;
         // A page past the end (old link, or listings sold since): jump to the last real page.
@@ -91,7 +104,7 @@ export default function BrowseCarsPage() {
     const next = lastPage + 1;
     setLoadingMore(true);
     setMoreError(false);
-    fetchListings({ ...filters, page: next })
+    fetchListings({ ...filters, page: next }, { pinnedFirst: true })
       .then(({ rows, total }) => {
         const seen = new Set(cars.map(c => c.id));
         // A listing published meanwhile shifts the pages by one; skip what is already shown.
@@ -184,9 +197,16 @@ export default function BrowseCarsPage() {
                 <>
                   <h2 className="sr-only">قائمة السيارات</h2>
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md">
-                    {cars.map((car, i) => (
-                      <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} priority={i < 3} />
-                    ))}
+                    {cars.map((car, i) => {
+                      // A sponsored card goes before real result #3 and #10 (if the list is that long).
+                      const ad = i === 2 ? nativeAds[0] : i === 9 ? nativeAds[1] : undefined;
+                      return (
+                        <Fragment key={car.id}>
+                          {ad && <SponsoredCarCard promotionId={ad.promotionId} car={ad.car} governorate={filters.city} />}
+                          <CarCard car={car} priority={i < 3} />
+                        </Fragment>
+                      );
+                    })}
                   </div>
                   <div className="mt-xl flex flex-col items-center gap-sm">
                     <p className="font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">

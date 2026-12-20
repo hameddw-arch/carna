@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import CarCard from '../components/CarCard';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
-import { fetchListings, fetchGovernorates, fetchDistinctMakes, fetchDistinctModels, fetchServices } from '../lib/queries/index';
+import { fetchListings, fetchUrgentListings, fetchGovernorates, fetchDistinctMakes, fetchDistinctModels, fetchServices } from '../lib/queries/index';
 import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 import CarFilters from '../components/CarFilters';
 import BodyTypeGrid from '../components/BodyTypeGrid';
@@ -15,6 +15,7 @@ import { useSiteSettings } from '../hooks/useSiteSettings';
 import Icon from '../components/Icon';
 import { SkeletonGrid } from '../components/ui/Skeletons';
 import LoadError from '../components/ui/LoadError';
+import AdSlot from '../components/AdSlot';
 
 export default function HomePage() {
   usePageView('/');
@@ -70,11 +71,11 @@ export default function HomePage() {
     setLatestError(false);
     Promise.all([
       fetchListings({ pageSize: 12 }),
-      fetchListings({ tag: 'عاجل', pageSize: 4 }),
+      fetchUrgentListings(4),
     ]).then(([latest, urgent]) => {
       const mapped = latest.rows.map(toCarCard);
       setLatestCars(mapped);
-      const urgentMapped = urgent.rows.map(toCarCard);
+      const urgentMapped = urgent.map(toCarCard);
       setUrgentCars(urgentMapped.length ? urgentMapped : mapped.slice(0, 4));
     }).catch(() => setLatestError(true));
   }, [latestRetry]);
@@ -216,7 +217,7 @@ export default function HomePage() {
               ) : latestCars.length > 0 ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md">
                   {latestCars.map(car => (
-                    <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} />
+                    <CarCard key={car.id} car={car} />
                   ))}
                 </div>
               ) : (
@@ -242,7 +243,7 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-sm md:gap-md">
             {urgentCars.map((car, idx) => (
-              <CarCard key={car.id ?? idx} car={car} urgent={car.tags.includes('عاجل')} />
+              <CarCard key={car.id ?? idx} car={car} />
             ))}
           </div>
         </div>
@@ -260,19 +261,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Sponsorship Banner */}
-      <section className="py-lg px-margin-desktop">
+      {/* P2-02: home_banner slot («أعلن هنا» when no campaign) */}
+      <section className="py-lg px-margin-mobile md:px-margin-desktop">
         <div className="max-w-container-max mx-auto">
-          <div className="w-full h-32 md:h-48 bg-surface-container-highest dark:bg-surface rounded-xl flex items-center justify-between px-lg overflow-hidden relative border border-border-light dark:border-border-light shadow-sm">
-            <div className="z-10 text-right">
-              <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">أعلن هنا لمن يبحث عن سيارة أو ورشة</h3>
-              <p className="font-body-md text-body-md text-tertiary dark:text-on-surface-variant">روّج لورشتك أو قطع غيارك بأقل التكاليف.</p>
-            </div>
-            <div className="hidden md:flex flex-col items-center justify-center bg-accent-yellow px-xl py-md transform rotate-12 -ml-20">
-              <Link to="/contact" className="font-headline-lg text-headline-lg font-black text-on-primary-container">أعلن هنا</Link>
-            </div>
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent"></div>
-          </div>
+          <AdSlot placement="home_banner" />
         </div>
       </section>
 

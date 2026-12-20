@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import Icon from '../Icon';
 import { toInternationalPhone } from '../../lib/phone';
+import { logAdContact } from '../../lib/queries/promotions';
 
 const SITE = 'https://carna.online';
 
@@ -64,6 +65,7 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
     const win = window.open('', '_blank');
     const num = await loadPhone();
     if (!num) { win?.close(); return; }
+    logAdContact('listing', listingId, 'whatsapp');
     const text = `مرحباً، أنا مهتم بسيارتك (${title}) المعروضة على كارنا: ${SITE}/car/${listingId}`;
     const url = `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
     if (win) { win.opener = null; win.location.href = url; } else window.location.href = url;
@@ -71,7 +73,9 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
 
   const call = async () => {
     const num = await loadPhone();
-    if (num) window.location.href = `tel:+${num}`;
+    if (!num) return;
+    logAdContact('listing', listingId, 'call');
+    window.location.href = `tel:+${num}`;
   };
 
   const busy = state === 'loading';

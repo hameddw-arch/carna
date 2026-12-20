@@ -7,6 +7,7 @@ import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 import Icon from '../components/Icon';
 import NotFound from './NotFound';
 import { isMissingRowError } from '../lib/notFound';
+import { logAdContact } from '../lib/queries/promotions';
 
 export default function WorkshopDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -242,7 +243,7 @@ export default function WorkshopDetailsPage() {
                 .catch(() => alert(window.location.href));
             }
           }} className="flex-1 md:flex-none bg-surface-container-low hover:bg-surface-container border border-border-light text-text-primary font-label-lg text-label-lg px-xl py-3 rounded-lg transition-all active:scale-95 hover:opacity-70">مشاركة</button>
-          {whatsappHref && <a onClick={() => incrementServiceAnalytics(id!, 'whatsapp_clicks')} href={whatsappHref} target="_blank" rel="noreferrer" className="flex-1 md:flex-none bg-accent-yellow hover:bg-primary-container text-black font-bold font-label-lg text-label-lg px-xl py-3 rounded-lg transition-all active:scale-95 hover:opacity-70 text-center">حجز موعد عبر واتساب</a>}
+          {whatsappHref && <a onClick={() => { incrementServiceAnalytics(id!, 'whatsapp_clicks'); logAdContact('service', id!, 'whatsapp'); }} href={whatsappHref} target="_blank" rel="noreferrer" className="flex-1 md:flex-none bg-accent-yellow hover:bg-primary-container text-black font-bold font-label-lg text-label-lg px-xl py-3 rounded-lg transition-all active:scale-95 hover:opacity-70 text-center">حجز موعد عبر واتساب</a>}
         </div>
       </div>
 
@@ -350,14 +351,14 @@ export default function WorkshopDetailsPage() {
               {!phone && !whatsappHref && (
                 <p className="text-body-sm text-on-surface-variant">لم تُضف الورشة رقم تواصل بعد.</p>
               )}
-              {phone && <a className="flex items-center justify-between p-3 border border-border-light rounded-lg hover:bg-surface-container-low transition-all active:scale-[0.98] hover:opacity-70" href={`tel:${phone}`}>
+              {phone && <a className="flex items-center justify-between p-3 border border-border-light rounded-lg hover:bg-surface-container-low transition-all active:scale-[0.98] hover:opacity-70" href={`tel:${phone}`} onClick={() => logAdContact('service', id!, 'call')}>
                 <div className="flex items-center gap-xs">
                   <Icon name="call" className="text-accent-yellow" />
                   <span className="font-body-md text-body-md" dir="ltr">{phone}</span>
                 </div>
                 <span className="text-label-sm text-on-surface-variant">اتصل الآن</span>
               </a>}
-              {whatsappHref && <a onClick={() => incrementServiceAnalytics(id!, 'whatsapp_clicks')} className="flex items-center justify-center gap-xs p-3 bg-[#25D366] hover:bg-[#20bd5c] text-white rounded-lg transition-all font-bold active:scale-[0.98] hover:opacity-70" href={whatsappHref} target="_blank" rel="noreferrer">
+              {whatsappHref && <a onClick={() => { incrementServiceAnalytics(id!, 'whatsapp_clicks'); logAdContact('service', id!, 'whatsapp'); }} className="flex items-center justify-center gap-xs p-3 bg-[#25D366] hover:bg-[#20bd5c] text-white rounded-lg transition-all font-bold active:scale-[0.98] hover:opacity-70" href={whatsappHref} target="_blank" rel="noreferrer">
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766 0-3.18-2.587-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.747-2.874-2.512-2.96-2.626-.088-.113-.716-.953-.716-1.819 0-.866.454-1.292.614-1.457.16-.165.352-.206.468-.206s.232.004.334.009c.106.005.25-.04.391.302.144.35.496 1.208.54 1.298.043.09.073.197.015.312-.059.116-.088.188-.175.288-.088.1-.183.224-.263.302-.089.085-.182.179-.079.356.103.178.458.755.981 1.22.673.598 1.239.784 1.417.873.178.089.283.076.388-.045.105-.121.454-.528.575-.708.121-.18.243-.151.409-.09.167.061 1.06.501 1.241.591.182.091.303.136.347.21.045.075.045.432-.099.837z"></path></svg>
                 واتساب
               </a>}

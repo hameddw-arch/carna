@@ -1,5 +1,6 @@
 import { supabase } from '../supabase'
 import { PLACEHOLDER } from './utils'
+import { fetchLivePromotedIds, withPromotionFlags } from './promotions'
 import type { BodyType, CarCondition, CustomsStatus, ListingRow, SellerType } from '../../types'
 
 export const LISTING_SELECT = `*, listing_images(url, "order"), listing_tags(tag), users:public_profiles(name, rating, rating_count)`
@@ -68,7 +69,8 @@ function buildListingsQuery(filters: ListingFilters, head: boolean) {
   // All prices are in new SYP (migration 27), so price sorts compare like with like.
   if (filters.sort === 'price_asc') query = query.order('price', { ascending: true, nullsFirst: false })
   else if (filters.sort === 'price_desc') query = query.order('price', { ascending: false, nullsFirst: false })
-  return query.order('created_at', { ascending: false })
+  // P2-01: a paid «رفع للأعلى» moves a listing back to the top (sort_at = coalesce(bumped_at, created_at)).
+  return query.order('sort_at', { ascending: false })
 }
 
 /** P1-07: how many active listings match, without fetching rows (for «عرض النتائج (العدد)»). */
@@ -78,11 +80,36 @@ export async function countListings(filters: ListingFilters = {}): Promise<numbe
   return count ?? 0
 }
 
-/** Active listings matching the filters, one page at a time, with the total count. */
-export async function fetchListings(filters: ListingFilters = {}): Promise<{ rows: ListingRow[]; total: number }> {
+/** How many pinned («تثبيت مميز») listings lead the first page. */
+export const PINNED_MAX = 4
+
+/**
+ * Active listings matching the filters, one page at a time, with the total count.
+ * Rows carry `promo` (urgent / pinned badges). With `pinnedFirst`, up to PINNED_MAX
+ * pinned listings that match the same filters lead page 1 and are left out of the
+ * normal order on every page, so none shows twice.
+ */
+export async function fetchListings(
+  filters: ListingFilters = {},
+  opts: { pinnedFirst?: boolean } = {},
+): Promise<{ rows: ListingRow[]; total: number }> {
   const pageSize = Math.min(Math.max(filters.pageSize ?? LISTINGS_PAGE_SIZE, 1), 60)
   const page = Math.max(filters.page ?? 1, 1)
-  const build = (head: boolean) => buildListingsQuery(filters, head)
+
+  let pinned: ListingRow[] = []
+  if (opts.pinnedFirst) {
+    const ids = await fetchLivePromotedIds('pinned')
+    if (ids.length) {
+      const { data, error } = await buildListingsQuery(filters, false).in('id', ids).limit(PINNED_MAX)
+      if (error) console.warn('pinned listings:', error.message)
+      else pinned = (data ?? []) as unknown as ListingRow[]
+    }
+  }
+  const pinnedIds = pinned.map(r => r.id)
+  const build = (head: boolean) => {
+    const q = buildListingsQuery(filters, head)
+    return pinnedIds.length ? q.not('id', 'in', `(${pinnedIds.join(',')})`) : q
+  }
 
   const from = (page - 1) * pageSize
   const { data, count, error } = await build(false).range(from, from + pageSize - 1)
@@ -91,11 +118,21 @@ export async function fetchListings(filters: ListingFilters = {}): Promise<{ row
     if (error.code === 'PGRST103') {
       const { count: total, error: countError } = await build(true)
       if (countError) throw countError
-      return { rows: [], total: total ?? 0 }
+      return { rows: [], total: (total ?? 0) + pinnedIds.length }
     }
     throw error
   }
-  return { rows: (data ?? []) as unknown as ListingRow[], total: count ?? 0 }
+  const rows = [...(page === 1 ? pinned : []), ...((data ?? []) as unknown as ListingRow[])]
+  return { rows: await withPromotionFlags(rows), total: (count ?? 0) + pinnedIds.length }
+}
+
+/** P2-03: the newest live «شارة مستعجل» listings (home page «سيارات... على السريع»). */
+export async function fetchUrgentListings(limit = 4): Promise<ListingRow[]> {
+  const ids = await fetchLivePromotedIds('urgent', limit)
+  if (!ids.length) return []
+  const rows = await fetchListingsByIds(ids)
+  const order = new Map(ids.map((id, i) => [id, i]))
+  return rows.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
 }
 
 export async function fetchListing(id: string) {
@@ -187,7 +224,7 @@ export async function fetchListingsByIds(ids: string[]): Promise<ListingRow[]> {
     .select(LISTING_SELECT)
     .in('id', ids.slice(0, 200))
   if (error) throw error
-  return (data ?? []) as unknown as ListingRow[]
+  return withPromotionFlags((data ?? []) as unknown as ListingRow[])
 }
 
 export async function fetchUserListings(userId: string, offset = 0, limit = 10, statusFilter = 'all') {

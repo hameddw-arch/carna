@@ -20,6 +20,12 @@ interface ImagesBinding {
 
 export interface Env {
   R2_BUCKET: any
+  /**
+   * P2-05: wallet top-up receipts. A bucket with NO public domain: receipts are
+   * read only through GET /receipt (owner or admin). Without it, receipt
+   * uploads are refused (503) rather than stored in the public bucket.
+   */
+  RECEIPTS_BUCKET?: any
   R2_ACCOUNT_ID: string
   R2_PUBLIC_URL: string
   /** Optional: without it uploads keep only the original file. */
@@ -51,6 +57,7 @@ const MIME_EXT: Record<string, string> = {
 const MAX_SIZE = 10 * 1024 * 1024
 const RATE_LIMIT_PER_HOUR = 60
 const ALLOWED_PREFIXES = ['listings', 'services']
+const RECEIPT_KEY = /^receipts\/([0-9a-f-]{36})\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp)$/
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -68,7 +75,8 @@ export default {
 
     const isUpload = request.method === 'POST' && url.pathname === '/upload'
     const isDelete = request.method === 'DELETE' && url.pathname === '/delete'
-    if (!isUpload && !isDelete) {
+    const isReceipt = request.method === 'GET' && url.pathname === '/receipt'
+    if (!isUpload && !isDelete && !isReceipt) {
       return json({ error: 'Not found' }, 404, headers)
     }
 
@@ -77,6 +85,7 @@ export default {
       return json({ success: false, error: 'Unauthorized' }, 401, headers)
     }
 
+    if (isReceipt) return handleReceiptGet(url, env, headers, caller)
     if (isUpload) return handleImageUpload(request, env, ctx, headers, caller)
     return handleImageDelete(request, env, headers, caller)
   },
@@ -183,8 +192,20 @@ async function handleImageUpload(
     }
 
     const requested = url.searchParams.get('type') || 'listings'
-    const prefix = ALLOWED_PREFIXES.includes(requested) ? requested : 'listings'
     const now = new Date()
+    if (requested === 'receipts') {
+      if (!env.RECEIPTS_BUCKET) {
+        return json({ success: false, error: 'Receipt storage is not configured' }, 503, headers)
+      }
+      // Private: no public URL, no resized copies. The site keeps the key only.
+      const key = `receipts/${caller.id}/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${randomUUID()}.${ext}`
+      await env.RECEIPTS_BUCKET.put(key, await file.arrayBuffer(), {
+        httpMetadata: { contentType: file.type },
+        customMetadata: { uploadedAt: now.toISOString(), uploadedBy: caller.id },
+      })
+      return json({ success: true, key } as UploadResponse, 200, headers)
+    }
+    const prefix = ALLOWED_PREFIXES.includes(requested) ? requested : 'listings'
     const key = `${prefix}/${caller.id}/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${randomUUID()}.${ext}`
 
     const bytes = await file.arrayBuffer()
@@ -205,6 +226,33 @@ async function handleImageUpload(
     console.error('Upload error:', error)
     return json({ success: false, error: 'Upload failed' }, 500, headers)
   }
+}
+
+/** A receipt, for the user who uploaded it or an admin only; never cached. */
+async function handleReceiptGet(
+  url: URL,
+  env: Env,
+  headers: Record<string, string>,
+  caller: Caller
+): Promise<Response> {
+  const key = url.searchParams.get('key') || ''
+  const match = key.match(RECEIPT_KEY)
+  if (!match) return json({ success: false, error: 'Invalid key' }, 400, headers)
+  if (match[1] !== caller.id && !caller.isAdmin) {
+    return json({ success: false, error: 'Forbidden' }, 403, headers)
+  }
+  if (!env.RECEIPTS_BUCKET) return json({ success: false, error: 'Not found' }, 404, headers)
+  const object = await env.RECEIPTS_BUCKET.get(key)
+  if (!object) return json({ success: false, error: 'Not found' }, 404, headers)
+  return new Response(object.body, {
+    status: 200,
+    headers: {
+      ...headers,
+      'Content-Type': object.httpMetadata?.contentType || 'application/octet-stream',
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  })
 }
 
 const VARIANT_WIDTHS = [1200, 600, 300] as const

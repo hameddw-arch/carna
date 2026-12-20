@@ -251,3 +251,68 @@ describe('delete: 403 for another user\'s key', () => {
     expect(bucket.objects.has(aliceKey)).toBe(false)
   })
 })
+
+describe('receipts (P2-05): private bucket, owner or admin only', () => {
+  let receipts: ReturnType<typeof fakeBucket> & { get: ReturnType<typeof vi.fn> }
+
+  beforeEach(() => {
+    const b = fakeBucket()
+    receipts = Object.assign(b, {
+      get: vi.fn(async (key: string) => {
+        const o = b.objects.get(key)
+        return o ? { body: new Uint8Array(o.size), httpMetadata: { contentType: o.contentType } } : null
+      }),
+    })
+    env.RECEIPTS_BUCKET = receipts
+  })
+
+  async function uploadReceipt(token = 'alice-token') {
+    const res = await call('POST', '/upload?type=receipts', { token, body: imageForm('image/png') })
+    return { res, body: await res.json() as { success: boolean; key: string; url?: string } }
+  }
+
+  it('stores a receipt in the receipts bucket only, under receipts/<caller id>/, with no public URL', async () => {
+    const { res, body } = await uploadReceipt()
+    expect(res.status).toBe(200)
+    expect(body.key).toMatch(new RegExp(`^receipts/${ALICE}/\\d{4}/\\d{2}/[0-9a-f-]{36}\\.png$`))
+    expect(body.url).toBeUndefined()
+    expect(receipts.objects.has(body.key)).toBe(true)
+    expect(bucket.put).not.toHaveBeenCalled()
+  })
+  it('refuses receipt uploads (503) when no private bucket is bound, instead of using the public one', async () => {
+    env.RECEIPTS_BUCKET = undefined
+    const { res } = await uploadReceipt()
+    expect(res.status).toBe(503)
+    expect(bucket.put).not.toHaveBeenCalled()
+  })
+  it('still needs a session and an image', async () => {
+    expect((await call('POST', '/upload?type=receipts', { body: imageForm() })).status).toBe(401)
+    expect((await call('POST', '/upload?type=receipts', { token: 'alice-token', body: imageForm('application/pdf') })).status).toBe(400)
+    expect(receipts.put).not.toHaveBeenCalled()
+  })
+  it('serves a receipt to its owner and to an admin, never cached', async () => {
+    const { body } = await uploadReceipt()
+    const own = await call('GET', `/receipt?key=${encodeURIComponent(body.key)}`, { token: 'alice-token' })
+    expect(own.status).toBe(200)
+    expect(own.headers.get('Content-Type')).toBe('image/png')
+    expect(own.headers.get('Cache-Control')).toBe('private, no-store')
+    expect((await call('GET', `/receipt?key=${encodeURIComponent(body.key)}`, { token: 'admin-token' })).status).toBe(200)
+  })
+  it('refuses another user (403), no session (401) and malformed keys (400)', async () => {
+    const { body } = await uploadReceipt()
+    expect((await call('GET', `/receipt?key=${encodeURIComponent(body.key)}`, { token: 'bob-token' })).status).toBe(403)
+    expect((await call('GET', `/receipt?key=${encodeURIComponent(body.key)}`)).status).toBe(401)
+    expect((await call('GET', `/receipt?key=${encodeURIComponent(`listings/${ALICE}/2026/12/x.jpg`)}`, { token: 'alice-token' })).status).toBe(400)
+    expect((await call('GET', `/receipt?key=${encodeURIComponent(body.key + '/../x')}`, { token: 'alice-token' })).status).toBe(400)
+    expect(receipts.get).not.toHaveBeenCalled()
+  })
+  it('returns 404 for a well-formed key that does not exist', async () => {
+    const key = `receipts/${ALICE}/2026/12/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.png`
+    expect((await call('GET', `/receipt?key=${encodeURIComponent(key)}`, { token: 'alice-token' })).status).toBe(404)
+  })
+  it('cannot delete receipts through /delete, even the owner', async () => {
+    const { body } = await uploadReceipt()
+    expect((await call('DELETE', `/delete?key=${encodeURIComponent(body.key)}`, { token: 'alice-token' })).status).toBe(403)
+    expect(receipts.objects.has(body.key)).toBe(true)
+  })
+})

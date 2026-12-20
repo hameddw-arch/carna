@@ -80,4 +80,12 @@ export const test = base.extend<{ dialogs: string[] }>({
   },
 })
 
+/** The id of the first visible wallet top-up method (request_wallet_topup accepts only these). */
+export async function topupMethod(client: SupabaseClient): Promise<string> {
+  const { data } = await client.from('system_settings').select('value').eq('key', 'payment_methods').single()
+  const m = ((data?.value ?? []) as { id?: string; hidden?: boolean }[]).find(x => x.id && !x.hidden)
+  if (!m?.id) throw new Error('no visible payment method on staging')
+  return m.id
+}
+
 export { expect }

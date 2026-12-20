@@ -12,6 +12,11 @@ routes = [{ pattern = "api.carna.online", custom_domain = true }]
 binding = "R2_BUCKET"
 bucket_name = "carna-images"
 
+# P2-05: top-up receipts. This bucket must have NO public domain / r2.dev access.
+[[env.production.r2_buckets]]
+binding = "RECEIPTS_BUCKET"
+bucket_name = "carna-receipts"
+
 # P1-14: WebP sizes at upload (Cloudflare Images, free plan: 5,000 unique transformations/month)
 [env.production.images]
 binding = "IMAGES"
@@ -22,6 +27,10 @@ vars = { R2_ACCOUNT_ID = "", R2_PUBLIC_URL = "http://localhost:8787", SUPABASE_U
 [[env.development.r2_buckets]]
 binding = "R2_BUCKET"
 bucket_name = "carna-images-preview"
+
+[[env.development.r2_buckets]]
+binding = "RECEIPTS_BUCKET"
+bucket_name = "carna-receipts-preview"
 
 [env.development.images]
 binding = "IMAGES"

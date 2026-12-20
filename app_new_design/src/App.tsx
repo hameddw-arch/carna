@@ -28,6 +28,7 @@ const PostAdPage = lazy(() => import('./pages/PostAdPage'));
 const EditAdPage = lazy(() => import('./pages/EditAdPage'));
 const UserDashboard = lazy(() => import('./pages/UserDashboard'));
 const WalletPage = lazy(() => import('./pages/WalletPage'));
+const AdsDashboardPage = lazy(() => import('./pages/AdsDashboardPage'));
 const WorkshopRegistrationPage = lazy(() => import('./pages/WorkshopRegistrationPage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
@@ -79,6 +80,7 @@ export default function App() {
               <Route path="/post-ad" element={<ProtectedRoute><PostAdPage /></ProtectedRoute>} />
               <Route path="/edit-ad/:id" element={<ProtectedRoute><EditAdPage /></ProtectedRoute>} />
               <Route path="/dashboard" element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
+              <Route path="/dashboard/ads" element={<ProtectedRoute><AdsDashboardPage /></ProtectedRoute>} />
               <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
               <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
               <Route path="/favorites" element={<ProtectedRoute><FavoritesPage /></ProtectedRoute>} />

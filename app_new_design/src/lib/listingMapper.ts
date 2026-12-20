@@ -19,6 +19,10 @@ export interface CarCardData {
   isNegotiable: boolean
   acceptsSwap: boolean
   tags: string[]
+  /** Live paid «شارة مستعجل» (P2-03), not the old «عاجل» tag. */
+  urgent: boolean
+  /** Live paid «تثبيت مميز». */
+  pinned: boolean
 }
 
 export function listingTitle(row: Pick<ListingRow, 'title' | 'make' | 'model' | 'year'>): string {
@@ -45,5 +49,7 @@ export function toCarCard(row: ListingRow): CarCardData {
     isNegotiable: !!row.is_negotiable,
     acceptsSwap: !!row.accepts_swap,
     tags: row.listing_tags?.map(t => t.tag) ?? [],
+    urgent: !!row.promo?.urgent,
+    pinned: !!row.promo?.pinned,
   }
 }

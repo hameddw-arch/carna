@@ -30,6 +30,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const navItems = [
     { path: '/dashboard', icon: 'dashboard', label: 'لوحة التحكم', activePaths: ['/dashboard'] },
+    { path: '/dashboard/ads', icon: 'campaign', label: 'حملاتي الإعلانية', activePaths: ['/dashboard/ads'] },
     { path: '/wallet', icon: 'account_balance_wallet', label: 'المحفظة', activePaths: ['/wallet'] },
     { path: '/messages', icon: 'chat', label: 'الرسائل', activePaths: ['/messages'] },
     { path: '/favorites', icon: 'favorite', label: 'المفضلة', activePaths: ['/favorites'] },
