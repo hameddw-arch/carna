@@ -8,6 +8,7 @@ import CarSearchBox from '../components/CarSearchBox';
 import BodyTypeGrid from '../components/BodyTypeGrid';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import { fetchListings, fetchGovernorates, fetchTagStats, LISTINGS_PAGE_SIZE } from '../lib/queries/index';
+import SaveSearchButton from '../components/SaveSearchButton';
 import { activeFilterEntries, filtersFromParams, paramsFromFilters, SORT_OPTIONS } from '../lib/listingSearch';
 import type { ListingSort } from '../lib/queries/listings';
 import { formatNumber } from '../lib/format';
@@ -160,6 +161,7 @@ export default function BrowseCarsPage() {
                 </p>
               )}
             </div>
+            {hasFilters && <SaveSearchButton filters={filters} />}
             <label className="hidden md:flex items-center gap-xs font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">
               <span>ترتيب حسب:</span>
               <select

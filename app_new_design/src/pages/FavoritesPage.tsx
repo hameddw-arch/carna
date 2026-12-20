@@ -6,6 +6,7 @@ import { formatKm, formatPrice } from '../lib/format';
 import { fetchListingsByIds } from '../lib/queries/index';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import Icon from '../components/Icon';
+import SavedSearchesSection from '../components/SavedSearchesSection';
 
 export default function FavoritesPage() {
   const { favorites, removeFavorite } = useFavorites();
@@ -111,6 +112,8 @@ export default function FavoritesPage() {
             <Link to="/" className="mt-lg bg-primary text-on-primary px-xl py-3 rounded-lg font-label-lg hover:brightness-110 transition-all inline-block">تصفح المعرض الآن</Link>
           </div>
         )}
+
+        <SavedSearchesSection />
       </main>
 
       {/* Comparison Floating Bar */}
