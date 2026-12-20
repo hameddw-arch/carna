@@ -34,6 +34,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { path: '/wallet', icon: 'account_balance_wallet', label: 'المحفظة', activePaths: ['/wallet'] },
     { path: '/messages', icon: 'chat', label: 'الرسائل', activePaths: ['/messages'] },
     { path: '/favorites', icon: 'favorite', label: 'المفضلة', activePaths: ['/favorites'] },
+    { path: '/dashboard/rentals', icon: 'directions_car', label: 'حجوزاتي', activePaths: ['/dashboard/rentals'] },
     workshop
       ? { path: '/workshop-admin', icon: 'storefront', label: 'لوحة الورشة', activePaths: ['/workshop-admin'] }
       : { path: '/workshop-registration', icon: 'add_business', label: 'سجّل ورشتك', activePaths: ['/workshop-registration'] },

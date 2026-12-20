@@ -356,3 +356,141 @@ export async function adminSetRentalOfficeVerified(id: string, value: boolean) {
   if (error) throw new Error(error.message)
   return data
 }
+
+// ---------------------------------------------------------------- booking (P3-03)
+
+export interface RentalEstimate {
+  rent: number
+  driver: number
+  total: number
+  rental_days: number
+  months: number
+  weeks: number
+  days: number
+}
+
+export interface CreatedRentalRequest {
+  id: string
+  estimate: RentalEstimate
+  customer_name: string
+  customer_phone: string
+  office_whatsapp: string | null
+}
+
+/** Arabic text for errors raised by the booking RPCs (migration 39). */
+export function rentalErrorMessage(err: unknown): string {
+  const m = String((err as { message?: string })?.message ?? '')
+  const map: [string, string][] = [
+    ['PHONE_REQUIRED', 'أضف رقم هاتفك في الإعدادات أولاً ليتمكن المكتب من التواصل معك.'],
+    ['NAME_REQUIRED', 'اكتب اسمك (حرفان على الأقل).'],
+    ['INVALID_DATES', 'تاريخ التسليم يجب أن يكون بعد تاريخ الاستلام أو في نفس اليوم.'],
+    ['PICKUP_OUT_OF_RANGE', 'تاريخ الاستلام يجب أن يكون من اليوم وحتى سنة قادمة.'],
+    ['RENTAL_TOO_LONG', 'أقصى مدة للطلب عبر كارنا 180 يوماً. تواصل مع المكتب للمدد الأطول.'],
+    ['DRIVER_NOT_AVAILABLE', 'هذه السيارة لا تتوفر مع سائق.'],
+    ['DRIVER_REQUIRED', 'هذه السيارة تؤجَّر مع سائق فقط.'],
+    ['CAR_NOT_AVAILABLE', 'هذه السيارة غير متاحة حالياً.'],
+    ['OWN_OFFICE', 'لا يمكنك حجز سيارة من مكتبك.'],
+    ['RATE_LIMITED', 'وصلت للحد اليومي من طلبات الحجز (10). حاول غداً.'],
+    ['DUPLICATE_REQUEST', 'لديك طلب مفتوح لنفس السيارة ونفس التاريخين.'],
+    ['TEXT_TOO_LONG', 'النص طويل جداً.'],
+    ['INVALID_TRANSITION', 'لا يمكن تغيير الطلب إلى هذه الحالة.'],
+    ['account_inactive', 'حسابك غير نشط.'],
+    ['REVIEW_NOT_ALLOWED', 'التقييم متاح فقط بعد اكتمال الإيجار.'],
+  ]
+  for (const [code, text] of map) if (m.includes(code)) return text
+  if (m.includes('duplicate key') && m.includes('rental_reviews')) return 'قيّمت هذا الإيجار من قبل.'
+  return 'حدث خطأ، حاول مرة أخرى.'
+}
+
+function normalizeEstimate(e: any): RentalEstimate {
+  return {
+    rent: Number(e.rent), driver: Number(e.driver), total: Number(e.total),
+    rental_days: Number(e.rental_days), months: Number(e.months), weeks: Number(e.weeks), days: Number(e.days),
+  }
+}
+
+/** Server-side estimate (cheapest mix of day/week/month prices, plus the driver). */
+export async function estimateRental(carId: string, pickup: string, ret: string, withDriver: boolean) {
+  const { data, error } = await supabase.rpc('estimate_rental', {
+    p_car_id: carId, p_pickup: pickup, p_return: ret, p_with_driver: withDriver,
+  })
+  if (error) throw new Error(error.message)
+  return normalizeEstimate(data)
+}
+
+export interface RentalRequestInput {
+  carId: string
+  pickup: string
+  ret: string
+  withDriver: boolean
+  pickupLocation: string
+  notes: string
+  isExpat: boolean
+  name: string
+}
+
+/** Saves the request; the phone comes from the account on the server. */
+export async function createRentalRequest(i: RentalRequestInput): Promise<CreatedRentalRequest> {
+  const { data, error } = await supabase.rpc('create_rental_request', {
+    p_car_id: i.carId, p_pickup: i.pickup, p_return: i.ret, p_with_driver: i.withDriver,
+    p_pickup_location: i.pickupLocation, p_notes: i.notes, p_is_expat: i.isExpat, p_name: i.name,
+  })
+  if (error) throw new Error(error.message)
+  const d = data as any
+  return { ...d, estimate: normalizeEstimate(d.estimate) }
+}
+
+export async function setRentalRequestStatus(id: string, status: 'confirmed' | 'cancelled' | 'completed') {
+  const { data, error } = await supabase.rpc('set_rental_request_status', { p_id: id, p_status: status })
+  if (error) throw new Error(error.message)
+  return data as { id: string; status: RentalRequestRow['status'] }
+}
+
+/** WhatsApp text the customer sends to the office after saving the request (spec P3-03.3). */
+export function bookingWhatsAppText(r: {
+  id: string; carTitle: string; pickup: string; ret: string; withDriver: boolean
+  pickupLocation: string; name: string; phone: string
+}) {
+  return `طلب حجز من كارنا #${r.id.slice(0, 8)}: ${r.carTitle}، من ${r.pickup} إلى ${r.ret}، ${r.withDriver ? 'مع' : 'بدون'} سائق، الاستلام: ${r.pickupLocation || 'يُحدد مع المكتب'}. الاسم: ${r.name}، الهاتف: ${r.phone}`
+}
+
+export interface MyRentalRequest extends RentalRequestRow {
+  car: { id: string; make: string; model: string; year: number | null; office: RentalOfficeSummary | null } | null
+  reviewed: boolean
+}
+
+/** The signed-in customer's requests, newest first, with whether each has a review. */
+export async function fetchMyRentalRequests(userId: string): Promise<MyRentalRequest[]> {
+  const { data, error } = await supabase
+    .from('rental_requests')
+    .select(`id, rental_car_id, customer_name, customer_phone, is_expat, pickup_date, return_date, pickup_location, with_driver, notes, estimated_total, status, created_at,
+      car:rental_cars(id, make, model, year, office:rental_offices(${OFFICE_SUMMARY}))`)
+    .eq('customer_user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  const rows = data ?? []
+  const completedIds = rows.filter((r: any) => r.status === 'completed').map((r: any) => r.id)
+  let reviewed = new Set<string>()
+  if (completedIds.length) {
+    const { data: revs, error: revErr } = await supabase
+      .from('rental_reviews').select('request_id').eq('customer_user_id', userId).in('request_id', completedIds)
+    if (revErr) throw revErr
+    reviewed = new Set((revs ?? []).map((r: any) => r.request_id))
+  }
+  return rows.map((r: any) => ({
+    ...r,
+    estimated_total: num(r.estimated_total),
+    car: Array.isArray(r.car) ? r.car[0] ?? null : r.car ?? null,
+    reviewed: reviewed.has(r.id),
+  }))
+}
+
+/** Review after a completed request; the server fills office and customer (rental_reviews_guard). */
+export async function createRentalReview(requestId: string, rating: number, comment: string) {
+  const { error } = await supabase.from('rental_reviews').insert({
+    // office_id and customer_user_id are filled by the guard trigger from the request.
+    request_id: requestId, rating, comment: comment.trim() || null,
+  })
+  if (error) throw new Error(error.message)
+}
