@@ -1,4 +1,5 @@
 import { supabase } from '../supabase'
+import { fetchAdPicks } from './promotions'
 
 // P3-02: car rental offices (migration 37/38). Visibility, owner checks, car limits,
 // licence keys and admin review are all enforced in the database; this module only reads
@@ -506,4 +507,16 @@ export async function createRentalReview(requestId: string, rating: number, comm
     request_id: requestId, rating, comment: comment.trim() || null,
   })
   if (error) throw new Error(error.message)
+}
+
+/** P3-04: sponsored rental cars for the /rent grid (positions 3 and 10), in pick order. */
+export async function fetchRentalNativeAds(governorate?: string | null): Promise<{ promotionId: string; car: RentalCar }[]> {
+  const picks = (await fetchAdPicks('rent_results_native', { governorate, limit: 2 })).filter(p => p.rental_car_id)
+  if (!picks.length) return []
+  const cars = await fetchRentalCarsByIds(picks.map(p => p.rental_car_id!)).catch(() => [] as RentalCar[])
+  const byId = new Map(cars.map(c => [c.id, c]))
+  return picks.flatMap(p => {
+    const car = byId.get(p.rental_car_id!)
+    return car ? [{ promotionId: p.promotion_id, car }] : []
+  })
 }

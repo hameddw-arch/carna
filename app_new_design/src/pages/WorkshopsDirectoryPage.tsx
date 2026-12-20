@@ -84,6 +84,8 @@ export default function WorkshopsDirectoryPage() {
         { label: 'الورشات والخدمات' }
       ]} />
 
+      <h1 className="font-headline-lg text-headline-lg mb-md">دليل الورشات والخدمات</h1>
+
       {/* P2-02: workshops_top slot, matched to the chosen governorate */}
       <AdSlot placement="workshops_top" governorate={city || null} className="mb-xl" />
 
