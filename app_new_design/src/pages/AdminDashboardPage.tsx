@@ -43,13 +43,16 @@ import { UsersTabContent } from './admin/UsersTabContent';
 import { AnalyticsTabContent } from './admin/AnalyticsTabContent';
 import { PromotionsReviewTabContent } from './admin/PromotionsReviewTabContent';
 import { AdminStatsPanel } from './admin/AdminStatsPanel';
+import { AdInquiriesTabContent } from './admin/AdInquiriesTabContent';
+import { countNewAdInquiries } from '../lib/queries/adInquiries';
 import Icon from '../components/Icon';
 
-type TabId = 'dashboard' | 'promotions' | 'plans' | 'settings' | 'logs' | 'analytics' | 'reviews' | 'workshops' | 'workshop-approvals' | 'users';
+type TabId = 'dashboard' | 'promotions' | 'inquiries' | 'plans' | 'settings' | 'logs' | 'analytics' | 'reviews' | 'workshops' | 'workshop-approvals' | 'users';
 
 const TABS: { id: TabId; label: string; short: string; icon: string }[] = [
   { id: 'dashboard', label: 'لوحة القيادة', short: 'الرئيسية', icon: 'dashboard' },
   { id: 'promotions', label: 'الإعلانات المدفوعة', short: 'المدفوعة', icon: 'campaign' },
+  { id: 'inquiries', label: 'طلبات الإعلان', short: 'طلبات الإعلان', icon: 'mail' },
   { id: 'plans', label: 'الأسعار', short: 'الأسعار', icon: 'sell' },
   { id: 'settings', label: 'الإعدادات', short: 'الإعدادات', icon: 'settings' },
   { id: 'workshops', label: 'الورشات', short: 'الورشات', icon: 'handyman' },
@@ -81,6 +84,8 @@ export default function AdminDashboardPage() {
   const [userSearch, setUserSearch] = useState('');
   const [pendingCampaigns, setPendingCampaigns] = useState(0);
   const onPendingCount = useCallback((n: number) => setPendingCampaigns(n), []);
+  const [newInquiries, setNewInquiries] = useState(0);
+  const onNewInquiries = useCallback((n: number) => setNewInquiries(n), []);
 
   const addLog = async (action: string, type: string, color: string, icon: string) => {
     const newLog = {
@@ -293,8 +298,9 @@ export default function AdminDashboardPage() {
       fetchSystemSettings(),
       fetchAllUsers(100),
       fetchPendingWorkshops(50),
-      fetchCampaignsForReview(true).catch(() => [])
-    ]).then(([s, l, txs, servs, logs, revs, govs, sets, users, pendWs, campaigns]) => {
+      fetchCampaignsForReview(true).catch(() => []),
+      countNewAdInquiries().catch(() => 0)
+    ]).then(([s, l, txs, servs, logs, revs, govs, sets, users, pendWs, campaigns, inquiries]) => {
       setStats(s);
       setListings(l);
       setPendingTxs(txs);
@@ -306,10 +312,11 @@ export default function AdminDashboardPage() {
       setAllUsers(users);
       setPendingWorkshops(pendWs);
       setPendingCampaigns(campaigns.length);
+      setNewInquiries(inquiries);
     }).finally(() => setLoading(false));
   }, []);
 
-  const badgeFor = (id: TabId) => (id === 'workshop-approvals' ? pendingWorkshops.length : id === 'promotions' ? pendingCampaigns : 0);
+  const badgeFor = (id: TabId) => (id === 'workshop-approvals' ? pendingWorkshops.length : id === 'promotions' ? pendingCampaigns : id === 'inquiries' ? newInquiries : 0);
   const sypPerUsd = (() => {
     const v = Number(systemSettings.find(x => x.key === 'new_syp_per_usd')?.value);
     return Number.isFinite(v) && v > 0 ? v : null;
@@ -444,6 +451,10 @@ export default function AdminDashboardPage() {
 
           {activeTab === 'promotions' && (
             <PromotionsReviewTabContent onAddLog={addLog} onPendingCount={onPendingCount} />
+          )}
+
+          {activeTab === 'inquiries' && (
+            <AdInquiriesTabContent onAddLog={addLog} onNewCount={onNewInquiries} />
           )}
 
           {activeTab === 'plans' && (

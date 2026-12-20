@@ -20,6 +20,7 @@ const SubscriptionPlansPage = lazy(() => import('./pages/SubscriptionPlansPage')
 const AboutCARNAPage = lazy(() => import('./pages/AboutCARNAPageNew'));
 const Login = lazy(() => import('./pages/Login'));
 const Contact = lazy(() => import('./pages/Contact'));
+const AdvertisePage = lazy(() => import('./pages/AdvertisePage'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -96,6 +97,7 @@ export default function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/complete-profile" element={<Login mode="profile" />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/advertise" element={<AdvertisePage />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/inspection" element={<InspectionPage />} />

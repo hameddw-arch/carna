@@ -5,8 +5,8 @@ import CarCard from './CarCard';
 import type { CarCardData } from '../lib/listingMapper';
 import { fetchAdPicks, logAdEvent, rememberAdSource, type AdPick, type AdPlacement } from '../lib/queries/promotions';
 
-/** Where «أعلن هنا» leads. /advertise comes with P2-07; until then the contact page. */
-export const ADVERTISE_PATH = '/contact';
+/** Where «أعلن هنا» leads (P2-07). */
+export const ADVERTISE_PATH = '/advertise';
 
 /**
  * One `impression` when half of the ad is on screen, once per mount (= per page view).
