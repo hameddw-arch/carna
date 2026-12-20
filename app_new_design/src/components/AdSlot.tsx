@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import CarCard from './CarCard';
 import type { CarCardData } from '../lib/listingMapper';
-import { fetchAdPicks, logAdEvent, type AdPick, type AdPlacement } from '../lib/queries/promotions';
+import { fetchAdPicks, logAdEvent, rememberAdSource, type AdPick, type AdPlacement } from '../lib/queries/promotions';
 
 /** Where «أعلن هنا» leads. /advertise comes with P2-07; until then the contact page. */
 export const ADVERTISE_PATH = '/contact';
@@ -39,6 +39,13 @@ function SponsoredLabel({ className = '' }: { className?: string }) {
   );
 }
 
+/** A click on an ad that opens a car or workshop page: calls/WhatsApp there count for the ad (P2-04). */
+function clickAd(promotionId: string, placement: AdPlacement, href: string | null, governorate?: string | null) {
+  logAdEvent(promotionId, 'click', placement, governorate);
+  const m = href?.match(/^\/(car|workshop)\/([0-9a-f-]{36})/i);
+  if (m) rememberAdSource(m[1] === 'car' ? 'listing' : 'service', m[2], promotionId);
+}
+
 /** Internal paths stay in the app; https links open in a new tab, marked sponsored. */
 function AdLink({ href, onClick, className, children }: { href: string | null; onClick: () => void; className: string; children: ReactNode }) {
   if (!href) return <div className={className}>{children}</div>;
@@ -65,7 +72,7 @@ function HouseAd({ compact }: { compact?: boolean }) {
 
 function Banner({ ad, placement, governorate, compact }: { ad: AdPick; placement: AdPlacement; governorate?: string | null; compact?: boolean }) {
   const ref = useImpression(ad.promotion_id, placement, governorate);
-  const click = () => logAdEvent(ad.promotion_id, 'click', placement, governorate);
+  const click = () => clickAd(ad.promotion_id, placement, ad.link_url, governorate);
   return (
     <div ref={ref}>
       <AdLink
@@ -93,7 +100,7 @@ function InspectionAd({ ad, governorate }: { ad: AdPick; governorate?: string | 
     <div ref={ref}>
       <Link
         to={`/workshop/${ad.service_id}`}
-        onClick={() => logAdEvent(ad.promotion_id, 'click', 'inspection_flow', governorate)}
+        onClick={() => clickAd(ad.promotion_id, 'inspection_flow', `/workshop/${ad.service_id}`, governorate)}
         className="flex items-center gap-sm p-sm rounded-lg border border-border-light bg-surface-white hover:border-primary transition-colors"
       >
         <span className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden shrink-0">
@@ -157,7 +164,7 @@ export function SponsoredCarCard({ promotionId, car, governorate }: { promotionI
   const ref = useImpression(promotionId, 'results_native', governorate);
   return (
     <div ref={ref}>
-      <CarCard car={car} sponsored onOpen={() => logAdEvent(promotionId, 'click', 'results_native', governorate)} />
+      <CarCard car={car} sponsored onOpen={() => clickAd(promotionId, 'results_native', `/car/${car.id}`, governorate)} />
     </div>
   );
 }

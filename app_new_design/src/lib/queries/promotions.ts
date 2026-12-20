@@ -173,3 +173,82 @@ export async function fetchNativeAds(governorate?: string | null, make?: string 
     return row ? [{ promotionId: p.promotion_id, row }] : []
   })
 }
+
+// --- P2-04: advertiser dashboard ---------------------------------------------
+
+export interface MyCampaign {
+  id: string
+  type: string
+  status: 'active' | 'paused' | 'ended' | 'rejected' | 'pending_review'
+  starts_at: string
+  ends_at: string
+  price_syp: number
+  headline_ar: string | null
+  reject_reason: string | null
+  listing_id: string | null
+  service_id: string | null
+  listing: { title: string | null; views: number | null; status: string } | null
+  service: { name: string | null } | null
+}
+
+/** The user's campaigns, newest first. One-shot bumps are left out: they have no period or stats. */
+export async function fetchMyCampaigns(userId: string): Promise<MyCampaign[]> {
+  const { data, error } = await supabase
+    .from('promotions')
+    .select('id, type, status, starts_at, ends_at, price_syp, headline_ar, reject_reason, listing_id, service_id, listing:listings(title, views, status), service:services(name)')
+    .eq('user_id', userId)
+    .neq('type', 'bump')
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  return (data ?? []).map(r => ({ ...r, price_syp: Number(r.price_syp) })) as unknown as MyCampaign[]
+}
+
+export interface CampaignDay { promotion_id: string; day: string; impressions: number; clicks: number; calls: number; whatsapp: number }
+
+/** Daily counts for the last `days` days (Damascus dates), read through ad_stats_daily (owner-only by RLS). */
+export async function fetchCampaignStats(ids: string[], days = 30): Promise<CampaignDay[]> {
+  if (!ids.length) return []
+  const since = new Date(Date.now() - (days - 1) * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Damascus' })
+  const { data, error } = await supabase
+    .from('ad_stats_daily')
+    .select('promotion_id, day, impressions, clicks, calls, whatsapp')
+    .in('promotion_id', ids)
+    .gte('day', since)
+  if (error) throw error
+  return (data ?? []).map(r => ({
+    promotion_id: r.promotion_id, day: r.day,
+    impressions: Number(r.impressions), clicks: Number(r.clicks), calls: Number(r.calls), whatsapp: Number(r.whatsapp),
+  }))
+}
+
+/** Price, ownership and eligibility are checked and charged on the server (migration 32). */
+export async function renewPromotion(id: string) {
+  const { data, error } = await supabase.rpc('renew_promotion', { p_promotion_id: id })
+  if (error) throw new PromotionPurchaseError(error.message, error.details)
+  const res = data as { balance: number; promotion_id: string; ends_at: string }
+  return { ...res, balance: Number(res.balance) }
+}
+
+/** Remember which ad brought the visitor, so a call or WhatsApp on that page counts for it. */
+const AD_SOURCE_KEY = 'carna:ad-source'
+export function rememberAdSource(kind: 'listing' | 'service', targetId: string, promotionId: string) {
+  try { sessionStorage.setItem(`${AD_SOURCE_KEY}:${kind}:${targetId}`, promotionId) } catch { /* private mode */ }
+}
+export function logAdContact(kind: 'listing' | 'service', targetId: string, event: 'call' | 'whatsapp', governorate?: string | null) {
+  let id: string | null = null
+  try { id = sessionStorage.getItem(`${AD_SOURCE_KEY}:${kind}:${targetId}`) } catch { /* private mode */ }
+  if (id) logAdEvent(id, event, kind === 'listing' ? 'car_detail' : 'workshop_detail', governorate)
+}
+
+/** Every active, priced promotion type (renewal prices on the advertiser dashboard). */
+export async function fetchActivePromotionPrices(): Promise<PromotionPrice[]> {
+  const { data, error } = await supabase
+    .from('promotion_prices')
+    .select('type, name_ar, description_ar, price_syp, duration_days, is_active, sort_order')
+    .eq('is_active', true)
+    .gt('price_syp', 0)
+    .order('sort_order')
+  if (error) throw error
+  return (data ?? []).map(p => ({ ...p, price_syp: Number(p.price_syp) })) as PromotionPrice[]
+}

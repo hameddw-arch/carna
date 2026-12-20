@@ -2,43 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import { formatSyp } from '../lib/format';
+import { arDate, arDateTime, promotionErrorText as errorText } from '../lib/promotionErrors';
 import {
   fetchListingPromotionPrices,
   purchasePromotion,
-  PromotionPurchaseError,
   type ListingPromotionType,
   type PromotionPrice,
 } from '../lib/queries/promotions';
 
 const ICONS: Record<ListingPromotionType, string> = { bump: 'arrow_upward', urgent: 'bolt', pinned: 'star' };
-
-function arDateTime(iso: string) {
-  return new Date(iso).toLocaleString('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
-}
-function arDate(iso: string) {
-  return new Date(iso).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
-}
-
-function errorText(err: unknown): { text: string; toWallet?: boolean } {
-  if (err instanceof PromotionPurchaseError) {
-    switch (err.code) {
-      case 'INSUFFICIENT_FUNDS':
-        return { text: `رصيد المحفظة غير كافٍ${err.shortfall ? `، ينقصك ${formatSyp(err.shortfall)}` : ''}.`, toWallet: true };
-      case 'BUMP_TOO_SOON':
-        return { text: `يمكن رفع الإعلان مرة كل 24 ساعة${err.nextAt ? `. الرفع التالي بعد ${arDateTime(err.nextAt)}` : ''}.` };
-      case 'LISTING_NOT_ACTIVE':
-        return { text: 'يمكن ترويج الإعلانات النشطة فقط.' };
-      case 'NOT_OWNER':
-        return { text: 'هذا الإعلان ليس لك.' };
-      case 'PRICE_NOT_FOUND':
-      case 'TYPE_NOT_SUPPORTED':
-        return { text: 'هذا النوع من الترويج غير متاح الآن.' };
-      case 'not allowed':
-        return { text: 'حسابك موقوف، فلا يمكنك الشراء.' };
-    }
-  }
-  return { text: 'تعذّر إتمام العملية. لم يُخصم شيء، حاول مرة أخرى.' };
-}
 
 export interface PromoteListingState {
   /** listings.bumped_at */
