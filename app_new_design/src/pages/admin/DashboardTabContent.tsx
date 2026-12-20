@@ -1,6 +1,13 @@
 import { PriceReviewPanel } from './PriceReviewPanel';
 import Icon from '../../components/Icon';
+import ReceiptButton from '../../components/ReceiptButton';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 import { formatSyp } from '../../lib/format';
+
+// P2-05: a top-up request still pending after this many days is overdue.
+const OVERDUE_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const pendingDays = (createdAt: string) => Math.floor((Date.now() - new Date(createdAt).getTime()) / DAY_MS);
 
 interface DashboardTabContentProps {
   stats: any;
@@ -23,6 +30,9 @@ export function DashboardTabContent({
   onRejectTransaction,
   onAddLog
 }: DashboardTabContentProps) {
+  const settings = useSiteSettings();
+  const methodName = (id: string) => settings?.payment_methods.find(m => m.id === id)?.name ?? id;
+  const overdue = pendingTxs.filter(tx => pendingDays(tx.created_at) > OVERDUE_DAYS).length;
   return (
     <>
       {/* KPI Cards Section */}
@@ -116,6 +126,12 @@ export function DashboardTabContent({
       <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden shadow-sm">
         <div className="p-md flex justify-between items-center border-b border-border-light">
           <h2 className="font-headline-sm text-headline-sm">طلبات شحن المحفظة المعلقة</h2>
+          {overdue > 0 && (
+            <span className="inline-flex items-center gap-1 text-label-sm font-bold text-amber-800 bg-amber-100 dark:bg-amber-900/40 dark:text-amber-200 px-sm py-1 rounded-full" data-testid="overdue-topups">
+              <Icon name="warning" className="text-[16px]" />
+              {overdue} {overdue === 1 ? 'طلب' : 'طلبات'} منذ أكثر من {OVERDUE_DAYS} أيام
+            </span>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-right">
@@ -125,21 +141,32 @@ export function DashboardTabContent({
                 <th className="p-md font-medium">المبلغ</th>
                 <th className="p-md font-medium">طريقة الدفع</th>
                 <th className="p-md font-medium">تاريخ الطلب</th>
+                <th className="p-md font-medium">الإيصال</th>
                 <th className="p-md font-medium text-center">إجراءات</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-light text-body-sm">
               {pendingTxs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-md text-center text-tertiary">لا توجد طلبات معلقة</td>
+                  <td colSpan={6} className="p-md text-center text-tertiary">لا توجد طلبات معلقة</td>
                 </tr>
               ) : (
-                pendingTxs.map(tx => (
-                  <tr key={tx.id} className="hover:bg-surface-container-lowest transition-colors">
+                pendingTxs.map(tx => {
+                  const days = pendingDays(tx.created_at);
+                  const late = days > OVERDUE_DAYS;
+                  return (
+                  <tr key={tx.id} data-overdue={late || undefined}
+                    className={late ? 'bg-amber-50 dark:bg-amber-900/20 border-s-4 border-amber-500' : 'hover:bg-surface-container-lowest transition-colors'}>
                     <td className="p-md font-bold">{tx.users?.name || 'مستخدم غير معروف'} <br/><span className="text-[11px] text-tertiary">{tx.users?.phone}</span></td>
                     <td className="p-md text-orange-500 font-bold">{formatSyp(Number(tx.amount))}</td>
-                    <td className="p-md">{tx.method}</td>
-                    <td className="p-md text-tertiary">{new Date(tx.created_at).toLocaleDateString('ar-EG')}</td>
+                    <td className="p-md">{methodName(tx.method)}</td>
+                    <td className="p-md text-tertiary">
+                      {new Date(tx.created_at).toLocaleDateString('ar-EG')}
+                      {late && <span className="block text-[11px] font-bold text-amber-800 dark:text-amber-200">بانتظار منذ {days} {days <= 10 ? 'أيام' : 'يوماً'}</span>}
+                    </td>
+                    <td className="p-md">
+                      {tx.receipt_key ? <ReceiptButton receiptKey={tx.receipt_key} className="text-xs font-bold" /> : <span className="text-tertiary text-xs">بدون إيصال</span>}
+                    </td>
                     <td className="p-md text-center">
                       <button onClick={() => onApproveTransaction(tx.id, tx.user_id, tx.amount)} className="bg-green-500 text-white px-md py-xs rounded hover:bg-green-600 transition-colors font-bold text-xs shadow-sm">
                         تأكيد الشحن
@@ -151,7 +178,8 @@ export function DashboardTabContent({
                       )}
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

@@ -1,4 +1,4 @@
-import { test, expect, contextFor, guardContext } from './fixtures'
+import { test, expect, contextFor, guardContext, topupMethod } from './fixtures'
 
 // P2-03: the owner promotes a listing from «إعلاناتي»: urgent badge, pinned
 // first on /browse, one bump a day. The listing is made here, approved by the
@@ -21,7 +21,7 @@ test('owner buys urgent, pinned and a bump from the dashboard', async ({ browser
 
     // Enough money for the three, through the real top-up path.
     if (await balanceOf() < total) {
-      const { data: txId, error } = await seller.client.rpc('request_wallet_topup', { p_amount: total, p_method: 'e2e', p_ref: tag })
+      const { data: txId, error } = await seller.client.rpc('request_wallet_topup', { p_amount: total, p_method: await topupMethod(seller.client), p_ref: tag })
       expect(error).toBeNull()
       const { error: aErr } = await admin.client.rpc('approve_wallet_topup', { p_tx_id: txId })
       expect(aErr).toBeNull()

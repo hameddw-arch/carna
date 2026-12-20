@@ -38,6 +38,7 @@ const ICONS: Record<string, LucideIcon> = {
   toggle_off: ToggleLeft, toggle_on: ToggleRight, trending_up: TrendingUp, tune: SlidersHorizontal,
   verified: BadgeCheck, verified_user: ShieldCheck, visibility: Eye, visibility_off: EyeOff,
   save: Save, warning: TriangleAlert, workspace_premium: Award,
+  receipt_long: FileText, upload_file: CloudUpload,
 };
 
 // Only solid shapes are filled: filling an icon with inner lines would hide them.

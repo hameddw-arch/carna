@@ -6,7 +6,10 @@ import { supabase } from '../lib/supabase';
 import { requestWalletTopup } from '../lib/queries/transactions';
 import { useSiteSettings, type PaymentMethod } from '../hooks/useSiteSettings';
 import Icon from '../components/Icon';
-import { formatNumber, formatSyp } from '../lib/format';
+import ReceiptButton from '../components/ReceiptButton';
+import { uploadReceipt } from '../lib/imageUpload';
+import { useExchangeRate } from '../hooks/useExchangeRate';
+import { formatNumber, formatPriceAlt, formatSyp } from '../lib/format';
 
 // Top-up methods and their numbers come from system_settings.payment_methods
 // (P1-06). These names only label old transactions; they carry no numbers.
@@ -32,6 +35,11 @@ export default function WalletPage() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [formError, setFormError] = useState('');
+  // Optional receipt (P2-05): uploaded to the private bucket as soon as it is chosen.
+  const [receipt, setReceipt] = useState<{ name: string; key: string | null; state: 'uploading' | 'done' | 'error' } | null>(null);
+  const rate = useExchangeRate();
+  const minAlt = formatPriceAlt(minTopup, 'SYP', rate);
 
   async function loadWallet(userId: string) {
     const [bal, t] = await Promise.all([
@@ -53,19 +61,40 @@ export default function WalletPage() {
       .then(({ data }) => { const n = Number(data?.value); if (n > 0) setMinTopup(n); });
   }, []);
 
+  async function chooseReceipt(file: File | undefined) {
+    if (!file) return;
+    setReceipt({ name: file.name, key: null, state: 'uploading' });
+    try {
+      const key = await uploadReceipt(file);
+      setReceipt({ name: file.name, key, state: 'done' });
+    } catch (err) {
+      console.error('receipt upload failed:', err);
+      setReceipt({ name: file.name, key: null, state: 'error' });
+    }
+  }
+
   async function requestTopup() {
-    if (!amount || Number(amount) < minTopup) return alert(`الحد الأدنى للشحن ${formatSyp(minTopup)}`);
+    setFormError('');
+    if (!amount || !Number.isInteger(Number(amount)) || Number(amount) < minTopup) {
+      return setFormError(`الحد الأدنى للشحن ${formatSyp(minTopup)}${minAlt ? ` (${minAlt})` : ''}، بمبلغ صحيح بلا كسور.`);
+    }
     if (!user || !selectedMethod) return;
 
     setSending(true);
     try {
       // Status lives in `type`, not in `ref`, so the label stays correct after review.
-      await requestWalletTopup(Number(amount), selectedMethod.id);
+      await requestWalletTopup(Number(amount), selectedMethod.id, undefined, receipt?.state === 'done' ? receipt.key : null);
       setSent(true);
+      setReceipt(null);
       await loadWallet(user.id);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
-      alert(msg === 'TOO_MANY_PENDING' ? 'لديك طلبات شحن كثيرة بانتظار التأكيد' : 'تعذّر إرسال طلب الشحن، حاول مجدداً');
+      setFormError(
+        msg === 'TOO_MANY_PENDING' ? 'لديك 5 طلبات شحن بانتظار التأكيد. انتظر مراجعتها قبل طلب جديد.'
+        : msg === 'AMOUNT_OUT_OF_RANGE' ? 'المبلغ خارج الحدود المسموحة للشحن.'
+        : msg === 'INVALID_METHOD' ? 'طريقة الدفع هذه لم تعد متاحة. حدّث الصفحة واختر طريقة أخرى.'
+        : msg === 'INVALID_RECEIPT' ? 'تعذّر ربط الإيصال بالطلب. احذفه وأعد رفعه، أو أرسل الطلب بدونه.'
+        : 'تعذّر إرسال طلب الشحن، حاول مجدداً.');
     } finally {
       setSending(false);
     }
@@ -146,6 +175,7 @@ export default function WalletPage() {
                         {tx.type === 'pending' && <span className="text-orange-500 font-bold bg-orange-50 px-2 py-0.5 rounded">بانتظار التأكيد</span>}
                         {tx.type === 'rejected' && <span className="text-red-600 font-bold bg-red-50 px-2 py-0.5 rounded" title={tx.reject_reason ?? ''}>مرفوض{tx.reject_reason ? `: ${tx.reject_reason}` : ''}</span>}
                       </div>
+                      {tx.receipt_key && <ReceiptButton receiptKey={tx.receipt_key} className="mt-1 text-[12px] font-label-sm" />}
                     </div>
                   </div>
                   <div className={`font-headline-sm text-headline-sm font-black ${
@@ -213,7 +243,7 @@ export default function WalletPage() {
 
                 <div className="flex flex-col gap-xs">
                   <label className="font-label-md text-label-md text-on-surface-variant font-bold">المبلغ المحول (ل.س)</label>
-                  <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="أدخل المبلغ بالليرة (مثل: 25000)" inputMode="numeric" min={minTopup} dir="ltr" className="w-full bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all text-center" />
+                  <input type="number" value={amount} onChange={e => { setAmount(e.target.value); setFormError(''); }} placeholder="أدخل المبلغ بالليرة (مثل: 25000)" inputMode="numeric" min={minTopup} dir="ltr" className="w-full bg-surface border border-border-light rounded-lg p-sm font-body-md text-body-md focus:border-accent-yellow outline-none transition-all text-center" />
                   <div className="flex flex-wrap gap-xs mt-xs">
                     {[5000, 10000, 25000, 50000].map(n => (
                       <button key={n} onClick={() => setAmount(String(n))} className="flex-1 bg-surface-container-low border border-border-light py-xs rounded text-tertiary font-label-sm hover:bg-surface-container hover:text-primary transition-all">
@@ -221,9 +251,43 @@ export default function WalletPage() {
                       </button>
                     ))}
                   </div>
+                  <p className="text-[12px] text-tertiary" data-testid="topup-min">
+                    الحد الأدنى {formatSyp(minTopup)}{minAlt && <span dir="ltr" className="ms-1">({minAlt})</span>}
+                  </p>
                 </div>
 
-                <button onClick={requestTopup} disabled={sending} className="w-full bg-accent-yellow text-black font-label-lg text-label-lg font-bold py-md rounded-lg shadow-sm hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-sm disabled:opacity-70">
+                <div className="flex flex-col gap-xs">
+                  <span className="font-label-md text-label-md text-on-surface-variant font-bold">صورة الإيصال (اختياري)</span>
+                  {!receipt ? (
+                    <label className="flex items-center justify-center gap-xs p-sm rounded-lg border border-dashed border-border-light text-tertiary font-label-md cursor-pointer hover:border-accent-yellow hover:text-on-surface transition-all focus-within:border-accent-yellow">
+                      <Icon name="upload_file" className="text-[20px]" />
+                      إرفاق صورة الإيصال
+                      <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="إرفاق صورة الإيصال"
+                        onChange={e => { chooseReceipt(e.target.files?.[0]); e.target.value = ''; }} />
+                    </label>
+                  ) : (
+                    <div className={`flex items-center gap-xs p-sm rounded-lg border text-body-sm ${receipt.state === 'error' ? 'border-error/40 bg-error/5' : 'border-border-light bg-surface-container-low'}`} data-testid="receipt-status">
+                      <Icon name={receipt.state === 'uploading' ? 'progress_activity' : receipt.state === 'done' ? 'check_circle' : 'warning'}
+                        className={`text-[18px] shrink-0 ${receipt.state === 'uploading' ? 'animate-spin text-tertiary' : receipt.state === 'done' ? 'text-green-600' : 'text-error'}`} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-on-surface" dir="auto">{receipt.name}</span>
+                        <span className="block text-[12px] text-tertiary">
+                          {receipt.state === 'uploading' ? 'جارٍ الرفع…' : receipt.state === 'done' ? 'تم رفع الإيصال، يراه فريق كارنا فقط.' : 'تعذّر رفع الإيصال. يمكنك المحاولة مجدداً أو إرسال الطلب بدونه.'}
+                        </span>
+                      </span>
+                      {receipt.state !== 'uploading' && (
+                        <button type="button" onClick={() => setReceipt(null)} aria-label="إزالة الإيصال" className="shrink-0 p-1 text-tertiary hover:text-error">
+                          <Icon name="close" className="text-[18px]" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <p className="text-[12px] text-tertiary">الإيصال يسرّع التأكيد، والطلب مقبول بدونه.</p>
+                </div>
+
+                {formError && <p role="alert" className="text-body-sm text-error bg-error/5 border border-error/30 rounded-lg p-sm">{formError}</p>}
+
+                <button onClick={requestTopup} disabled={sending || receipt?.state === 'uploading'} className="w-full bg-accent-yellow text-black font-label-lg text-label-lg font-bold py-md rounded-lg shadow-sm hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-sm disabled:opacity-70">
                   {sending ? <Icon name="progress_activity" className="animate-spin text-[20px]" /> : <Icon name="send" className="text-[20px]" />}
                   إرسال طلب الشحن
                 </button>

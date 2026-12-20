@@ -1,4 +1,4 @@
-import { test, expect, contextFor } from './fixtures'
+import { test, expect, contextFor, topupMethod } from './fixtures'
 
 // P2-04: «حملاتي الإعلانية» at 375px. The seller buys «مستعجل» on a fresh listing,
 // sees it running, renews it from the page (the server extends ends_at and
@@ -20,7 +20,7 @@ test('advertiser sees campaigns with stats and renews one', async ({ browser }) 
     const price = Number(pr!.price_syp), days = Number(pr!.duration_days)
 
     if (await balanceOf() < price * 2) {
-      const { data: txId, error } = await seller.client.rpc('request_wallet_topup', { p_amount: price * 2, p_method: 'e2e', p_ref: tag })
+      const { data: txId, error } = await seller.client.rpc('request_wallet_topup', { p_amount: price * 2, p_method: await topupMethod(seller.client), p_ref: tag })
       expect(error).toBeNull()
       expect((await admin.client.rpc('approve_wallet_topup', { p_tx_id: txId })).error).toBeNull()
     }
