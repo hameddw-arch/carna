@@ -4,6 +4,7 @@ import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import Icon from '../components/Icon';
 import LoadError from '../components/ui/LoadError';
+import { FeaturedOffices } from '../components/AdSlot';
 import { fetchAirportOffices, SERVICE_LABELS } from '../lib/queries/rentals';
 
 type Office = Awaited<ReturnType<typeof fetchAirportOffices>>[number];
@@ -55,6 +56,8 @@ export default function RentExpatsPage() {
           ))}
         </ol>
       </section>
+
+      <FeaturedOffices placement="expats_featured" className="mb-xl" />
 
       <section>
         <h2 className="font-headline-md text-headline-md mb-sm">مكاتب تستقبلك من المطار</h2>

@@ -6,12 +6,19 @@ import { bodyLabel } from './rentalLabels';
 import type { RentalCar } from '../../lib/queries/rentals';
 
 /** «/يوم» price card for /rent and an office's fleet. `query` carries the search dates to the car page. */
-export default function RentalCarCard({ car, query = '', showOffice = true }: { car: RentalCar; query?: string; showOffice?: boolean }) {
+export default function RentalCarCard({ car, query = '', showOffice = true, sponsored = false, onOpen }: {
+  car: RentalCar; query?: string; showOffice?: boolean;
+  /** P3-04: a paid placement in /rent results, labelled «ممول». */
+  sponsored?: boolean; onOpen?: () => void;
+}) {
   const img = car.images[0]?.url;
   const title = `${car.make} ${car.model}${car.year ? ` ${car.year}` : ''}`;
   return (
-    <Link to={`/rent/car/${car.id}${query}`} className="block bg-surface-white border border-border-light rounded-xl overflow-hidden active:scale-[0.98] transition-transform hover:border-accent-yellow">
-      <div className="aspect-[4/3] bg-surface-container">
+    <Link to={`/rent/car/${car.id}${query}`} onClick={onOpen} className="block bg-surface-white border border-border-light rounded-xl overflow-hidden active:scale-[0.98] transition-transform hover:border-accent-yellow">
+      <div className="aspect-[4/3] bg-surface-container relative">
+        {sponsored && (
+          <span className="absolute top-2 start-2 bg-secondary text-on-secondary dark:bg-blue-600 dark:text-white px-sm py-0.5 rounded text-[12px] font-bold">ممول</span>
+        )}
         <img src={img ? getOptimizedImageUrl(img, 600) : '/placeholder-car.svg'} alt={title} loading="lazy" className="w-full h-full object-cover" />
       </div>
       <div className="p-md">

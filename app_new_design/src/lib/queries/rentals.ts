@@ -153,6 +153,19 @@ export async function fetchRentalCars(f: RentalSearch = {}) {
   return (data ?? []).map(normalizeCar)
 }
 
+/** Active cars of approved offices by id, in no particular order (for sponsored cards). */
+export async function fetchRentalCarsByIds(ids: string[]) {
+  if (!ids.length) return []
+  const { data, error } = await supabase
+    .from('rental_cars')
+    .select(`${CAR_COLS}, office:rental_offices!inner(${OFFICE_SUMMARY})`)
+    .in('id', ids.slice(0, 20))
+    .eq('is_active', true)
+    .eq('office.status', 'approved')
+  if (error) throw error
+  return (data ?? []).map(normalizeCar)
+}
+
 export async function fetchRentalCar(id: string) {
   const { data, error } = await supabase
     .from('rental_cars')
