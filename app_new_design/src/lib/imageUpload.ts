@@ -148,20 +148,29 @@ export function fileToBase64(file: File): Promise<string> {
  * P2-05: a top-up receipt goes to the Worker's PRIVATE bucket. Returns its key
  * (there is no public URL); throws on any failure so the caller can say so.
  */
-export async function uploadReceipt(file: File): Promise<string> {
+async function uploadPrivate(file: File, type: 'receipts' | 'licenses'): Promise<string> {
   const check = validateImage(file)
   if (!check.valid) throw new Error('INVALID_FILE')
   const headers = await authHeaders()
   if (!headers) throw new Error('NOT_SIGNED_IN')
   const formData = new FormData()
   formData.append('file', file)
-  const response = await fetch(`${API_ENDPOINT}/upload?type=receipts`, { method: 'POST', headers, body: formData })
+  const response = await fetch(`${API_ENDPOINT}/upload?type=${type}`, { method: 'POST', headers, body: formData })
   const data = (await response.json().catch(() => ({}))) as UploadResponse
-  if (!response.ok || !data.key || !data.key.startsWith('receipts/')) throw new Error('UPLOAD_FAILED')
+  if (!response.ok || !data.key || !data.key.startsWith(`${type}/`)) throw new Error('UPLOAD_FAILED')
   return data.key
 }
 
-/** A receipt image for its owner or an admin, as an object URL (revoke it when done). */
+export function uploadReceipt(file: File): Promise<string> {
+  return uploadPrivate(file, 'receipts')
+}
+
+/** P3-02: a rental office licence, stored privately like receipts; returns its key. */
+export function uploadLicense(file: File): Promise<string> {
+  return uploadPrivate(file, 'licenses')
+}
+
+/** A receipt or licence image for its owner or an admin, as an object URL (revoke it when done). */
 export async function fetchReceiptUrl(key: string): Promise<string> {
   const headers = await authHeaders()
   if (!headers) throw new Error('NOT_SIGNED_IN')

@@ -44,10 +44,11 @@ import { AnalyticsTabContent } from './admin/AnalyticsTabContent';
 import { PromotionsReviewTabContent } from './admin/PromotionsReviewTabContent';
 import { AdminStatsPanel } from './admin/AdminStatsPanel';
 import { AdInquiriesTabContent } from './admin/AdInquiriesTabContent';
+import { RentalOfficesTabContent } from './admin/RentalOfficesTabContent';
 import { countNewAdInquiries } from '../lib/queries/adInquiries';
 import Icon from '../components/Icon';
 
-type TabId = 'dashboard' | 'promotions' | 'inquiries' | 'plans' | 'settings' | 'logs' | 'analytics' | 'reviews' | 'workshops' | 'workshop-approvals' | 'users';
+type TabId = 'dashboard' | 'promotions' | 'inquiries' | 'plans' | 'settings' | 'logs' | 'analytics' | 'reviews' | 'workshops' | 'workshop-approvals' | 'rental-offices' | 'users';
 
 const TABS: { id: TabId; label: string; short: string; icon: string }[] = [
   { id: 'dashboard', label: 'لوحة القيادة', short: 'الرئيسية', icon: 'dashboard' },
@@ -57,6 +58,7 @@ const TABS: { id: TabId; label: string; short: string; icon: string }[] = [
   { id: 'settings', label: 'الإعدادات', short: 'الإعدادات', icon: 'settings' },
   { id: 'workshops', label: 'الورشات', short: 'الورشات', icon: 'handyman' },
   { id: 'workshop-approvals', label: 'طلبات الورشات', short: 'الطلبات', icon: 'pending_actions' },
+  { id: 'rental-offices', label: 'مكاتب التأجير', short: 'التأجير', icon: 'directions_car' },
   { id: 'users', label: 'إدارة المستخدمين', short: 'المستخدمون', icon: 'group' },
   { id: 'reviews', label: 'مراجعة التقييمات', short: 'التقييمات', icon: 'star_rate' },
   { id: 'analytics', label: 'التحليلات', short: 'التحليلات', icon: 'analytics' },
@@ -451,6 +453,10 @@ export default function AdminDashboardPage() {
 
           {activeTab === 'promotions' && (
             <PromotionsReviewTabContent onAddLog={addLog} onPendingCount={onPendingCount} />
+          )}
+
+          {activeTab === 'rental-offices' && (
+            <RentalOfficesTabContent onAddLog={addLog} />
           )}
 
           {activeTab === 'inquiries' && (

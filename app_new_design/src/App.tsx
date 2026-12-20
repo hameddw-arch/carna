@@ -39,6 +39,12 @@ const SubscriptionManagementPage = lazy(() => import('./pages/SubscriptionManage
 const AccountSettingsPage = lazy(() => import('./pages/AccountSettingsPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const WorkshopDashboardPage = lazy(() => import('./pages/WorkshopDashboardPage'));
+const RentPage = lazy(() => import('./pages/RentPage'));
+const RentalCarPage = lazy(() => import('./pages/RentalCarPage'));
+const RentalOfficePage = lazy(() => import('./pages/RentalOfficePage'));
+const RentExpatsPage = lazy(() => import('./pages/RentExpatsPage'));
+const RentalRegisterPage = lazy(() => import('./pages/RentalRegisterPage'));
+const RentalDashboardPage = lazy(() => import('./pages/RentalDashboardPage'));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -92,6 +98,12 @@ export default function App() {
               <Route path="/account-settings" element={<ProtectedRoute><AccountSettingsPage /></ProtectedRoute>} />
               <Route path="/admin" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
               <Route path="/workshop-admin" element={<ProtectedRoute><WorkshopDashboardPage /></ProtectedRoute>} />
+              <Route path="/rent" element={<RentPage />} />
+              <Route path="/rent/car/:id" element={<RentalCarPage />} />
+              <Route path="/rent/office/:slug" element={<RentalOfficePage />} />
+              <Route path="/rent/expats" element={<RentExpatsPage />} />
+              <Route path="/rent/register" element={<ProtectedRoute><RentalRegisterPage /></ProtectedRoute>} />
+              <Route path="/rent/dashboard" element={<ProtectedRoute><RentalDashboardPage /></ProtectedRoute>} />
               <Route path="/plans" element={<SubscriptionPlansPage />} />
               <Route path="/about" element={<AboutCARNAPage />} />
               <Route path="/login" element={<Login />} />

@@ -81,6 +81,7 @@ export default function Header() {
         <nav className="hidden md:flex items-center gap-xl flex-nowrap justify-center flex-1">
           <Link className={linkClass('/')} to="/">السيارات</Link>
           <Link className={linkClass('/workshops')} to="/workshops">الورشات</Link>
+          <Link className={linkClass('/rent')} to="/rent">تأجير السيارات</Link>
           <Link className={linkClass('/about')} to="/about">حول كارنا</Link>
         </nav>
         <CarSearchBox className="hidden lg:block w-64 xl:w-80" />
@@ -139,6 +140,7 @@ export default function Header() {
             <CarSearchBox onSearch={() => setIsMobileMenuOpen(false)} />
             <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/')} to="/">السيارات</Link>
             <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/workshops')} to="/workshops">الورشات</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/rent')} to="/rent">تأجير السيارات</Link>
             <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/about')} to="/about">حول كارنا</Link>
             <Link onClick={() => setIsMobileMenuOpen(false)} to={sellTo} state={sellState} className="text-center bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-sm py-xs rounded-lg font-label-lg hover:bg-inverse-primary dark:hover:bg-yellow-400 transition-all">
               + بيع سيارتك

@@ -57,7 +57,9 @@ const MIME_EXT: Record<string, string> = {
 const MAX_SIZE = 10 * 1024 * 1024
 const RATE_LIMIT_PER_HOUR = 60
 const ALLOWED_PREFIXES = ['listings', 'services']
-const RECEIPT_KEY = /^receipts\/([0-9a-f-]{36})\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp)$/
+// P3-02: rental office licences share the private bucket and its owner-or-admin rule.
+const PRIVATE_TYPES = ['receipts', 'licenses']
+const RECEIPT_KEY = /^(?:receipts|licenses)\/([0-9a-f-]{36})\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp)$/
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -193,12 +195,12 @@ async function handleImageUpload(
 
     const requested = url.searchParams.get('type') || 'listings'
     const now = new Date()
-    if (requested === 'receipts') {
+    if (PRIVATE_TYPES.includes(requested)) {
       if (!env.RECEIPTS_BUCKET) {
         return json({ success: false, error: 'Receipt storage is not configured' }, 503, headers)
       }
       // Private: no public URL, no resized copies. The site keeps the key only.
-      const key = `receipts/${caller.id}/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${randomUUID()}.${ext}`
+      const key = `${requested}/${caller.id}/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${randomUUID()}.${ext}`
       await env.RECEIPTS_BUCKET.put(key, await file.arrayBuffer(), {
         httpMetadata: { contentType: file.type },
         customMetadata: { uploadedAt: now.toISOString(), uploadedBy: caller.id },
