@@ -197,7 +197,7 @@ export default function SubscriptionPlansPage() {
                   <p className="font-body-sm text-body-sm text-on-primary-container">للمزيد من الاستفسارات حول طرق الدفع في المحافظات (حلب، حمص، اللاذقية)، يرجى التواصل مع الدعم الفني.</p>
                 </div>
                 {supportPhone && (
-                  <a className="font-label-lg text-label-lg text-primary font-bold hover:underline" href={`tel:${supportPhone.replace(/[^\d+]/g, '')}`}>اتصل بنا: <span dir="ltr">{supportPhone}</span></a>
+                  <a className="font-label-lg text-label-lg text-primary dark:text-accent-yellow font-bold hover:underline" href={`tel:${supportPhone.replace(/[^\d+]/g, '')}`}>اتصل بنا: <span dir="ltr">{supportPhone}</span></a>
                 )}
               </div>
             </section>

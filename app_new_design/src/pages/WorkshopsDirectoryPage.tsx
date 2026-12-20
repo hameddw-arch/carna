@@ -168,8 +168,9 @@ export default function WorkshopsDirectoryPage() {
               <Icon name="filter_list" /> الفلترة
             </h4>
             <div className="mb-md">
-              <label className="font-label-lg text-label-lg block mb-sm">المدينة (مدن سوريا)</label>
+              <label htmlFor="workshops-city" className="font-label-lg text-label-lg block mb-sm">المدينة (مدن سوريا)</label>
               <select
+                id="workshops-city"
                 value={city}
                 onChange={e => { setCity(e.target.value); setShown(WORKSHOPS_PAGE_SIZE); }}
                 className="w-full min-h-11 bg-surface-container-low border-border-light rounded-lg p-sm font-body-sm text-body-sm outline-none focus:border-primary"
@@ -237,7 +238,7 @@ export default function WorkshopsDirectoryPage() {
                   <div className="p-md flex-1">
                     <div className="flex justify-between items-start mb-base">
                       <div className="flex items-center gap-xs">
-                        <h5 className="font-label-lg text-label-lg font-bold group-hover:text-primary transition-colors">{service.name}</h5>
+                        <h4 className="font-label-lg text-label-lg font-bold group-hover:text-primary transition-colors">{service.name}</h4>
                         {isInspectionCenter && (
                           <span className="bg-[#E3F2FD] text-[#1976D2] px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 border border-[#90CAF9]">
                             <Icon name="plumbing" className="text-[12px]" />
