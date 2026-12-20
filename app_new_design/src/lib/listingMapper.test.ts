@@ -59,7 +59,15 @@ describe('toCarCard', () => {
       isNegotiable: true,
       acceptsSwap: false,
       tags: ['عاجل'],
+      // P2-03: the old «عاجل» tag no longer makes a card urgent; only a paid promotion does.
+      urgent: false,
+      pinned: false,
     })
+  })
+  it('takes the badges from live promotions', () => {
+    const card = toCarCard(row({ make: 'كيا', promo: { urgent: true, pinned: false } }))
+    expect(card.urgent).toBe(true)
+    expect(card.pinned).toBe(false)
   })
   it('invents nothing for missing data', () => {
     const card = toCarCard(row({ make: 'كيا' }))

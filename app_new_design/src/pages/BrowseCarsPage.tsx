@@ -51,7 +51,7 @@ export default function BrowseCarsPage() {
     setError(false);
     setMoreError(false);
     setLastPage(filters.page ?? 1);
-    fetchListings(filters)
+    fetchListings(filters, { pinnedFirst: true })
       .then(({ rows, total }) => {
         if (!alive) return;
         // A page past the end (old link, or listings sold since): jump to the last real page.
@@ -91,7 +91,7 @@ export default function BrowseCarsPage() {
     const next = lastPage + 1;
     setLoadingMore(true);
     setMoreError(false);
-    fetchListings({ ...filters, page: next })
+    fetchListings({ ...filters, page: next }, { pinnedFirst: true })
       .then(({ rows, total }) => {
         const seen = new Set(cars.map(c => c.id));
         // A listing published meanwhile shifts the pages by one; skip what is already shown.
@@ -185,7 +185,7 @@ export default function BrowseCarsPage() {
                   <h2 className="sr-only">قائمة السيارات</h2>
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md">
                     {cars.map((car, i) => (
-                      <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} priority={i < 3} />
+                      <CarCard key={car.id} car={car} priority={i < 3} />
                     ))}
                   </div>
                   <div className="mt-xl flex flex-col items-center gap-sm">

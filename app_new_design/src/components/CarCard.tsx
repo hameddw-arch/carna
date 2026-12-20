@@ -9,7 +9,8 @@ import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
 export type { CarCardData };
 
 /** priority: the card is in the first screen of a list, so its image loads at once (LCP) instead of lazily. */
-export default function CarCard({ car, urgent, priority }: { car: CarCardData; urgent?: boolean; priority?: boolean }) {
+/** Badges come from live paid promotions (car.urgent / car.pinned, P2-03). */
+export default function CarCard({ car, priority }: { car: CarCardData; priority?: boolean }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const rate = useExchangeRate();
   const fav = isFavorite(car.id);
@@ -33,9 +34,17 @@ export default function CarCard({ car, urgent, priority }: { car: CarCardData; u
   return (
     <div className="bg-surface-white border border-border-light rounded-lg overflow-hidden relative group hover:border-accent-yellow transition-all">
 
-      {urgent && (
-        <div className="absolute top-0 end-0 z-10">
-          <div className="bg-accent-yellow text-text-primary px-sm py-1 font-label-sm text-label-sm shadow-sm">مستعجل</div>
+      {(car.urgent || car.pinned) && (
+        <div className="absolute top-0 end-0 z-10 flex flex-col items-end">
+          {car.pinned && (
+            <div className="flex items-center gap-1 bg-text-primary text-accent-yellow dark:bg-black px-sm py-1 font-label-sm text-label-sm shadow-sm">
+              <Icon name="star" className="text-[14px]" fill />
+              مميز
+            </div>
+          )}
+          {car.urgent && (
+            <div className="bg-accent-yellow text-black px-sm py-1 font-label-sm text-label-sm shadow-sm">مستعجل</div>
+          )}
         </div>
       )}
       <button

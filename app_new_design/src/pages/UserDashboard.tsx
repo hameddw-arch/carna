@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchUserListings, deleteListing, updateListingStatus } from '../lib/queries/index';
+import { fetchUserListings, deleteListing, updateListingStatus, fetchMyLivePromotions, type LivePromotion } from '../lib/queries/index';
+import { supabase } from '../lib/supabase';
+import PromoteListingDialog from '../components/PromoteListingDialog';
 import { formatKm, formatPrice } from '../lib/format';
 import Icon from '../components/Icon';
 
@@ -16,6 +18,31 @@ export default function UserDashboard() {
   const [totalCount, setTotalCount] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const LIMIT = 10;
+  // P2-03: live «مستعجل» / «مميز» per listing, the wallet balance, and the listing being promoted.
+  const [promos, setPromos] = useState<LivePromotion[]>([]);
+  const [balance, setBalance] = useState<number | null>(null);
+  const [promoting, setPromoting] = useState<any | null>(null);
+  const closePromote = useCallback(() => setPromoting(null), []);
+
+  const listingIdsKey = listings.map(l => l.id).join(',');
+  useEffect(() => {
+    if (!user || !listingIdsKey) { setPromos([]); return; }
+    let alive = true;
+    fetchMyLivePromotions(user.id, listingIdsKey.split(','))
+      .then(p => { if (alive) setPromos(p); })
+      .catch(err => console.warn('promotions:', err));
+    return () => { alive = false; };
+  }, [user, listingIdsKey]);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from('users').select('wallet_balance').eq('id', user.id).single()
+      .then(({ data }) => setBalance(data ? Number(data.wallet_balance) || 0 : null));
+  }, [user]);
+
+  const liveUntil = (listingId: string, type: 'urgent' | 'pinned') =>
+    promos.filter(p => p.listing_id === listingId && p.type === type)
+      .map(p => p.ends_at).sort().at(-1) ?? null;
 
   const loadListings = async (currentOffset: number, reset = false) => {
     if (!user) return;
@@ -195,6 +222,21 @@ export default function UserDashboard() {
                           {formatPrice(listing.price, listing.price_currency)}
                         </span>
                       </div>
+                      {listing.status === 'active' && (liveUntil(listing.id, 'urgent') || liveUntil(listing.id, 'pinned')) && (
+                        <div className="flex flex-wrap gap-xs mb-xs">
+                          {liveUntil(listing.id, 'pinned') && (
+                            <span className="inline-flex items-center gap-1 bg-text-primary text-accent-yellow dark:bg-black px-xs py-[2px] rounded text-[12px] font-bold">
+                              <Icon name="star" className="text-[14px]" fill />
+                              مميز حتى {new Date(liveUntil(listing.id, 'pinned')!).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}
+                            </span>
+                          )}
+                          {liveUntil(listing.id, 'urgent') && (
+                            <span className="inline-flex items-center bg-accent-yellow text-black px-xs py-[2px] rounded text-[12px] font-bold">
+                              مستعجل حتى {new Date(liveUntil(listing.id, 'urgent')!).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}
+                            </span>
+                          )}
+                        </div>
+                      )}
                       <div className={`flex items-center gap-md font-body-sm mb-md ${listing.status === 'sold' ? 'text-tertiary/60' : 'text-tertiary'}`}>
                         <span className="flex items-center gap-1"><Icon name="calendar_today" className="text-[16px]" /> {listing.year}</span>
                         <span className="flex items-center gap-1"><Icon name="speed" className="text-[16px]" /> {formatKm(listing.km)}</span>
@@ -210,6 +252,16 @@ export default function UserDashboard() {
                           <Icon name="visibility" className="text-[18px]" />
                           عرض التفاصيل
                         </Link>
+                        {listing.status === 'active' && (
+                          <button
+                            type="button"
+                            onClick={() => setPromoting(listing)}
+                            className="flex items-center gap-1 px-md py-xs min-h-10 bg-primary-container text-on-primary-container rounded-lg font-bold transition-all active:scale-95"
+                          >
+                            <Icon name="campaign" className="text-[18px]" />
+                            روّج إعلانك
+                          </button>
+                        )}
                         {listing.status === 'active' && (
                           <Link to={`/edit-ad/${listing.id}`} className="flex items-center gap-1 px-md py-xs border border-border-light rounded-lg hover:bg-surface-container transition-all">
                             <Icon name="edit" className="text-[18px]" />
@@ -268,6 +320,29 @@ export default function UserDashboard() {
         </div>
 
       </main>
+      {promoting && (
+        <PromoteListingDialog
+          listingId={promoting.id}
+          listingTitle={promoting.title || `${promoting.make} ${promoting.model} ${promoting.year}`}
+          balance={balance}
+          state={{
+            bumpedAt: promoting.bumped_at,
+            urgentUntil: liveUntil(promoting.id, 'urgent'),
+            pinnedUntil: liveUntil(promoting.id, 'pinned'),
+          }}
+          onClose={closePromote}
+          onPurchased={(type, res) => {
+            setBalance(res.balance);
+            if (type === 'bump') {
+              const now = new Date().toISOString();
+              setListings(prev => prev.map(l => l.id === promoting.id ? { ...l, bumped_at: now } : l));
+              setPromoting((p: any) => p && { ...p, bumped_at: now });
+            } else if (user) {
+              fetchMyLivePromotions(user.id, listings.map(l => l.id)).then(setPromos).catch(console.warn);
+            }
+          }}
+        />
+      )}
     </DashboardLayout>
   );
 }

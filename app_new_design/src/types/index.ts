@@ -49,6 +49,8 @@ export interface ListingRow {
   bumped_at?: string | null;
   /** coalesce(bumped_at, created_at), generated; the default order. */
   sort_at?: string;
+  /** Client-side only: live «مستعجل» / «مميز» promotions (listing_promotion_flags). */
+  promo?: { urgent: boolean; pinned: boolean };
   listing_images?: { url: string; order?: number | null }[];
   listing_tags?: { tag: string }[];
   users?: { name: string | null; rating: number | null; rating_count: number | null } | null;

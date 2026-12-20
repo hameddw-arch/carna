@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import CarCard from '../components/CarCard';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
-import { fetchListings, fetchGovernorates, fetchDistinctMakes, fetchDistinctModels, fetchServices } from '../lib/queries/index';
+import { fetchListings, fetchUrgentListings, fetchGovernorates, fetchDistinctMakes, fetchDistinctModels, fetchServices } from '../lib/queries/index';
 import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 import CarFilters from '../components/CarFilters';
 import BodyTypeGrid from '../components/BodyTypeGrid';
@@ -70,11 +70,11 @@ export default function HomePage() {
     setLatestError(false);
     Promise.all([
       fetchListings({ pageSize: 12 }),
-      fetchListings({ tag: 'عاجل', pageSize: 4 }),
+      fetchUrgentListings(4),
     ]).then(([latest, urgent]) => {
       const mapped = latest.rows.map(toCarCard);
       setLatestCars(mapped);
-      const urgentMapped = urgent.rows.map(toCarCard);
+      const urgentMapped = urgent.map(toCarCard);
       setUrgentCars(urgentMapped.length ? urgentMapped : mapped.slice(0, 4));
     }).catch(() => setLatestError(true));
   }, [latestRetry]);
@@ -216,7 +216,7 @@ export default function HomePage() {
               ) : latestCars.length > 0 ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md">
                   {latestCars.map(car => (
-                    <CarCard key={car.id} car={car} urgent={car.tags.includes('عاجل')} />
+                    <CarCard key={car.id} car={car} />
                   ))}
                 </div>
               ) : (
@@ -242,7 +242,7 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-sm md:gap-md">
             {urgentCars.map((car, idx) => (
-              <CarCard key={car.id ?? idx} car={car} urgent={car.tags.includes('عاجل')} />
+              <CarCard key={car.id ?? idx} car={car} />
             ))}
           </div>
         </div>
