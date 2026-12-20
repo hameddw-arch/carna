@@ -404,8 +404,8 @@ export default function WorkshopDashboardPage() {
                       {service?.images?.map((img: any, index: number) => (
                         <div key={img.id} className="aspect-square rounded-lg overflow-hidden relative group border border-border-light">
                           <img alt={`Workshop ${index + 1}`} className="w-full h-full object-cover" src={img.url} />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-sm">
-                            <button onClick={() => handleImageDelete(img.id)} className="w-8 h-8 rounded-full bg-error text-white flex items-center justify-center hover:scale-110 transition-transform shadow-md">
+                          <div className="absolute top-1 end-1 md:inset-0 md:bg-black/40 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity flex flex-col items-center justify-center gap-sm">
+                            <button type="button" onClick={() => handleImageDelete(img.id)} aria-label={`حذف الصورة ${index + 1}`} className="w-9 h-9 rounded-full bg-error text-white flex items-center justify-center hover:scale-110 transition-transform shadow-md">
                               <Icon name="delete" className="text-[18px]" />
                             </button>
                           </div>
