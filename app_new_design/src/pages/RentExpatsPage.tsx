@@ -4,7 +4,7 @@ import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import Icon from '../components/Icon';
 import LoadError from '../components/ui/LoadError';
-import { FeaturedOffices } from '../components/AdSlot';
+import { FeaturedOffices } from '../components/RentalAdSlots';
 import { fetchAirportOffices, SERVICE_LABELS } from '../lib/queries/rentals';
 
 type Office = Awaited<ReturnType<typeof fetchAirportOffices>>[number];

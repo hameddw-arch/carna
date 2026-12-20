@@ -50,6 +50,9 @@ for (const theme of THEMES) {
     const pages: [string, string][] = [
       ['/', 'home'], ['/browse', 'browse'], ['/workshops', 'workshops'], ['/plans', 'plans'],
       ['/about', 'about'], ['/contact', 'contact'], ['/login', 'login'], ['/no-such-page', 'not-found'],
+      // Phases 2 and 3
+      ['/advertise', 'advertise'], ['/rent', 'rent'], ['/rent/expats', 'rent-expats'],
+      ['/rent/office/e2e-carna-rent', 'rent-office'],
     ]
     if (car) pages.splice(2, 0, [`/car/${car}`, 'car'])
     if (shop) pages.push([`/workshop/${shop}`, 'workshop'])
@@ -61,7 +64,8 @@ for (const theme of THEMES) {
     for (const [who, pages] of [
       ['seller', [['/dashboard', 'dashboard'], ['/post-ad', 'post-ad'], ['/wallet', 'wallet'],
         ['/messages', 'messages'], ['/favorites', 'favorites'], ['/account-settings', 'account-settings'],
-        ['/workshop-admin', 'workshop-admin']]],
+        ['/workshop-admin', 'workshop-admin'], ['/dashboard/ads', 'ads-dashboard'],
+        ['/dashboard/rentals', 'my-rentals'], ['/rent/dashboard', 'rent-dashboard']]],
       ['admin', [['/admin', 'admin']]],
     ] as const) {
       const { context, page } = await contextFor(browser, who)

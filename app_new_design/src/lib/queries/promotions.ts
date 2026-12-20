@@ -2,7 +2,6 @@ import { supabase } from '../supabase'
 import type { ListingRow } from '../../types'
 // Circular with ./listings, but only used inside functions, so safe.
 import { fetchListingsByIds } from './listings'
-import { fetchRentalCarsByIds, type RentalCar } from './rentals'
 
 /** The promotion types a listing owner can buy from the wallet today (migration 29). */
 export type ListingPromotionType = 'bump' | 'urgent' | 'pinned'
@@ -183,18 +182,6 @@ export async function fetchNativeAds(governorate?: string | null, make?: string 
   return picks.flatMap(p => {
     const row = byId.get(p.listing_id!)
     return row ? [{ promotionId: p.promotion_id, row }] : []
-  })
-}
-
-/** P3-04: sponsored rental cars for the /rent grid (positions 3 and 10), in pick order. */
-export async function fetchRentalNativeAds(governorate?: string | null): Promise<{ promotionId: string; car: RentalCar }[]> {
-  const picks = (await fetchAdPicks('rent_results_native', { governorate, limit: 2 })).filter(p => p.rental_car_id)
-  if (!picks.length) return []
-  const cars = await fetchRentalCarsByIds(picks.map(p => p.rental_car_id!)).catch(() => [] as RentalCar[])
-  const byId = new Map(cars.map(c => [c.id, c]))
-  return picks.flatMap(p => {
-    const car = byId.get(p.rental_car_id!)
-    return car ? [{ promotionId: p.promotion_id, car }] : []
   })
 }
 
