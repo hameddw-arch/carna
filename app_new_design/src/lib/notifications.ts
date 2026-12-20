@@ -16,6 +16,7 @@ export const NOTIF_META: Record<string, { icon: string; link: (p: any) => string
   listing_rejected:  { icon: '❌', link: () => '/dashboard' },
   package_activated: { icon: '⭐', link: p => p.listingId ? `/listing/${p.listingId}` : '/dashboard' },
   workshop_approved: { icon: '🏆', link: p => p.serviceId ? `/services/${p.serviceId}` : '/services' },
+  saved_search:      { icon: '🚗', link: p => p.listingId ? `/listing/${p.listingId}` : '/favorites#saved-searches' },
   general:           { icon: '🔔', link: () => '/dashboard' },
 }
 
