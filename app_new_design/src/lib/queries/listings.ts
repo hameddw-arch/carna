@@ -68,7 +68,8 @@ function buildListingsQuery(filters: ListingFilters, head: boolean) {
   // All prices are in new SYP (migration 27), so price sorts compare like with like.
   if (filters.sort === 'price_asc') query = query.order('price', { ascending: true, nullsFirst: false })
   else if (filters.sort === 'price_desc') query = query.order('price', { ascending: false, nullsFirst: false })
-  return query.order('created_at', { ascending: false })
+  // P2-01: a paid «رفع للأعلى» moves a listing back to the top (sort_at = coalesce(bumped_at, created_at)).
+  return query.order('sort_at', { ascending: false })
 }
 
 /** P1-07: how many active listings match, without fetching rows (for «عرض النتائج (العدد)»). */
