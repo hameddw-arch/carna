@@ -1,6 +1,6 @@
 import { test, expect, contextFor } from './fixtures'
 
-// The admin sets a plan's price (new SYP) and duration from the «الباقات» tab;
+// The admin sets a plan's price (new SYP) and duration from the «الأسعار» tab;
 // a non-admin cannot call the RPC. The original values are restored at the end.
 test('admin sets a plan price; others cannot', async ({ browser }) => {
   const seller = await contextFor(browser, 'seller')
@@ -28,7 +28,7 @@ test('admin sets a plan price; others cannot', async ({ browser }) => {
 
   try {
     await admin.page.goto('/admin')
-    await admin.page.getByRole('button', { name: 'الباقات' }).first().click()
+    await admin.page.getByRole('button', { name: 'الأسعار' }).first().click()
     await expect(admin.page.getByRole('heading', { name: 'أسعار الباقات' })).toBeVisible()
     await setInUi(next)
     await expect(admin.page.getByText(`${next.price.toLocaleString('en-US')} ل.س`).first()).toBeVisible()

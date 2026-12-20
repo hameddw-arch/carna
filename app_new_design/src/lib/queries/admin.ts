@@ -204,3 +204,81 @@ export async function adminSetListingPrice(id: string, price: number) {
   if (error) throw error
   return true
 }
+
+// --- P2-06: admin panel (migration 34). Every RPC below checks is_admin() on the server. ---
+
+export interface AdminCampaign {
+  id: string
+  type: string
+  status: 'active' | 'paused' | 'ended' | 'rejected' | 'pending_review'
+  starts_at: string
+  ends_at: string
+  price_syp: number
+  headline_ar: string | null
+  link_url: string | null
+  creative_url: string | null
+  targeting: Record<string, unknown> | null
+  reject_reason: string | null
+  reviewed_at: string | null
+  created_at: string
+  owner: { name: string | null; phone: string | null } | null
+  listing: { title: string | null } | null
+  service: { name: string | null } | null
+}
+
+/** Campaigns that carry content (banners and native cards), waiting for review first. RLS lets admins read all. */
+export async function fetchCampaignsForReview(onlyPending: boolean, limit = 100): Promise<AdminCampaign[]> {
+  let q = supabase
+    .from('promotions')
+    .select('id, type, status, starts_at, ends_at, price_syp, headline_ar, link_url, creative_url, targeting, reject_reason, reviewed_at, created_at, owner:users!promotions_user_id_fkey(name, phone), listing:listings(title), service:services(name)')
+    .in('type', ['home_banner', 'targeted_banner', 'native', 'seasonal_featured'])
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (onlyPending) q = q.eq('status', 'pending_review')
+  const { data, error } = await q
+  if (error) throw error
+  return (data ?? []).map(r => ({ ...r, price_syp: Number(r.price_syp) })) as unknown as AdminCampaign[]
+}
+
+export async function reviewCampaign(id: string, approve: boolean, reason?: string) {
+  const { data, error } = await supabase.rpc('admin_review_promotion', { p_id: id, p_approve: approve, p_reason: reason ?? null })
+  if (error) throw error
+  return data as { id: string; status: string; refunded_syp: number }
+}
+
+export async function fetchAllPromotionPricesForAdmin() {
+  const { data, error } = await supabase
+    .from('promotion_prices')
+    .select('type, name_ar, description_ar, price_syp, duration_days, is_active, sort_order')
+    .order('sort_order')
+  if (error) throw error
+  return (data ?? []).map(p => ({ ...p, price_syp: Number(p.price_syp) })) as {
+    type: string; name_ar: string; description_ar: string | null; price_syp: number; duration_days: number; is_active: boolean; sort_order: number
+  }[]
+}
+
+export async function adminUpdatePromotionPrice(type: string, priceSyp: number, durationDays: number, isActive: boolean) {
+  const { data, error } = await supabase.rpc('admin_update_promotion_price', {
+    p_type: type, p_price_syp: priceSyp, p_duration_days: durationDays, p_is_active: isActive,
+  })
+  if (error) throw error
+  return data as { price_syp: number; duration_days: number; is_active: boolean }
+}
+
+export async function setServiceVerified(id: string, value: boolean, note: string) {
+  const { data, error } = await supabase.rpc('admin_set_service_verified', { p_id: id, p_value: value, p_note: note || null })
+  if (error) throw error
+  return data as { id: string; verified: boolean; verified_note: string | null; verified_at: string }
+}
+
+export async function fetchDailyListings(days = 30): Promise<{ day: string; listings: number }[]> {
+  const { data, error } = await supabase.rpc('admin_daily_listings', { p_days: days })
+  if (error) throw error
+  return (data ?? []).map((r: { day: string; listings: number }) => ({ day: r.day, listings: Number(r.listings) }))
+}
+
+export async function fetchRevenueMonthly(months = 12): Promise<{ month: string; revenue_syp: number }[]> {
+  const { data, error } = await supabase.rpc('admin_revenue_monthly', { p_months: months })
+  if (error) throw error
+  return (data ?? []).map((r: { month: string; revenue_syp: number }) => ({ month: r.month, revenue_syp: Number(r.revenue_syp) }))
+}

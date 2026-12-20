@@ -1,6 +1,6 @@
 import { test, expect, contextFor } from './fixtures'
 
-// The admin adds, shows and hides wallet top-up methods from the «الباقات» tab; a
+// The admin adds, shows and hides wallet top-up methods from the «الإعدادات» tab; a
 // non-admin cannot change them (RLS). The original list is restored at the end.
 test('admin manages wallet top-up methods; others cannot', async ({ browser }) => {
   const seller = await contextFor(browser, 'seller')
@@ -16,7 +16,7 @@ test('admin manages wallet top-up methods; others cannot', async ({ browser }) =
   const name = `طريقة اختبار ${Date.now()}`
   try {
     await admin.page.goto('/admin')
-    await admin.page.getByRole('button', { name: 'الباقات' }).first().click()
+    await admin.page.getByRole('button', { name: 'الإعدادات' }).first().click()
     await expect(admin.page.getByRole('heading', { name: 'طرق شحن المحفظة' })).toBeVisible()
     await admin.page.getByRole('button', { name: 'إضافة طريقة شحن' }).click()
     await admin.page.getByLabel('الاسم').fill(name)
