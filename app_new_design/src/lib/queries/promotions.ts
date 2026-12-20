@@ -1,5 +1,7 @@
 import { supabase } from '../supabase'
 import type { ListingRow } from '../../types'
+// Circular with ./listings, but only used inside functions, so safe.
+import { fetchListingsByIds } from './listings'
 
 /** The promotion types a listing owner can buy from the wallet today (migration 29). */
 export type ListingPromotionType = 'bump' | 'urgent' | 'pinned'
@@ -109,4 +111,65 @@ export async function fetchMyLivePromotions(userId: string, listingIds: string[]
     .gt('ends_at', new Date().toISOString())
   if (error) throw error
   return (data ?? []) as LivePromotion[]
+}
+
+// --- P2-02: ad slots ---------------------------------------------------------
+
+export type AdPlacement = 'results_native' | 'home_banner' | 'car_detail_targeted' | 'workshops_top' | 'inspection_flow'
+
+/** What one slot shows. pick_promotion (migration 31) returns only live campaigns and only public fields. */
+export interface AdPick {
+  promotion_id: string
+  type: string
+  headline_ar: string | null
+  creative_url: string | null
+  /** Only https:// or a site path; anything else comes back null. */
+  link_url: string | null
+  listing_id: string | null
+  service_id: string | null
+  service_name: string | null
+  service_city: string | null
+  service_logo: string | null
+}
+
+/** Uniformly random eligible campaigns for a slot. Never throws: a failed read shows the house ad. */
+export async function fetchAdPicks(
+  placement: AdPlacement,
+  opts: { governorate?: string | null; make?: string | null; limit?: number } = {},
+): Promise<AdPick[]> {
+  const { data, error } = await supabase.rpc('pick_promotion', {
+    p_placement: placement,
+    p_governorate: opts.governorate || null,
+    p_make: opts.make || null,
+    p_limit: opts.limit ?? 1,
+  })
+  if (error) {
+    console.warn('pick_promotion:', error.message)
+    return []
+  }
+  return (data ?? []) as AdPick[]
+}
+
+export type AdEvent = 'impression' | 'click' | 'call' | 'whatsapp'
+
+/** Fire-and-forget; the server ignores campaigns that are not live. */
+export function logAdEvent(promotionId: string, event: AdEvent, page?: string, governorate?: string | null) {
+  void supabase.rpc('log_ad_event', {
+    p_promotion_id: promotionId,
+    p_event: event,
+    p_page: page ?? null,
+    p_governorate: governorate || null,
+  }).then(({ error }) => { if (error) console.warn('log_ad_event:', error.message) })
+}
+
+/** Sponsored listings for the results grid (positions 3 and 10), as listing rows in pick order. */
+export async function fetchNativeAds(governorate?: string | null, make?: string | null): Promise<{ promotionId: string; row: ListingRow }[]> {
+  const picks = (await fetchAdPicks('results_native', { governorate, make, limit: 2 })).filter(p => p.listing_id)
+  if (!picks.length) return []
+  const rows = await fetchListingsByIds(picks.map(p => p.listing_id!)).catch(() => [] as ListingRow[])
+  const byId = new Map(rows.map(r => [r.id, r]))
+  return picks.flatMap(p => {
+    const row = byId.get(p.listing_id!)
+    return row ? [{ promotionId: p.promotion_id, row }] : []
+  })
 }

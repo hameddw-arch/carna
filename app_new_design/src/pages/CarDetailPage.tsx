@@ -21,6 +21,7 @@ import { addToCompare, isInCompare, getCompare } from '../lib/compare';
 import NotFound from './NotFound';
 import { isMissingRowError } from '../lib/notFound';
 import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
+import AdSlot from '../components/AdSlot';
 
 export default function CarDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -238,7 +239,10 @@ export default function CarDetailPage() {
                 </p>
               )}
             </section>
-            
+
+            {/* P2-02: targeted banner, matched to this car's make or governorate */}
+            <AdSlot placement="car_detail_targeted" governorate={listing.city} make={listing.make} />
+
             {listing.description && (
               <section className="bg-surface-white border border-border-light rounded-lg p-md">
                 <h3 className="font-headline-sm text-headline-sm mb-md border-b border-border-light pb-xs">الوصف</h3>
@@ -304,6 +308,8 @@ export default function CarDetailPage() {
                 chatLoading={chatLoading}
                 onChat={handleStartChat}
               />
+              {/* P2-02: a workshop with inspection priority in this car's governorate */}
+              <AdSlot placement="inspection_flow" governorate={listing.city} className="mt-sm" />
               {chatError && (
                 <p role="alert" className="mt-sm text-body-sm text-error">{chatError}</p>
               )}

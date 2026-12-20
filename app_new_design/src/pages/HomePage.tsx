@@ -15,6 +15,7 @@ import { useSiteSettings } from '../hooks/useSiteSettings';
 import Icon from '../components/Icon';
 import { SkeletonGrid } from '../components/ui/Skeletons';
 import LoadError from '../components/ui/LoadError';
+import AdSlot from '../components/AdSlot';
 
 export default function HomePage() {
   usePageView('/');
@@ -260,19 +261,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Sponsorship Banner */}
-      <section className="py-lg px-margin-desktop">
+      {/* P2-02: home_banner slot («أعلن هنا» when no campaign) */}
+      <section className="py-lg px-margin-mobile md:px-margin-desktop">
         <div className="max-w-container-max mx-auto">
-          <div className="w-full h-32 md:h-48 bg-surface-container-highest dark:bg-surface rounded-xl flex items-center justify-between px-lg overflow-hidden relative border border-border-light dark:border-border-light shadow-sm">
-            <div className="z-10 text-right">
-              <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">أعلن هنا لمن يبحث عن سيارة أو ورشة</h3>
-              <p className="font-body-md text-body-md text-tertiary dark:text-on-surface-variant">روّج لورشتك أو قطع غيارك بأقل التكاليف.</p>
-            </div>
-            <div className="hidden md:flex flex-col items-center justify-center bg-accent-yellow px-xl py-md transform rotate-12 -ml-20">
-              <Link to="/contact" className="font-headline-lg text-headline-lg font-black text-on-primary-container">أعلن هنا</Link>
-            </div>
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent"></div>
-          </div>
+          <AdSlot placement="home_banner" />
         </div>
       </section>
 
