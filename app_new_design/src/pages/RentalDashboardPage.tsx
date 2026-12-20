@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import Icon from '../components/Icon';
 import LoadError from '../components/ui/LoadError';
@@ -11,11 +11,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { purchasePlan, InsufficientFundsError, type Plan } from '../lib/queries/index';
 import {
   fetchMyRentalOffice, fetchOfficeCars, fetchOfficeServices, fetchOfficeRequests, fetchOfficeSubscription, fetchOfficeMaxCars,
-  updateRentalCar, type RentalOffice, type RentalCar, type OfficeServiceRow, type RentalRequestRow,
+  updateRentalCar, setRentalRequestStatus, rentalErrorMessage, type RentalOffice, type RentalCar, type OfficeServiceRow, type RentalRequestRow,
 } from '../lib/queries/rentals';
 import { formatNumber, formatSyp } from '../lib/format';
 import { getOptimizedImageUrl } from '../lib/imageUrl';
-import { toLocalPhone } from '../lib/phone';
+import { toLocalPhone, whatsappLink } from '../lib/phone';
 
 type Tab = 'cars' | 'requests' | 'services' | 'plan';
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -45,7 +45,11 @@ export default function RentalDashboardPage() {
   const navigate = useNavigate();
   const [data, setData] = useState<Data | null | undefined>(undefined);
   const [loadError, setLoadError] = useState(false);
-  const [tab, setTab] = useState<Tab>('cars');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => {
+    const t = params.get('tab');
+    return TABS.some(x => x.id === t) ? (t as Tab) : 'cars';
+  });
   const [editing, setEditing] = useState<RentalCar | 'new' | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [buying, setBuying] = useState(false);
@@ -83,6 +87,20 @@ export default function RentalDashboardPage() {
   const { office, cars, services, requests, maxCars } = data;
   const atLimit = maxCars !== null && activeCount >= maxCars;
   const carTitle = (id: string) => { const c = cars.find(x => x.id === id); return c ? `${c.make} ${c.model}` : '—'; };
+
+  async function changeRequest(r: RentalRequestRow, status: 'confirmed' | 'cancelled' | 'completed') {
+    if (status === 'cancelled' && !window.confirm('إلغاء هذا الطلب؟ سيصل إشعار للزبون.')) return;
+    setBusyId(r.id);
+    setNotice(null);
+    try {
+      await setRentalRequestStatus(r.id, status);
+      setData(d => d && { ...d, requests: d.requests.map(x => x.id === r.id ? { ...x, status } : x) });
+    } catch (err) {
+      setNotice(rentalErrorMessage(err));
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   async function toggleActive(car: RentalCar) {
     setBusyId(car.id);
@@ -249,7 +267,24 @@ export default function RentalDashboardPage() {
               <p className="font-body-sm text-body-sm">{r.customer_name} · <span dir="ltr">{toLocalPhone(r.customer_phone)}</span>{r.is_expat ? ' · مغترب' : ''}</p>
               <p className="font-body-sm text-body-sm">من {r.pickup_date} إلى {r.return_date} · {r.with_driver ? 'مع سائق' : 'بدون سائق'}</p>
               {r.estimated_total !== null && <p className="font-body-sm text-body-sm">التقدير: {formatSyp(r.estimated_total)}</p>}
+              {r.pickup_location && <p className="font-body-sm text-body-sm">الاستلام: {r.pickup_location}</p>}
               {r.notes && <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mt-xs">{r.notes}</p>}
+              <div className="flex flex-wrap gap-xs mt-sm">
+                {whatsappLink(r.customer_phone) && (
+                  <a href={whatsappLink(r.customer_phone)!} target="_blank" rel="noopener noreferrer" className="min-h-11 px-sm inline-flex items-center gap-xs rounded-lg border border-border-light font-body-sm text-body-sm">
+                    <Icon name="chat" /> واتساب
+                  </a>
+                )}
+                {r.status === 'sent' && (
+                  <button disabled={busyId === r.id} onClick={() => changeRequest(r, 'confirmed')} className="min-h-11 px-sm rounded-lg bg-accent-yellow text-black font-bold font-body-sm text-body-sm disabled:opacity-60">تأكيد</button>
+                )}
+                {r.status === 'confirmed' && (
+                  <button disabled={busyId === r.id} onClick={() => changeRequest(r, 'completed')} className="min-h-11 px-sm rounded-lg bg-accent-yellow text-black font-bold font-body-sm text-body-sm disabled:opacity-60">تم التسليم والإرجاع</button>
+                )}
+                {(r.status === 'sent' || r.status === 'confirmed') && (
+                  <button disabled={busyId === r.id} onClick={() => changeRequest(r, 'cancelled')} className="min-h-11 px-sm rounded-lg border border-border-light font-body-sm text-body-sm disabled:opacity-60">إلغاء</button>
+                )}
+              </div>
             </article>
           ))}
         </section>

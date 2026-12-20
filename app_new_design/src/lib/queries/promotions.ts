@@ -2,6 +2,7 @@ import { supabase } from '../supabase'
 import type { ListingRow } from '../../types'
 // Circular with ./listings, but only used inside functions, so safe.
 import { fetchListingsByIds } from './listings'
+import { fetchRentalCarsByIds, type RentalCar } from './rentals'
 
 /** The promotion types a listing owner can buy from the wallet today (migration 29). */
 export type ListingPromotionType = 'bump' | 'urgent' | 'pinned'
@@ -115,7 +116,10 @@ export async function fetchMyLivePromotions(userId: string, listingIds: string[]
 
 // --- P2-02: ad slots ---------------------------------------------------------
 
-export type AdPlacement = 'results_native' | 'home_banner' | 'car_detail_targeted' | 'workshops_top' | 'inspection_flow'
+export type AdPlacement =
+  | 'results_native' | 'home_banner' | 'car_detail_targeted' | 'workshops_top' | 'inspection_flow'
+  // P3-04 (migration 40): rentals
+  | 'rent_results_native' | 'rent_home_banner' | 'rent_featured' | 'expats_featured'
 
 /** What one slot shows. pick_promotion (migration 31) returns only live campaigns and only public fields. */
 export interface AdPick {
@@ -130,6 +134,14 @@ export interface AdPick {
   service_name: string | null
   service_city: string | null
   service_logo: string | null
+  /** P3-04: a sponsored rental car, or the office of a seasonal_featured campaign. */
+  rental_car_id: string | null
+  office_id: string | null
+  office_name: string | null
+  office_slug: string | null
+  office_governorate: string | null
+  office_logo: string | null
+  office_verified: boolean | null
 }
 
 /** Uniformly random eligible campaigns for a slot. Never throws: a failed read shows the house ad. */
@@ -172,6 +184,25 @@ export async function fetchNativeAds(governorate?: string | null, make?: string 
     const row = byId.get(p.listing_id!)
     return row ? [{ promotionId: p.promotion_id, row }] : []
   })
+}
+
+/** P3-04: sponsored rental cars for the /rent grid (positions 3 and 10), in pick order. */
+export async function fetchRentalNativeAds(governorate?: string | null): Promise<{ promotionId: string; car: RentalCar }[]> {
+  const picks = (await fetchAdPicks('rent_results_native', { governorate, limit: 2 })).filter(p => p.rental_car_id)
+  if (!picks.length) return []
+  const cars = await fetchRentalCarsByIds(picks.map(p => p.rental_car_id!)).catch(() => [] as RentalCar[])
+  const byId = new Map(cars.map(c => [c.id, c]))
+  return picks.flatMap(p => {
+    const car = byId.get(p.rental_car_id!)
+    return car ? [{ promotionId: p.promotion_id, car }] : []
+  })
+}
+
+/** P3-04: offices with a live «ظهور موسمي» campaign for /rent or /rent/expats (up to 4). */
+export async function fetchFeaturedOffices(placement: 'rent_featured' | 'expats_featured', governorate?: string | null) {
+  const picks = await fetchAdPicks(placement, { governorate, limit: 4 })
+  const seen = new Set<string>()
+  return picks.filter(p => p.office_id && p.office_slug && !seen.has(p.office_id) && seen.add(p.office_id))
 }
 
 // --- P2-04: advertiser dashboard ---------------------------------------------

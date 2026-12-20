@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
@@ -6,6 +6,8 @@ import Icon from '../components/Icon';
 import LoadError from '../components/ui/LoadError';
 import { SkeletonGrid } from '../components/ui/Skeletons';
 import RentalCarCard from '../components/rentals/RentalCarCard';
+import AdSlot, { FeaturedOffices, SponsoredRentalCarCard } from '../components/AdSlot';
+import { fetchRentalNativeAds } from '../lib/queries/promotions';
 import { fetchGovernorates } from '../lib/queries/index';
 import { fetchRentalCars, ALL_SERVICES, SERVICE_LABELS, type RentalCar, type RentalSearch, type RentalService } from '../lib/queries/rentals';
 import { BODY_TYPE_LABELS } from '../lib/listingFields';
@@ -42,6 +44,7 @@ export default function RentPage() {
   const [attempt, setAttempt] = useState(0);
   const [governorates, setGovernorates] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [nativeAds, setNativeAds] = useState<{ promotionId: string; car: RentalCar }[]>([]);
 
   useEffect(() => {
     fetchGovernorates(true).then(g => setGovernorates(g.map((x: { name: string }) => x.name))).catch(() => setGovernorates([]));
@@ -56,6 +59,15 @@ export default function RentPage() {
       .catch(() => { if (alive) setError(true); });
     return () => { alive = false; };
   }, [search, attempt]);
+
+  // P3-04: sponsored cars follow the chosen governorate. A failure just shows none.
+  useEffect(() => {
+    let alive = true;
+    fetchRentalNativeAds(search.governorate)
+      .then(a => { if (alive) setNativeAds(a); })
+      .catch(() => { if (alive) setNativeAds([]); });
+    return () => { alive = false; };
+  }, [search.governorate]);
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -167,6 +179,8 @@ export default function RentPage() {
         </Link>
       </div>
 
+      <FeaturedOffices placement="rent_featured" governorate={search.governorate} className="mb-lg" />
+
       <section aria-live="polite">
         {error ? (
           <LoadError onRetry={() => setAttempt(a => a + 1)} />
@@ -182,11 +196,22 @@ export default function RentPage() {
           <>
             <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-sm">{cars.length} سيارة متاحة</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
-              {cars.map(c => <RentalCarCard key={c.id} car={c} query={dateQuery} />)}
+              {cars.map((c, i) => {
+                // A sponsored car goes before real result #3 and #10 (if the list is that long).
+                const ad = i === 2 ? nativeAds[0] : i === 9 ? nativeAds[1] : undefined;
+                return (
+                  <Fragment key={c.id}>
+                    {ad && <SponsoredRentalCarCard promotionId={ad.promotionId} car={ad.car} query={dateQuery} governorate={search.governorate} />}
+                    <RentalCarCard car={c} query={dateQuery} />
+                  </Fragment>
+                );
+              })}
             </div>
           </>
         )}
       </section>
+
+      <AdSlot placement="rent_home_banner" governorate={search.governorate} className="mt-xl" />
     </div>
   );
 }

@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import CarCard from './CarCard';
+import RentalCarCard from './rentals/RentalCarCard';
 import type { CarCardData } from '../lib/listingMapper';
-import { fetchAdPicks, logAdEvent, rememberAdSource, type AdPick, type AdPlacement } from '../lib/queries/promotions';
+import type { RentalCar } from '../lib/queries/rentals';
+import { fetchAdPicks, fetchFeaturedOffices, logAdEvent, rememberAdSource, type AdPick, type AdPlacement } from '../lib/queries/promotions';
 
 /** Where «أعلن هنا» leads (P2-07). */
 export const ADVERTISE_PATH = '/advertise';
@@ -54,15 +56,15 @@ function AdLink({ href, onClick, className, children }: { href: string | null; o
 }
 
 /** The internal fallback when no campaign fits: «أعلن هنا». Never labelled «ممول». */
-function HouseAd({ compact }: { compact?: boolean }) {
+function HouseAd({ compact, rent }: { compact?: boolean; rent?: boolean }) {
   return (
     <Link
       to={ADVERTISE_PATH}
       className={`w-full ${compact ? 'min-h-24 py-sm' : 'h-32 md:h-48'} bg-surface-container-highest dark:bg-surface rounded-xl flex items-center justify-between gap-sm px-lg overflow-hidden relative border border-border-light shadow-sm hover:border-accent-yellow transition-colors`}
     >
       <div className="z-10 text-start">
-        <p className={`${compact ? 'font-headline-sm text-headline-sm' : 'font-headline-md text-headline-md'} text-text-primary dark:text-on-surface mb-xs`}>أعلن هنا لمن يبحث عن سيارة أو ورشة</p>
-        <p className="font-body-md text-body-md text-tertiary dark:text-on-surface-variant">روّج لورشتك أو قطع غيارك بأقل التكاليف.</p>
+        <p className={`${compact ? 'font-headline-sm text-headline-sm' : 'font-headline-md text-headline-md'} text-text-primary dark:text-on-surface mb-xs`}>{rent ? 'أعلن هنا لمن يبحث عن سيارة للإيجار' : 'أعلن هنا لمن يبحث عن سيارة أو ورشة'}</p>
+        <p className="font-body-md text-body-md text-tertiary dark:text-on-surface-variant">{rent ? 'اعرض مكتب التأجير الخاص بك أمام الزوار والمغتربين.' : 'روّج لورشتك أو قطع غيارك بأقل التكاليف.'}</p>
       </div>
       <span className={`${compact ? 'flex' : 'hidden md:flex'} z-10 shrink-0 items-center bg-accent-yellow text-black font-bold rounded-lg px-md min-h-11`}>أعلن هنا</span>
       <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent"></div>
@@ -129,7 +131,7 @@ export default function AdSlot({
   make,
   className = '',
 }: {
-  placement: Exclude<AdPlacement, 'results_native'>;
+  placement: Exclude<AdPlacement, 'results_native' | 'rent_results_native' | 'rent_featured' | 'expats_featured'>;
   governorate?: string | null;
   make?: string | null;
   className?: string;
@@ -154,7 +156,7 @@ export default function AdSlot({
         ? <div className={`w-full ${compact ? 'min-h-24' : 'h-32 md:h-48'} rounded-xl bg-surface-container-highest dark:bg-surface animate-pulse`} />
         : ad
           ? <Banner ad={ad} placement={placement} governorate={governorate} compact={compact} />
-          : <HouseAd compact={compact} />}
+          : <HouseAd compact={compact} rent={placement === 'rent_home_banner'} />}
     </div>
   );
 }
@@ -166,5 +168,67 @@ export function SponsoredCarCard({ promotionId, car, governorate }: { promotionI
     <div ref={ref}>
       <CarCard car={car} sponsored onOpen={() => clickAd(promotionId, 'results_native', `/car/${car.id}`, governorate)} />
     </div>
+  );
+}
+
+/** P3-04: a sponsored rental car inside the /rent grid (placement rent_results_native). */
+export function SponsoredRentalCarCard({ promotionId, car, query, governorate }: { promotionId: string; car: RentalCar; query?: string; governorate?: string | null }) {
+  const ref = useImpression(promotionId, 'rent_results_native', governorate);
+  return (
+    <div ref={ref}>
+      <RentalCarCard car={car} query={query} sponsored onOpen={() => logAdEvent(promotionId, 'click', 'rent_results_native', governorate)} />
+    </div>
+  );
+}
+
+function FeaturedOffice({ ad, placement, governorate }: { ad: AdPick; placement: 'rent_featured' | 'expats_featured'; governorate?: string | null }) {
+  const ref = useImpression(ad.promotion_id, placement, governorate);
+  return (
+    <li><div ref={ref}>
+      <Link
+        to={`/rent/office/${ad.office_slug}`}
+        onClick={() => logAdEvent(ad.promotion_id, 'click', placement, governorate)}
+        className="flex items-center gap-sm p-sm rounded-xl border border-border-light bg-surface-white hover:border-accent-yellow transition-colors min-h-16"
+      >
+        <span className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden shrink-0">
+          {ad.office_logo
+            ? <img src={ad.office_logo} alt="" loading="lazy" className="w-full h-full object-cover" />
+            : <Icon name="storefront" className="text-[24px] text-tertiary" />}
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="flex items-center gap-xs font-label-lg text-label-lg font-bold truncate">
+            <span className="truncate">{ad.office_name}</span>
+            {ad.office_verified && <Icon name="verified" className="text-[16px] text-accent-yellow shrink-0" label="مكتب موثّق" />}
+          </span>
+          <span className="flex items-center gap-0.5 font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">
+            <Icon name="location_on" className="text-[14px]" />{ad.office_governorate}
+          </span>
+        </span>
+        <SponsoredLabel className="shrink-0" />
+      </Link>
+    </div></li>
+  );
+}
+
+/**
+ * P3-04: offices with a live «ظهور موسمي» (seasonal_featured) campaign, on /rent and /rent/expats.
+ * Nothing at all when no office has one — no «أعلن هنا» here, like the native slots.
+ */
+export function FeaturedOffices({ placement, governorate, className = '' }: { placement: 'rent_featured' | 'expats_featured'; governorate?: string | null; className?: string }) {
+  const [ads, setAds] = useState<AdPick[]>([]);
+  useEffect(() => {
+    let alive = true;
+    setAds([]);
+    fetchFeaturedOffices(placement, governorate).then(a => { if (alive) setAds(a); });
+    return () => { alive = false; };
+  }, [placement, governorate]);
+  if (!ads.length) return null;
+  return (
+    <section className={className} aria-label="مكاتب مميزة">
+      <h2 className="font-headline-sm text-headline-sm mb-sm">مكاتب مميزة</h2>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-sm">
+        {ads.map(ad => <FeaturedOffice key={ad.promotion_id} ad={ad} placement={placement} governorate={governorate} />)}
+      </ul>
+    </section>
   );
 }

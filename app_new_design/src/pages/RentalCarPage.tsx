@@ -6,6 +6,7 @@ import Icon from '../components/Icon';
 import LoadError from '../components/ui/LoadError';
 import { fetchRentalCar } from '../lib/queries/rentals';
 import { bodyLabel } from '../components/rentals/rentalLabels';
+import RentalBookingForm from '../components/rentals/RentalBookingForm';
 import { formatNumber, formatSyp } from '../lib/format';
 import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
 import { toLocalPhone, whatsappLink } from '../lib/phone';
@@ -149,21 +150,19 @@ export default function RentalCarPage() {
             )}
           </div>
 
-          {/* P3-03 replaces this with the request form (server-side estimate and notification). */}
-          <div className="bg-surface-white border border-border-light rounded-xl p-md mb-md">
-            <h2 className="font-headline-sm text-headline-sm mb-xs">طلب الحجز</h2>
-            {(from || to) && (
-              <p className="font-body-sm text-body-sm mb-xs">
-                <Icon name="calendar_today" className="text-[16px] align-middle" /> {from || '—'} ← {to || '—'}
-              </p>
-            )}
-            <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-sm">
-              نموذج الحجز عبر كارنا قادم قريباً. حالياً تواصل مع المكتب مباشرة لتأكيد التوفر والسعر.
-            </p>
-            <div className="flex flex-wrap gap-sm">
+          <RentalBookingForm
+            key={car.id}
+            car={car}
+            carTitle={title}
+            initialFrom={from}
+            initialTo={to}
+            initialDriver={params.get('driver') === 'with' ? 'with' : params.get('driver') === 'without' ? 'without' : null}
+          />
+          {(wa || office?.phone) && (
+            <div className="flex flex-wrap gap-sm mb-md">
               {wa && (
-                <a href={wa} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-[140px] min-h-11 inline-flex items-center justify-center gap-xs rounded-lg bg-accent-yellow text-black font-bold">
-                  <Icon name="chat" /> واتساب
+                <a href={wa} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-[140px] min-h-11 inline-flex items-center justify-center gap-xs rounded-lg border border-border-light font-bold">
+                  <Icon name="chat" /> واتساب المكتب
                 </a>
               )}
               {office?.phone && (
@@ -172,7 +171,7 @@ export default function RentalCarPage() {
                 </a>
               )}
             </div>
-          </div>
+          )}
 
           {office && (
             <Link to={`/rent/office/${office.slug}`} className="flex items-center gap-sm bg-surface-white border border-border-light rounded-xl p-md hover:border-accent-yellow">

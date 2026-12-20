@@ -45,6 +45,7 @@ const RentalOfficePage = lazy(() => import('./pages/RentalOfficePage'));
 const RentExpatsPage = lazy(() => import('./pages/RentExpatsPage'));
 const RentalRegisterPage = lazy(() => import('./pages/RentalRegisterPage'));
 const RentalDashboardPage = lazy(() => import('./pages/RentalDashboardPage'));
+const MyRentalsPage = lazy(() => import('./pages/MyRentalsPage'));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -89,6 +90,7 @@ export default function App() {
               <Route path="/edit-ad/:id" element={<ProtectedRoute><EditAdPage /></ProtectedRoute>} />
               <Route path="/dashboard" element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
               <Route path="/dashboard/ads" element={<ProtectedRoute><AdsDashboardPage /></ProtectedRoute>} />
+              <Route path="/dashboard/rentals" element={<ProtectedRoute><MyRentalsPage /></ProtectedRoute>} />
               <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
               <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
               <Route path="/favorites" element={<ProtectedRoute><FavoritesPage /></ProtectedRoute>} />
