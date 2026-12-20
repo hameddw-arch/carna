@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -27,7 +27,9 @@ import {
   toggleUserBan,
   fetchPendingWorkshops,
   approveWorkshop,
-  rejectWorkshop
+  rejectWorkshop,
+  fetchCampaignsForReview,
+  setServiceVerified
 } from '../lib/queries/index';
 import logoDark from '../assets/carna-logo.svg';
 import { DashboardTabContent } from './admin/DashboardTabContent';
@@ -39,8 +41,24 @@ import { WorkshopsTabContent } from './admin/WorkshopsTabContent';
 import { WorkshopApprovalsTabContent } from './admin/WorkshopApprovalsTabContent';
 import { UsersTabContent } from './admin/UsersTabContent';
 import { AnalyticsTabContent } from './admin/AnalyticsTabContent';
+import { PromotionsReviewTabContent } from './admin/PromotionsReviewTabContent';
+import { AdminStatsPanel } from './admin/AdminStatsPanel';
 import Icon from '../components/Icon';
 
+type TabId = 'dashboard' | 'promotions' | 'plans' | 'settings' | 'logs' | 'analytics' | 'reviews' | 'workshops' | 'workshop-approvals' | 'users';
+
+const TABS: { id: TabId; label: string; short: string; icon: string }[] = [
+  { id: 'dashboard', label: 'لوحة القيادة', short: 'الرئيسية', icon: 'dashboard' },
+  { id: 'promotions', label: 'الإعلانات المدفوعة', short: 'المدفوعة', icon: 'campaign' },
+  { id: 'plans', label: 'الأسعار', short: 'الأسعار', icon: 'sell' },
+  { id: 'settings', label: 'الإعدادات', short: 'الإعدادات', icon: 'settings' },
+  { id: 'workshops', label: 'الورشات', short: 'الورشات', icon: 'handyman' },
+  { id: 'workshop-approvals', label: 'طلبات الورشات', short: 'الطلبات', icon: 'pending_actions' },
+  { id: 'users', label: 'إدارة المستخدمين', short: 'المستخدمون', icon: 'group' },
+  { id: 'reviews', label: 'مراجعة التقييمات', short: 'التقييمات', icon: 'star_rate' },
+  { id: 'analytics', label: 'التحليلات', short: 'التحليلات', icon: 'analytics' },
+  { id: 'logs', label: 'سجلات النشاط', short: 'السجلات', icon: 'list_alt' },
+];
 
 export default function AdminDashboardPage() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -50,7 +68,7 @@ export default function AdminDashboardPage() {
   const [services, setServices] = useState<any[]>([]);
   const [pendingTxs, setPendingTxs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState<TabId>('dashboard');
   
   const [governorates, setGovernorates] = useState<any[]>([]);
   const [systemSettings, setSystemSettings] = useState<any[]>([]);
@@ -61,6 +79,8 @@ export default function AdminDashboardPage() {
   const [allUsers, setAllUsers] = useState<any[]>([]);
   const [pendingWorkshops, setPendingWorkshops] = useState<any[]>([]);
   const [userSearch, setUserSearch] = useState('');
+  const [pendingCampaigns, setPendingCampaigns] = useState(0);
+  const onPendingCount = useCallback((n: number) => setPendingCampaigns(n), []);
 
   const addLog = async (action: string, type: string, color: string, icon: string) => {
     const newLog = {
@@ -127,6 +147,21 @@ export default function AdminDashboardPage() {
     } catch (error) {
       console.error('Error deleting service:', error);
       alert('حدث خطأ أثناء حذف الورشة');
+    }
+  };
+
+  // P2-06: admin_set_service_verified checks is_admin(), saves the note and notifies the owner.
+  const handleSetVerified = async (id: string, value: boolean, note: string): Promise<boolean> => {
+    try {
+      const res = await setServiceVerified(id, value, note);
+      setServices(prev => prev.map(s => s.id === id ? { ...s, verified: res.verified, verified_note: res.verified_note, verified_at: res.verified_at } : s));
+      const name = services.find(s => s.id === id)?.name ?? 'ورشة';
+      addLog(`${value ? 'توثيق' : 'سحب توثيق'} ${name}${note ? `: ${note}` : ''}`, 'edit', value ? 'green' : 'red', 'verified');
+      return true;
+    } catch (error) {
+      console.error('Error setting verification:', error);
+      alert('حدث خطأ أثناء تحديث التوثيق');
+      return false;
     }
   };
 
@@ -257,8 +292,9 @@ export default function AdminDashboardPage() {
       fetchGovernorates(),
       fetchSystemSettings(),
       fetchAllUsers(100),
-      fetchPendingWorkshops(50)
-    ]).then(([s, l, txs, servs, logs, revs, govs, sets, users, pendWs]) => {
+      fetchPendingWorkshops(50),
+      fetchCampaignsForReview(true).catch(() => [])
+    ]).then(([s, l, txs, servs, logs, revs, govs, sets, users, pendWs, campaigns]) => {
       setStats(s);
       setListings(l);
       setPendingTxs(txs);
@@ -269,8 +305,15 @@ export default function AdminDashboardPage() {
       setSystemSettings(sets);
       setAllUsers(users);
       setPendingWorkshops(pendWs);
+      setPendingCampaigns(campaigns.length);
     }).finally(() => setLoading(false));
   }, []);
+
+  const badgeFor = (id: TabId) => (id === 'workshop-approvals' ? pendingWorkshops.length : id === 'promotions' ? pendingCampaigns : 0);
+  const sypPerUsd = (() => {
+    const v = Number(systemSettings.find(x => x.key === 'new_syp_per_usd')?.value);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  })();
 
   if (authLoading || loading) return <div className="p-xl text-center">جاري التحميل...</div>;
   if (!user || !user.is_admin) return <div className="p-xl text-center">غير مصرح لك بالدخول</div>;
@@ -319,64 +362,20 @@ export default function AdminDashboardPage() {
       <div className="flex max-w-container-max mx-auto min-h-[calc(100vh-64px)] w-full rtl">
         {/* Sidebar Navigation */}
         <aside className="hidden md:flex flex-col p-4 gap-6 w-64 border-l border-border-light bg-inverse-surface text-white sticky top-16 h-[calc(100vh-64px)]">
-          <div className="flex flex-col gap-2 flex-grow">
-            <button onClick={() => setActiveTab('dashboard')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'dashboard' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
-              <div className="flex items-center gap-xs">
-                <Icon name="dashboard" />
-                <span className="font-label-lg text-label-lg">لوحة القيادة</span>
-              </div>
-            </button>
-            <button onClick={() => setActiveTab('settings')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'settings' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
-              <div className="flex items-center gap-xs">
-                <Icon name="settings" />
-                <span className="font-label-lg text-label-lg">الإعدادات</span>
-              </div>
-            </button>
-            <button onClick={() => setActiveTab('plans')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'plans' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
-              <div className="flex items-center gap-xs">
-                <Icon name="sell" />
-                <span className="font-label-lg text-label-lg">الباقات</span>
-              </div>
-            </button>
-            <button onClick={() => setActiveTab('logs')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'logs' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
-              <div className="flex items-center gap-xs">
-                <Icon name="list_alt" />
-                <span className="font-label-lg text-label-lg">سجلات النشاط</span>
-              </div>
-            </button>
-            <button onClick={() => setActiveTab('analytics')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'analytics' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
-              <div className="flex items-center gap-xs">
-                <Icon name="analytics" />
-                <span className="font-label-lg text-label-lg">التحليلات</span>
-              </div>
-            </button>
-            <button onClick={() => setActiveTab('reviews')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'reviews' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
-              <div className="flex items-center gap-xs">
-                <Icon name="star_rate" />
-                <span className="font-label-lg text-label-lg">مراجعة التقييمات</span>
-              </div>
-            </button>
-            <button onClick={() => setActiveTab('workshops')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'workshops' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
-              <div className="flex items-center gap-xs">
-                <Icon name="handyman" />
-                <span className="font-label-lg text-label-lg">الورشات</span>
-              </div>
-            </button>
-            <button onClick={() => setActiveTab('workshop-approvals')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'workshop-approvals' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
-              <div className="flex items-center gap-xs">
-                <Icon name="pending_actions" />
-                <span className="font-label-lg text-label-lg">طلبات الورشات</span>
-              </div>
-              {pendingWorkshops.length > 0 && (
-                <span className="bg-error text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{pendingWorkshops.length}</span>
-              )}
-            </button>
-            <button onClick={() => setActiveTab('users')} className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === 'users' ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
-              <div className="flex items-center gap-xs">
-                <Icon name="group" />
-                <span className="font-label-lg text-label-lg">إدارة المستخدمين</span>
-              </div>
-            </button>
+          <div className="flex flex-col gap-1 flex-grow overflow-y-auto">
+            {TABS.map(tab => {
+              const badge = badgeFor(tab.id);
+              return (
+                <button key={tab.id} onClick={() => setActiveTab(tab.id)} aria-current={activeTab === tab.id ? 'page' : undefined}
+                  className={`flex items-center justify-between gap-xs px-sm py-3 rounded-lg transition-all active:scale-95 ${activeTab === tab.id ? 'text-on-primary-container bg-primary-container font-bold shadow-md' : 'text-white/70 hover:bg-white/10'}`}>
+                  <div className="flex items-center gap-xs">
+                    <Icon name={tab.icon} />
+                    <span className="font-label-lg text-label-lg">{tab.label}</span>
+                  </div>
+                  {badge > 0 && <span className="bg-error text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{badge}</span>}
+                </button>
+              );
+            })}
           </div>
           <div className="border-t border-white/10 pt-4 flex flex-col gap-1">
             <button
@@ -391,11 +390,30 @@ export default function AdminDashboardPage() {
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-grow p-gutter md:p-lg bg-surface-container-low overflow-x-hidden">
+        <main className="min-w-0 flex-grow p-gutter md:p-lg bg-surface-container-low overflow-x-hidden">
           <header className="mb-lg text-center">
             <h1 className="font-headline-lg text-headline-lg mb-1">لوحة تحكم الإدارة الشاملة - V2</h1>
             <p className="text-body-md text-tertiary">لوحة تحكم الإدارة العامة للسيارات السوري</p>
           </header>
+
+          {/* Mobile: every tab in one scrollable row (the old bottom bar hid half of them). */}
+          <nav aria-label="أقسام لوحة الإدارة" className="md:hidden -mx-gutter px-gutter mb-md overflow-x-auto">
+            <div className="flex gap-xs w-max">
+              {TABS.map(tab => {
+                const badge = badgeFor(tab.id);
+                return (
+                  <button key={tab.id} onClick={() => setActiveTab(tab.id)} aria-current={activeTab === tab.id ? 'page' : undefined}
+                    className={`relative flex items-center gap-1 px-sm min-h-[44px] rounded-full border text-body-sm whitespace-nowrap ${activeTab === tab.id ? 'bg-primary-container text-on-primary-container border-primary-container font-bold' : 'bg-surface text-text-muted border-border-light'}`}>
+                    <Icon name={tab.icon} className="text-[18px]" />
+                    {tab.short}
+                    {badge > 0 && <span className="bg-error text-white text-[10px] font-bold px-1.5 rounded-full">{badge}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          {activeTab === 'dashboard' && <AdminStatsPanel sypPerUsd={sypPerUsd} />}
 
           {activeTab === 'dashboard' && (
             <DashboardTabContent
@@ -424,6 +442,10 @@ export default function AdminDashboardPage() {
             />
           )}
 
+          {activeTab === 'promotions' && (
+            <PromotionsReviewTabContent onAddLog={addLog} onPendingCount={onPendingCount} />
+          )}
+
           {activeTab === 'plans' && (
             <PlansTabContent onAddLog={addLog} />
           )}
@@ -441,6 +463,7 @@ export default function AdminDashboardPage() {
               workshops={services}
               onToggleWorkshop={handleToggleService}
               onDeleteWorkshop={handleDeleteService}
+              onSetVerified={handleSetVerified}
               onAddLog={addLog}
             />
           )}
@@ -485,34 +508,6 @@ export default function AdminDashboardPage() {
         </main>
       </div>
 
-      {/* Mobile Bottom NavBar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-surface-white border-t border-border-light flex justify-around items-center h-16 px-4 z-50">
-        <button onClick={() => setActiveTab('dashboard')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'dashboard' ? 'text-primary' : 'text-tertiary'}`}>
-          <Icon name="dashboard" />
-          <span className="text-[10px]">الرئيسية</span>
-        </button>
-        <button onClick={() => setActiveTab('workshops')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'workshops' ? 'text-primary' : 'text-tertiary'}`}>
-          <Icon name="handyman" />
-          <span className="text-[10px]">الورشات</span>
-        </button>
-        <button onClick={() => setActiveTab('workshop-approvals')} className={`relative flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'workshop-approvals' ? 'text-primary' : 'text-tertiary'}`}>
-          <Icon name="pending_actions" />
-          {pendingWorkshops.length > 0 && <span className="absolute -top-1 -right-1 bg-error text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">{pendingWorkshops.length}</span>}
-          <span className="text-[10px]">الطلبات</span>
-        </button>
-        <button onClick={() => setActiveTab('users')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'users' ? 'text-primary' : 'text-tertiary'}`}>
-          <Icon name="group" />
-          <span className="text-[10px]">المستخدمون</span>
-        </button>
-        <button onClick={() => setActiveTab('analytics')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'analytics' ? 'text-primary' : 'text-tertiary'}`}>
-          <Icon name="analytics" />
-          <span className="text-[10px]">التحليلات</span>
-        </button>
-        <button onClick={() => setActiveTab('plans')} className={`flex flex-col items-center active:scale-95 transition-transform ${activeTab === 'plans' ? 'text-primary' : 'text-tertiary'}`}>
-          <Icon name="sell" />
-          <span className="text-[10px]">الباقات</span>
-        </button>
-      </nav>
     </div>
   );
 }

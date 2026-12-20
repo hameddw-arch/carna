@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { adminUpdatePlan, fetchAllPlansForAdmin, type Plan } from '../../lib/queries/index';
 import { formatPlanPrice } from '../../lib/planUtils';
 import Icon from '../../components/Icon';
-import { PaymentMethodsEditor } from './PaymentMethodsEditor';
+import { PromotionPricesEditor } from './PromotionPricesEditor';
 
 const AUDIENCE_LABELS: Record<Plan['audience'], string> = {
   workshop: 'الورشات',
@@ -14,7 +14,7 @@ interface Draft { price: string; days: string }
 
 const inputClass = 'w-full px-3 py-2 rounded border border-border-light bg-surface text-body-sm text-on-surface';
 
-/** Admin: set each plan's price (new SYP) and duration. The RPC checks is_admin() and the values. */
+/** Admin «الأسعار» tab: plan prices and durations, then promotion prices (P2-06). The RPCs check is_admin() and the values. */
 export function PlansTabContent({ onAddLog }: { onAddLog: (action: string, type: string, color: string, icon: string) => void }) {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
@@ -100,7 +100,7 @@ export function PlansTabContent({ onAddLog }: { onAddLog: (action: string, type:
           </ul>
         </section>
       ))}
-      <PaymentMethodsEditor onAddLog={onAddLog} />
+      <PromotionPricesEditor onAddLog={onAddLog} />
     </div>
   );
 }

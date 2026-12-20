@@ -7,6 +7,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import InstallPrompt from './components/InstallPrompt';
+import AdminRoute from './components/AdminRoute';
 import './App.css';
 
 const LoadingPage = () => <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
@@ -88,7 +89,7 @@ export default function App() {
               <Route path="/workshop-registration" element={<ProtectedRoute><WorkshopRegistrationPage /></ProtectedRoute>} />
               <Route path="/subscription" element={<ProtectedRoute><SubscriptionManagementPage /></ProtectedRoute>} />
               <Route path="/account-settings" element={<ProtectedRoute><AccountSettingsPage /></ProtectedRoute>} />
-              <Route path="/admin" element={<ProtectedRoute><AdminDashboardPage /></ProtectedRoute>} />
+              <Route path="/admin" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
               <Route path="/workshop-admin" element={<ProtectedRoute><WorkshopDashboardPage /></ProtectedRoute>} />
               <Route path="/plans" element={<SubscriptionPlansPage />} />
               <Route path="/about" element={<AboutCARNAPage />} />
