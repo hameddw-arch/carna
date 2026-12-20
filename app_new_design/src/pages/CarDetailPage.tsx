@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { fetchListing, incrementListingViews, startListingChat, chatErrorMessage } from '../lib/queries/index';
 import { useAuth } from '../contexts/AuthContext';
 import SEO from '../components/SEO';
@@ -17,6 +17,7 @@ import {
   labelOf,
 } from '../lib/listingFields';
 import Icon from '../components/Icon';
+import { addToCompare, isInCompare, getCompare } from '../lib/compare';
 import NotFound from './NotFound';
 import { isMissingRowError } from '../lib/notFound';
 import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
@@ -28,6 +29,9 @@ export default function CarDetailPage() {
   const [listing, setListing] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Keyed by listing id so the state doesn't carry over to the next car page.
+  const [comparedId, setComparedId] = useState<string | null>(null);
+  const [compareFullId, setCompareFullId] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
   const [activeImg, setActiveImg] = useState(0);
   const [chatLoading, setChatLoading] = useState(false);
@@ -306,6 +310,28 @@ export default function CarDetailPage() {
               {chatError && (
                 <p role="alert" className="mt-sm text-body-sm text-error">{chatError}</p>
               )}
+              <div className="mt-sm flex flex-wrap items-center gap-sm">
+                {comparedId === listing.id || isInCompare(listing.id) ? (
+                  <Link to={`/compare?ids=${getCompare().join(',')}`} className="min-h-11 inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline">
+                    <Icon name="check" className="text-[18px]" />
+                    في المقارنة · عرض المقارنة
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => { if (addToCompare(listing.id)) { setComparedId(listing.id); setCompareFullId(null); } else setCompareFullId(listing.id); }}
+                    className="min-h-11 inline-flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-primary"
+                  >
+                    <Icon name="add_circle" className="text-[18px]" />
+                    أضف إلى المقارنة
+                  </button>
+                )}
+                {compareFullId === listing.id && (
+                  <p role="status" className="text-body-sm text-tertiary">
+                    المقارنة ممتلئة (3 سيارات). <Link to="/compare" className="text-primary underline">افتح المقارنة</Link> وأزل سيارة أولاً.
+                  </p>
+                )}
+              </div>
             </section>
 
             {/* Seller Info */}
