@@ -310,6 +310,19 @@ describe('receipts (P2-05): private bucket, owner or admin only', () => {
     const key = `receipts/${ALICE}/2026/12/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.png`
     expect((await call('GET', `/receipt?key=${encodeURIComponent(key)}`, { token: 'alice-token' })).status).toBe(404)
   })
+  it('P3-02: stores a rental office licence privately under licenses/<caller id>/, served to owner or admin only', async () => {
+    const res = await call('POST', '/upload?type=licenses', { token: 'alice-token', body: imageForm('image/jpeg') })
+    const body = await res.json() as { key: string; url?: string }
+    expect(res.status).toBe(200)
+    expect(body.key).toMatch(new RegExp(`^licenses/${ALICE}/\\d{4}/\\d{2}/[0-9a-f-]{36}\\.jpg$`))
+    expect(body.url).toBeUndefined()
+    expect(receipts.objects.has(body.key)).toBe(true)
+    expect(bucket.put).not.toHaveBeenCalled()
+    expect((await call('GET', `/receipt?key=${encodeURIComponent(body.key)}`, { token: 'alice-token' })).status).toBe(200)
+    expect((await call('GET', `/receipt?key=${encodeURIComponent(body.key)}`, { token: 'admin-token' })).status).toBe(200)
+    expect((await call('GET', `/receipt?key=${encodeURIComponent(body.key)}`, { token: 'bob-token' })).status).toBe(403)
+    expect((await call('DELETE', `/delete?key=${encodeURIComponent(body.key)}`, { token: 'alice-token' })).status).toBe(403)
+  })
   it('cannot delete receipts through /delete, even the owner', async () => {
     const { body } = await uploadReceipt()
     expect((await call('DELETE', `/delete?key=${encodeURIComponent(body.key)}`, { token: 'alice-token' })).status).toBe(403)
