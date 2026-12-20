@@ -285,7 +285,7 @@ export default function AdsDashboardPage() {
             <p className="text-on-surface-variant text-body-md mt-1">روّج أحد إعلاناتك من لوحة التحكم بزر «ترويج»، أو تواصل معنا لحجز بانر.</p>
             <div className="flex flex-wrap justify-center gap-sm mt-md">
               <Link to="/dashboard" className="bg-primary-container text-on-primary-container px-md py-xs rounded-lg font-bold">إعلاناتي</Link>
-              <Link to="/contact" className="border border-border-light dark:border-gray-700 px-md py-xs rounded-lg font-bold text-on-surface">أعلن معنا</Link>
+              <Link to="/advertise" className="border border-border-light dark:border-gray-700 px-md py-xs rounded-lg font-bold text-on-surface">أعلن معنا</Link>
             </div>
           </div>
         ) : (

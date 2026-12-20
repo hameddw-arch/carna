@@ -7,7 +7,7 @@ const BASE = 'https://carna.online'
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://hofuxamyrdbtqzethagl.supabase.co'
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_7BI1G8jITg4SflzRVLzRqQ_fyKGQJ_J'
 
-const STATIC = ['/', '/browse', '/workshops', '/plans', '/about', '/contact', '/terms', '/privacy']
+const STATIC = ['/', '/browse', '/workshops', '/plans', '/about', '/contact', '/advertise', '/terms', '/privacy']
 
 async function fetchRows(table, query) {
   try {
