@@ -78,7 +78,7 @@ export default function PlansTable({ audience, onSelect, ctaTo = '/plans', freeT
             </div>
             <ul className="space-y-sm flex-1 mb-lg">
               {(plan.features || []).map((f, i) => (
-                <li key={i} className={`flex items-center gap-xs font-body-sm text-body-sm ${f.included ? 'text-text-primary dark:text-on-surface' : 'text-text-muted dark:text-on-surface-variant opacity-60'}`}>
+                <li key={i} className={`flex items-center gap-xs font-body-sm text-body-sm ${f.included ? 'text-text-primary dark:text-on-surface' : 'text-text-muted dark:text-on-surface-variant'}`}>
                   <Icon name={f.included ? 'check_circle' : 'cancel'} className={`text-[20px] ${f.included ? 'text-verification-blue dark:text-blue-400' : ''}`} />
                   {f.text}
                 </li>

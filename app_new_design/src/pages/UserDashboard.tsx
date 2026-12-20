@@ -203,7 +203,7 @@ export default function UserDashboard() {
                       <div className="absolute top-3 right-3 bg-green-500 text-white px-xs py-[2px] rounded text-[12px] font-bold">نشط</div>
                     )}
                     {listing.status === 'sold' && (
-                      <div className="absolute top-3 right-3 bg-tertiary text-white px-xs py-[2px] rounded text-[12px] font-bold">مباع</div>
+                      <div className="absolute top-3 right-3 bg-tertiary dark:bg-[#5e5e5e] text-white px-xs py-[2px] rounded text-[12px] font-bold">مباع</div>
                     )}
                     {listing.status === 'pending' && (
                       <div className="absolute top-3 right-3 bg-accent-yellow text-black px-xs py-[2px] rounded text-[12px] font-bold">بانتظار المراجعة</div>
@@ -272,7 +272,7 @@ export default function UserDashboard() {
                         {listing.status === 'active' && (
                           <button
                             onClick={() => handleMarkSold(listing.id)}
-                            className="flex items-center gap-1 px-md py-xs border border-border-light rounded-lg transition-all hover:bg-tertiary hover:text-white"
+                            className="flex items-center gap-1 px-md py-xs border border-border-light rounded-lg transition-all hover:bg-tertiary dark:hover:bg-[#5e5e5e] hover:text-white"
                           >
                             <Icon name="sell" className="text-[18px]" />
                             تحديد كمباع
