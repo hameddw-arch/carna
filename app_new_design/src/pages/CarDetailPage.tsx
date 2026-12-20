@@ -268,18 +268,15 @@ export default function CarDetailPage() {
             
             {/* Main Info Card */}
             <section className="bg-surface-white border border-border-light rounded-lg p-md">
-              <div className="flex justify-between items-start mb-sm">
-                {listing.inspected_at ? (
+              {/* «تبليغ عن الإعلان» is hidden until listing reports exist (followups item 30). */}
+              {listing.inspected_at && (
+                <div className="flex items-start mb-sm">
                   <span className="bg-secondary-container text-on-secondary-container px-xs py-1 rounded font-label-sm text-label-sm flex items-center gap-1">
                     <Icon name="verified" className="text-[16px]" fill />
                     مفحوصة
                   </span>
-                ) : <span />}
-                <button className="min-h-11 text-text-muted hover:text-error transition-colors flex items-center gap-1 font-label-sm text-label-sm">
-                  <Icon name="report" className="text-[18px]" />
-                  تبليغ عن الإعلان
-                </button>
-              </div>
+                </div>
+              )}
               
               <h1 className="font-headline-md text-headline-md font-bold mb-xs">{title}</h1>
               <div className="flex items-baseline gap-xs mb-lg">
