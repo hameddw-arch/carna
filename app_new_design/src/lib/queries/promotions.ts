@@ -205,15 +205,19 @@ export interface MyCampaign {
   reject_reason: string | null
   listing_id: string | null
   service_id: string | null
+  rental_car_id: string | null
+  rental_office_id: string | null
   listing: { title: string | null; views: number | null; status: string } | null
   service: { name: string | null } | null
+  rental_car: { make: string; model: string } | null
+  rental_office: { name: string; slug: string } | null
 }
 
 /** The user's campaigns, newest first. One-shot bumps are left out: they have no period or stats. */
 export async function fetchMyCampaigns(userId: string): Promise<MyCampaign[]> {
   const { data, error } = await supabase
     .from('promotions')
-    .select('id, type, status, starts_at, ends_at, price_syp, headline_ar, reject_reason, listing_id, service_id, listing:listings(title, views, status), service:services(name)')
+    .select('id, type, status, starts_at, ends_at, price_syp, headline_ar, reject_reason, listing_id, service_id, rental_car_id, rental_office_id, listing:listings(title, views, status), service:services(name), rental_car:rental_cars(make, model), rental_office:rental_offices(name, slug)')
     .eq('user_id', userId)
     .neq('type', 'bump')
     .order('created_at', { ascending: false })
@@ -269,4 +273,49 @@ export async function fetchActivePromotionPrices(): Promise<PromotionPrice[]> {
     .order('sort_order')
   if (error) throw error
   return (data ?? []).map(p => ({ ...p, price_syp: Number(p.price_syp) })) as PromotionPrice[]
+}
+
+// --- Rental campaigns bought from /rent/dashboard (migration 43) ---------------
+
+/** native = a sponsored car in /rent results; seasonal_featured = «مكتب مميز» on /rent and /rent/expats. */
+export type RentalPromotionType = 'native' | 'seasonal_featured'
+export const RENTAL_PROMOTION_TYPES: RentalPromotionType[] = ['seasonal_featured', 'native']
+
+/** Both rental types, including disabled ones, so the dashboard can say «غير متاح الآن» instead of hiding them. */
+export async function fetchRentalPromotionPrices(): Promise<PromotionPrice[]> {
+  const { data, error } = await supabase
+    .from('promotion_prices')
+    .select('type, name_ar, description_ar, price_syp, duration_days, is_active, sort_order')
+    .in('type', RENTAL_PROMOTION_TYPES)
+  if (error) throw error
+  return (data ?? []).map(p => ({ ...p, price_syp: Number(p.price_syp) })) as PromotionPrice[]
+}
+
+/** Buyable only when the admin has activated the type with a price above zero and a duration. */
+export function isBuyable(p: PromotionPrice | undefined | null): p is PromotionPrice {
+  return !!p && p.is_active && p.price_syp > 0 && p.duration_days > 0
+}
+
+/** Office ownership and approval, the car, the price and the balance are all checked and charged on the server. */
+export async function purchaseRentalPromotion(type: RentalPromotionType, rentalCarId?: string | null) {
+  const { data, error } = await supabase.rpc('purchase_rental_promotion', { p_type: type, p_rental_car_id: rentalCarId ?? null })
+  if (error) throw new PromotionPurchaseError(error.message, error.details)
+  const res = data as { balance: number; promotion_id: string; ends_at: string }
+  return { ...res, balance: Number(res.balance) }
+}
+
+export interface LiveRentalCampaign { id: string; type: RentalPromotionType; rental_car_id: string | null; ends_at: string }
+
+/** The owner's running rental campaigns (RLS: own rows only). */
+export async function fetchMyLiveRentalCampaigns(userId: string): Promise<LiveRentalCampaign[]> {
+  const { data, error } = await supabase
+    .from('promotions')
+    .select('id, type, rental_car_id, ends_at')
+    .eq('user_id', userId)
+    .in('type', RENTAL_PROMOTION_TYPES)
+    .or('rental_car_id.not.is.null,rental_office_id.not.is.null')
+    .eq('status', 'active')
+    .gt('ends_at', new Date().toISOString())
+  if (error) throw error
+  return (data ?? []) as LiveRentalCampaign[]
 }
