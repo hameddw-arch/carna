@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { Helmet } from 'react-helmet-async'
 import { Mail, Loader2, ShieldCheck, User, Car, Heart, MessageCircle } from 'lucide-react'
 import { requestEmailOTP, verifyEmailOTP, signInWithGoogle } from '../lib/auth'
-import { setMyPhone, updateUserProfile } from '../lib/queries/index'
+import { recordTermsConsent, setMyPhone, updateUserProfile } from '../lib/queries/index'
 import { useAuth } from '../contexts/AuthContext'
 import logoDark from '../assets/carna-logo.svg'
 import SEO from '../components/SEO'
@@ -166,6 +166,8 @@ export default function Login({ mode = 'login' }: { mode?: 'login' | 'profile' }
     setError('')
     setBusy('profile')
     try {
+      // First, so a failed save leaves nothing half-done; a retry only adds another row.
+      await recordTermsConsent(user.id)
       const stored = await setMyPhone('0' + digits)
       if (name.trim() !== (user.name ?? '')) await updateUserProfile(user.id, { name: name.trim() })
       setUser({ ...user, phone: stored, name: name.trim() })
