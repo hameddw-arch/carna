@@ -9,6 +9,25 @@ import { supabase } from './supabase'
 export const VAPID_PUBLIC_KEY =
   'BHnkfsFoVxw1Mdg6wzjm9EzsfoBPCaXKsc6dPQ56-Q5f8fgl6y-msjeIaV4tU4so1X3MC_tZEKCkeTA8zlnWiDg'
 
+/** iPhone / iPad, including iPadOS that reports itself as a Mac. */
+export function isIOS(): boolean {
+  if (typeof navigator === 'undefined') return false
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+}
+
+/** Opened from the Home Screen icon rather than a browser tab. */
+export function isStandalone(): boolean {
+  if (typeof window === 'undefined') return false
+  return window.matchMedia?.('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+}
+
+/** iOS sends web notifications only to a site added to the Home Screen (iOS 16.4+). */
+export function iosNeedsInstall(): boolean {
+  return isIOS() && !isStandalone()
+}
+
 export function pushSupported(): boolean {
   return typeof window !== 'undefined' && 'Notification' in window
 }
