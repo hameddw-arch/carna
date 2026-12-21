@@ -19,6 +19,7 @@ interface DashboardTabContentProps {
   onApproveTransaction: (txId: string, userId: string, amount: number) => void;
   onRejectTransaction?: (txId: string) => void;
   onAddLog: (action: string, type: string, color: string, icon: string) => void;
+  onOpenAllListings?: () => void;
 }
 
 export function DashboardTabContent({
@@ -30,7 +31,8 @@ export function DashboardTabContent({
   onDeleteListing,
   onApproveTransaction,
   onRejectTransaction,
-  onAddLog
+  onAddLog,
+  onOpenAllListings
 }: DashboardTabContentProps) {
   const settings = useSiteSettings();
   const methodName = (id: string) => settings?.payment_methods.find(m => m.id === id)?.name ?? id;
@@ -73,7 +75,13 @@ export function DashboardTabContent({
       {/* Pending / Active Ads Table */}
       <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden shadow-sm mb-lg">
         <div className="p-md flex justify-between items-center border-b border-border-light">
-          <h2 className="font-headline-sm text-headline-sm">إدارة الإعلانات (الأحدث)</h2>
+          <h2 className="font-headline-sm text-headline-sm">أحدث الإعلانات</h2>
+          {onOpenAllListings && (
+            <button type="button" onClick={onOpenAllListings} data-testid="open-all-listings"
+              className="inline-flex items-center gap-1 min-h-[44px] px-sm text-body-sm font-bold text-primary dark:text-primary-container">
+              كل الإعلانات والبحث <Icon name="chevron_left" className="text-[18px]" />
+            </button>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-right">
@@ -97,6 +105,8 @@ export function DashboardTabContent({
                       <span className="bg-green-500 text-white px-3 py-0.5 rounded text-[11px] font-bold">فعال</span>
                     ) : l.status === 'pending' ? (
                       <span className="bg-orange-500 text-white px-3 py-0.5 rounded text-[11px] font-bold">بانتظار الموافقة</span>
+                    ) : l.status === 'rejected' ? (
+                      <span className="bg-red-500 text-white px-3 py-0.5 rounded text-[11px] font-bold" title={l.reject_reason || undefined}>مرفوض</span>
                     ) : (
                       <span className="bg-gray-400 text-white px-3 py-0.5 rounded text-[11px] font-bold">غير فعال</span>
                     )}
