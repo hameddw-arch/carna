@@ -323,6 +323,19 @@ export async function fetchListingStatus(id: string): Promise<string | null> {
   return data?.status ?? null
 }
 
+// Admin only: listings_guard keeps inspected_at for everyone else.
+export async function setListingInspected(id: string, inspected: boolean) {
+  const { data, error } = await supabase
+    .from('listings')
+    .update({ inspected_at: inspected ? new Date().toISOString() : null })
+    .eq('id', id)
+    .select('id, inspected_at')
+    .single()
+
+  if (error) throw error
+  return data
+}
+
 export async function updateListingStatus(id: string, status: 'active' | 'expired' | 'sold') {
   const { data, error } = await supabase
     .from('listings')

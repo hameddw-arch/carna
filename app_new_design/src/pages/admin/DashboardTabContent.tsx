@@ -14,6 +14,7 @@ interface DashboardTabContentProps {
   listings: any[];
   pendingTxs: any[];
   onToggleListing: (id: string, currentStatus: string) => void;
+  onToggleInspected: (id: string, inspected: boolean) => void;
   onDeleteListing: (id: string) => void;
   onApproveTransaction: (txId: string, userId: string, amount: number) => void;
   onRejectTransaction?: (txId: string) => void;
@@ -25,6 +26,7 @@ export function DashboardTabContent({
   listings,
   pendingTxs,
   onToggleListing,
+  onToggleInspected,
   onDeleteListing,
   onApproveTransaction,
   onRejectTransaction,
@@ -80,6 +82,7 @@ export function DashboardTabContent({
                 <th className="p-md font-medium">اسم الإعلان</th>
                 <th className="p-md font-medium">الفئة</th>
                 <th className="p-md font-medium text-center">الحالة</th>
+                <th className="p-md font-medium text-center">الفحص</th>
                 <th className="p-md font-medium text-center">إجراءات</th>
                 <th className="p-md font-medium">تاريخ النشر</th>
               </tr>
@@ -97,6 +100,19 @@ export function DashboardTabContent({
                     ) : (
                       <span className="bg-gray-400 text-white px-3 py-0.5 rounded text-[11px] font-bold">غير فعال</span>
                     )}
+                  </td>
+                  <td className="p-md text-center">
+                    <button
+                      type="button"
+                      data-testid="toggle-inspected"
+                      aria-pressed={!!l.inspected_at}
+                      onClick={() => onToggleInspected(l.id, !l.inspected_at)}
+                      title={l.inspected_at ? `فُحصت في ${new Date(l.inspected_at).toLocaleDateString('ar-EG')}، اضغط لإلغاء الشارة` : 'تأكدتَ من فحص السيارة؟ اضغط لإضافة شارة «مفحوصة»'}
+                      className={`inline-flex items-center gap-1 min-h-[44px] px-sm rounded-lg text-label-sm font-bold whitespace-nowrap border transition-colors ${l.inspected_at ? 'bg-secondary-container text-on-secondary-container border-transparent' : 'border-border-light text-text-muted hover:text-on-surface'}`}
+                    >
+                      <Icon name="verified" className="text-[16px]" fill={!!l.inspected_at} />
+                      {l.inspected_at ? 'مفحوصة' : 'غير مفحوصة'}
+                    </button>
                   </td>
                   <td className="p-md text-center">
                     <div className="flex items-center justify-center gap-2">

@@ -5,6 +5,7 @@ import {
   fetchAdminStats,
   fetchAllListingsForAdmin,
   updateListingStatus,
+  setListingInspected,
   deleteListing,
   fetchPendingTransactions,
   approveTransaction,
@@ -123,6 +124,18 @@ export default function AdminDashboardPage() {
     } catch (error) {
       console.error('Error toggling listing:', error);
       alert('حدث خطأ أثناء تحديث حالة الإعلان');
+    }
+  };
+
+  const handleToggleInspected = async (id: string, inspected: boolean) => {
+    if (inspected && !window.confirm('ستظهر شارة «مفحوصة» للزوار. هل فُحصت السيارة فعلاً؟')) return;
+    try {
+      const row = await setListingInspected(id, inspected);
+      setListings(prev => prev.map(l => l.id === id ? { ...l, inspected_at: row.inspected_at } : l));
+      addLog(inspected ? 'إضافة شارة «مفحوصة» لإعلان' : 'إزالة شارة «مفحوصة» من إعلان', 'edit', 'blue', 'verified');
+    } catch (error) {
+      console.error('Error toggling inspection:', error);
+      alert('حدث خطأ أثناء تحديث حالة الفحص');
     }
   };
 
@@ -437,6 +450,7 @@ export default function AdminDashboardPage() {
               listings={listings}
               pendingTxs={pendingTxs}
               onToggleListing={handleToggleListing}
+              onToggleInspected={handleToggleInspected}
               onDeleteListing={handleDeleteListing}
               onApproveTransaction={handleApproveTransaction}
               onRejectTransaction={handleRejectTransaction}
