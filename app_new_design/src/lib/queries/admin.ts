@@ -225,6 +225,10 @@ export interface AdminCampaign {
   reviewed_at: string | null
   created_at: string
   owner: { name: string | null; phone: string | null } | null
+  /** Migration 45: set on banners the admin created for an outside advertiser. */
+  advertiser_name: string | null
+  advertiser_phone: string | null
+  created_by_admin: boolean
   listing: { title: string | null } | null
   service: { name: string | null } | null
 }
@@ -233,7 +237,7 @@ export interface AdminCampaign {
 export async function fetchCampaignsForReview(onlyPending: boolean, limit = 100): Promise<AdminCampaign[]> {
   let q = supabase
     .from('promotions')
-    .select('id, type, status, starts_at, ends_at, price_syp, headline_ar, link_url, creative_url, targeting, reject_reason, reviewed_at, created_at, owner:users!promotions_user_id_fkey(name, phone), listing:listings(title), service:services(name)')
+    .select('id, type, status, starts_at, ends_at, price_syp, headline_ar, link_url, creative_url, targeting, reject_reason, reviewed_at, created_at, advertiser_name, advertiser_phone, created_by_admin, owner:users!promotions_user_id_fkey(name, phone), listing:listings(title), service:services(name)')
     .in('type', ['home_banner', 'targeted_banner', 'native', 'seasonal_featured'])
     .order('created_at', { ascending: false })
     .limit(limit)
@@ -247,6 +251,51 @@ export async function reviewCampaign(id: string, approve: boolean, reason?: stri
   const { data, error } = await supabase.rpc('admin_review_promotion', { p_id: id, p_approve: approve, p_reason: reason ?? null })
   if (error) throw error
   return data as { id: string; status: string; refunded_syp: number }
+}
+
+export interface NewAdminCampaign {
+  type: 'home_banner' | 'targeted_banner'
+  creativeUrl: string | null
+  headline: string | null
+  linkUrl: string | null
+  pages: string[]
+  governorates: string[]
+  makes: string[]
+  startsAt: string | null
+  days: number
+  priceSyp: number
+  advertiserName: string
+  advertiserPhone: string | null
+}
+
+/** Migration 45: a banner for an outside advertiser (paid offline). The server checks every field and the admin role. */
+export async function adminCreateCampaign(c: NewAdminCampaign): Promise<string> {
+  const { data, error } = await supabase.rpc('admin_create_campaign', {
+    p_type: c.type, p_creative_url: c.creativeUrl, p_headline: c.headline, p_link_url: c.linkUrl,
+    p_pages: c.pages, p_governorates: c.governorates, p_makes: c.makes,
+    p_starts_at: c.startsAt, p_days: c.days, p_price_syp: c.priceSyp,
+    p_advertiser_name: c.advertiserName, p_advertiser_phone: c.advertiserPhone,
+  })
+  if (error) throw error
+  return data as string
+}
+
+export async function adminSetCampaignStatus(id: string, status: 'active' | 'paused' | 'ended') {
+  const { data, error } = await supabase.rpc('admin_set_campaign_status', { p_id: id, p_status: status })
+  if (error) throw error
+  return data as { id: string; status: string; ends_at: string }
+}
+
+/** Impressions and clicks per campaign, counted on the server. */
+export async function fetchAdminCampaignTotals(ids: string[]): Promise<Record<string, { impressions: number; clicks: number }>> {
+  if (ids.length === 0) return {}
+  const { data, error } = await supabase.rpc('admin_campaign_stats', { p_ids: ids })
+  if (error) throw error
+  const out: Record<string, { impressions: number; clicks: number }> = {}
+  for (const r of (data ?? []) as { promotion_id: string; impressions: number; clicks: number }[]) {
+    out[r.promotion_id] = { impressions: Number(r.impressions), clicks: Number(r.clicks) }
+  }
+  return out
 }
 
 export async function fetchAllPromotionPricesForAdmin() {

@@ -6,8 +6,8 @@ import {
   ClipboardList, Clock, CloudOff, CloudUpload, Construction, Copy, ExternalLink, Eye, EyeOff, FilePen, FileText,
   Gauge, Hammer, Handshake, Heart, Hourglass, ImagePlus, Info, LayoutDashboard, LayoutGrid, Lightbulb, List,
   ListFilter, LoaderCircle, RefreshCw, Lock, LogOut, Mail, Map, MapPin, Megaphone, Menu, MessageCircle, MessageSquare,
-  MessagesSquare, Moon, OctagonAlert, Pencil, Phone, Plus, Save, Search, SearchX, Send, Settings, Share2, Shield,
-  ShieldCheck, ShieldUser, ShoppingCart, SlidersHorizontal, Star, Store, Sun, Tag, ToggleLeft, ToggleRight,
+  MessagesSquare, Moon, OctagonAlert, Pause, Pencil, Phone, Play, Plus, Save, Search, SearchX, Send, Settings, Share2, Shield,
+  ShieldCheck, ShieldUser, ShoppingCart, SlidersHorizontal, Star, Store, Square, Sun, Tag, ToggleLeft, ToggleRight,
   Trash2, TrendingUp, TriangleAlert, Trophy, User, Users, UserX, Wallet, Wrench, X, Zap,
 } from 'lucide-react';
 
@@ -37,6 +37,7 @@ const ICONS: Record<string, LucideIcon> = {
   social_leaderboard: Trophy, sort: ArrowUpDown, speed: Gauge, star: Star, star_rate: Star, storefront: Store,
   toggle_off: ToggleLeft, toggle_on: ToggleRight, trending_up: TrendingUp, tune: SlidersHorizontal,
   verified: BadgeCheck, verified_user: ShieldCheck, visibility: Eye, visibility_off: EyeOff,
+  pause: Pause, play_arrow: Play, stop: Square,
   save: Save, warning: TriangleAlert, workspace_premium: Award,
   receipt_long: FileText, upload_file: CloudUpload,
 };
