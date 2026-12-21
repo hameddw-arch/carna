@@ -102,10 +102,10 @@ test('admin dashboard, every tab', async ({ browser }) => {
       await sideTabs.nth(i).click()
       await checkView(page, `admin-tab${i}`, errors)
     }
-    // Mobile: every tab in the bottom bar.
+    // Mobile: every tab in the scrolling section strip.
     await page.setViewportSize(SIZES[0])
     await page.goto('/admin')
-    const bar = page.locator('nav.fixed').last()
+    const bar = page.getByRole('navigation', { name: 'أقسام لوحة الإدارة' })
     await expect(bar).toBeVisible()
     const items = await bar.getByRole('button').count()
     for (let i = 0; i < items; i++) {

@@ -41,4 +41,20 @@ export async function setMyPhone(phone: string): Promise<string> {
   return data as string
 }
 
+// Record that the signed-in user accepted the terms and privacy policy
+// (legal_agreements, insert-own policy from migration 14). The version names
+// the texts accepted: each page's last save from the admin panel, or
+// "default" while the built-in text is shown. A failure throws so sign-up
+// stops before anything else is saved.
+export async function recordTermsConsent(userId: string): Promise<void> {
+  const { data } = await supabase
+    .from('system_settings')
+    .select('key, updated_at')
+    .in('key', ['page_terms', 'page_privacy'])
+  const at = (k: string) => (data ?? []).find(r => r.key === k)?.updated_at ?? 'default'
+  const version = `terms:${at('page_terms')};privacy:${at('page_privacy')}`
+  const { error } = await supabase.from('legal_agreements').insert({ user_id: userId, version })
+  if (error) throw new Error('تعذّر حفظ موافقتك على الشروط، حاول مرة أخرى')
+}
+
 export { toLocalPhone } from '../phone'
