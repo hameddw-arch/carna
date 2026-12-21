@@ -33,6 +33,14 @@ test('iPhone: install banner and bell explain Add to Home Screen', async ({ brow
   await banner.getByRole('button', { name: 'إغلاق' }).click()
   await expect(banner).toHaveCount(0)
 
+  // The bell must actually be drawn: it once used undefined CSS colours and was invisible.
+  const bellIcon = page.getByTestId('notif-bell').locator('svg')
+  await expect(bellIcon).toBeVisible()
+  const stroke = await bellIcon.evaluate(el => getComputedStyle(el).stroke)
+  expect(stroke).toMatch(/^rgb/)
+  expect(stroke).not.toBe('rgba(0, 0, 0, 0)')
+  const bellBox = await page.getByTestId('notif-bell').boundingBox()
+  expect(bellBox && bellBox.x >= 0 && bellBox.x + bellBox.width <= 375).toBeTruthy()
   await page.getByRole('button', { name: 'الإشعارات' }).first().click()
   const hint = page.getByTestId('push-hint')
   await expect(hint).toBeVisible()
