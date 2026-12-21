@@ -51,10 +51,12 @@ export default function WalletPage() {
     setLoading(false);
   }
 
+  // Keyed by the account id: a refreshed profile must not reload the wallet.
+  const userId = user?.id;
   useEffect(() => {
-    if (!user) return;
-    loadWallet(user.id);
-  }, [user]);
+    if (!userId) return;
+    loadWallet(userId);
+  }, [userId]);
 
   useEffect(() => {
     supabase.from('system_settings').select('value').eq('key', 'wallet_min_topup_syp').maybeSingle()

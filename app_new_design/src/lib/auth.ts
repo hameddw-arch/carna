@@ -15,16 +15,53 @@ export interface AuthUser {
   user_metadata?: Record<string, unknown>
 }
 
-export async function getSession(): Promise<AuthUser | null> {
+// The last profile of the signed-in account, so pages can render before the
+// profile request returns. Only for display: every read and write is still
+// checked by RLS and the RPCs on the server. Cleared on sign-out.
+const PROFILE_KEY = 'carna:profile'
+
+export function readCachedProfile(userId: string): AuthUser | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null') as AuthUser | null
+    return p && p.id === userId ? p : null
+  } catch {
+    return null
+  }
+}
+
+export function writeCachedProfile(u: AuthUser | null) {
+  try {
+    if (u) localStorage.setItem(PROFILE_KEY, JSON.stringify(u))
+    else localStorage.removeItem(PROFILE_KEY)
+  } catch { /* storage full or blocked: no cache */ }
+}
+
+/** The signed-in account id from the stored session (no network unless the token needs a refresh). */
+export async function getSessionUserId(): Promise<string | null> {
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    return session?.user.id ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The signed-in account with its profile, or null when signed out.
+ * `strict`: a failed profile request throws instead of returning null or the
+ * bare fallback, so the caller can keep a cached profile (offline, timeouts).
+ */
+export async function getSession(opts: { strict?: boolean } = {}): Promise<AuthUser | null> {
   try {
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) return null
 
-    const { data: profile } = await supabase
+    const { data: profile, error } = await supabase
       .from('users')
       .select('*')
       .eq('id', session.user.id)
-      .single()
+      .maybeSingle()
+    if (error && opts.strict) throw error
 
     if (profile) {
       return {
@@ -45,12 +82,14 @@ export async function getSession(): Promise<AuthUser | null> {
       wallet_balance: 0,
       is_admin: false
     }
-  } catch {
+  } catch (err) {
+    if (opts.strict) throw err
     return null
   }
 }
 
 export async function clearSession() {
+  writeCachedProfile(null)
   await supabase.auth.signOut()
 }
 

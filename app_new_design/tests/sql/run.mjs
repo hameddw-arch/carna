@@ -96,7 +96,7 @@ console.log('Loading schema and migrations…')
 await db.exec(PRELUDE)
 await db.exec(read('docs/live-schema.sql'))
 await db.exec(SUPABASE_DEFAULTS)
-for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql', '17_page_view_events.sql', '18_admin_revenue.sql', '19_search_filter_events.sql', '42_web_push.sql']) {
+for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql', '17_page_view_events.sql', '18_admin_revenue.sql', '19_search_filter_events.sql', '42_web_push.sql', '44_listing_reports.sql']) {
   try {
     await db.exec(read(`supabase/migrations/${m}`))
     console.log(`  applied ${m}`)
@@ -358,6 +358,48 @@ await test('gone subscription is disabled and gets nothing more', async () => {
 await test('re-subscribing the same browser enables it again', async () => {
   await as('authenticated', B, 'select public.save_push_subscription($1, $2, $3)', [EP, P256, AUTH], { keep: true })
   eq((await db.query(`select count(*) c from public.push_subscriptions where disabled_at is null`)).rows[0].c, 1, 'active')
+})
+
+console.log('\nlisting reports (44)')
+await test('anon cannot report', () =>
+  expectError(as('anon', null, `select public.submit_listing_report('${L_ACTIVE}', 'fake', null)`), 'permission denied'))
+await test('owner cannot report own listing', () =>
+  expectError(as('authenticated', A, `select public.submit_listing_report('${L_ACTIVE}', 'fake', null)`), 'OWN_LISTING'))
+await test('pending listing cannot be reported', () =>
+  expectError(as('authenticated', B, `select public.submit_listing_report('${L_PENDING}', 'fake', null)`), 'NOT_FOUND'))
+await test('unknown reason is refused', () =>
+  expectError(as('authenticated', B, `select public.submit_listing_report('${L_ACTIVE}', 'spam', null)`), 'INVALID_REASON'))
+await test('«other» needs details', () =>
+  expectError(as('authenticated', B, `select public.submit_listing_report('${L_ACTIVE}', 'other', '  ')`), 'INVALID_DETAILS'))
+await test('users cannot insert reports directly', () =>
+  expectError(as('authenticated', B, `insert into public.listing_reports (listing_id, reporter_id, reason) values ('${L_ACTIVE}', '${B}', 'fake')`), 'permission denied'))
+await test('second report on same listing updates the open one', async () => {
+  const r1 = await as('authenticated', B, `select public.submit_listing_report('${L_ACTIVE}', 'sold', null) id`, [], { keep: true })
+  const r2 = await as('authenticated', B, `select public.submit_listing_report('${L_ACTIVE}', 'wrong_price', 'السعر غير صحيح') id`, [], { keep: true })
+  eq(r2.rows[0].id, r1.rows[0].id, 'same id')
+  eq((await db.query(`select count(*) c from public.listing_reports`)).rows[0].c, 1, 'rows')
+  eq((await db.query(`select reason from public.listing_reports`)).rows[0].reason, 'wrong_price', 'reason')
+})
+await test('reporter sees own report, owner sees none', async () => {
+  eq(await scalar('authenticated', B, 'select count(*) from public.listing_reports'), 1, 'reporter')
+  eq(await scalar('authenticated', A, 'select count(*) from public.listing_reports'), 0, 'owner')
+  eq(await scalar('authenticated', ADMIN, 'select count(*) from public.listing_reports'), 1, 'admin')
+})
+await test('reporter cannot change a report', async () => {
+  await as('authenticated', B, `update public.listing_reports set status = 'dismissed'`).catch(() => {})
+  eq((await db.query(`select status from public.listing_reports`)).rows[0].status, 'open', 'status')
+  await expectError(as('authenticated', B, `select public.admin_update_listing_report((select id from public.listing_reports limit 1), 'resolved', null)`), 'admin only')
+})
+await test('admin resolves a report once', async () => {
+  const id = (await db.query(`select id from public.listing_reports limit 1`)).rows[0].id
+  await as('authenticated', ADMIN, `select public.admin_update_listing_report($1, 'resolved', 'تم التواصل مع البائع')`, [id], { keep: true })
+  const r = (await db.query(`select status, handled_by, admin_note from public.listing_reports where id = $1`, [id])).rows[0]
+  eq(r.status, 'resolved', 'status'); eq(r.handled_by, ADMIN, 'by'); eq(r.admin_note, 'تم التواصل مع البائع', 'note')
+  await expectError(as('authenticated', ADMIN, `select public.admin_update_listing_report($1, 'dismissed', null)`, [id]), 'NOT_FOUND')
+})
+await test('after resolution the same person can report again', async () => {
+  await as('authenticated', B, `select public.submit_listing_report('${L_ACTIVE}', 'scam', null)`, [], { keep: true })
+  eq((await db.query(`select count(*) c from public.listing_reports`)).rows[0].c, 2, 'rows')
 })
 
 console.log(`\n${passed} passed, ${failures.length} failed`)

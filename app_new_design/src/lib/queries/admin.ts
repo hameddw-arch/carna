@@ -1,11 +1,14 @@
 import { supabase } from '../supabase'
 
 export async function fetchAdminStats() {
-  const { count: listingsCount } = await supabase.from('listings').select('*', { count: 'exact', head: true })
-  const { count: usersCount } = await supabase.from('users').select('*', { count: 'exact', head: true })
-  const { count: servicesCount } = await supabase.from('services').select('*', { count: 'exact', head: true })
-  // Revenue in new SYP = sum of plan purchases, computed on the server (27_syp_currency_admin_plans.sql).
-  const { data: revenue, error: revenueError } = await supabase.rpc('admin_revenue_syp')
+  // In parallel: one after another these four took about four round trips before the admin page showed.
+  const [{ count: listingsCount }, { count: usersCount }, { count: servicesCount }, { data: revenue, error: revenueError }] = await Promise.all([
+    supabase.from('listings').select('*', { count: 'exact', head: true }),
+    supabase.from('users').select('*', { count: 'exact', head: true }),
+    supabase.from('services').select('*', { count: 'exact', head: true }),
+    // Revenue in new SYP = sum of plan purchases, computed on the server (27_syp_currency_admin_plans.sql).
+    supabase.rpc('admin_revenue_syp'),
+  ])
   if (revenueError) console.warn('Failed to fetch revenue:', revenueError)
 
   return {
