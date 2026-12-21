@@ -76,19 +76,14 @@ export default function NotificationBell() {
 
   return (
     <div style={{ position: 'relative' }} ref={ref}>
-      <button onClick={toggle} aria-label="الإشعارات" style={{
-        background: 'var(--gray-100)', border: '1px solid var(--gray-200)', borderRadius: '50%',
-        width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        cursor: 'pointer', position: 'relative',
-      }}>
-        <Bell size={17} color="var(--text-2)"/>
+      {/* Same look as the messages icon beside it. The old inline colours used CSS
+          variables the theme no longer defines, so the bell was drawn invisible. */}
+      <button onClick={toggle} aria-label="الإشعارات" data-testid="notif-bell"
+        className="relative text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95">
+        <Bell size={24} aria-hidden="true" />
         {unread > 0 && (
-          <span style={{
-            position: 'absolute', top: -4, left: -4,
-            background: 'var(--error)', color: '#fff',
-            fontSize: 10, fontWeight: 800, minWidth: 18, height: 18,
-            borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '0 4px', border: '2px solid #fff',
+          <span className="absolute -top-0.5 -left-0.5 bg-error text-white border-2 border-surface-white dark:border-background rounded-full flex items-center justify-center" style={{
+            fontSize: 10, fontWeight: 800, minWidth: 18, height: 18, padding: '0 4px',
           }}>{unread > 9 ? '9+' : unread}</span>
         )}
       </button>
@@ -97,7 +92,7 @@ export default function NotificationBell() {
         // Full width under the header on phones (320px from the bell ran off the screen),
         // theme surfaces so it stays readable in dark mode.
         <div data-testid="notif-menu" className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:top-[calc(100%+8px)] sm:left-0 sm:w-80 bg-surface-container-lowest text-on-surface border border-border-light rounded-2xl overflow-y-auto" style={{
-          maxHeight: 420, boxShadow: 'var(--shadow-lg)', zIndex: 300,
+          maxHeight: 420, boxShadow: '0 10px 30px rgba(0,0,0,.18)', zIndex: 300,
         }}>
           <div className="border-b border-border-light" style={{ padding: '14px 16px', fontWeight: 800, fontSize: 14 }}>
             الإشعارات
@@ -109,7 +104,7 @@ export default function NotificationBell() {
           )}
           {loading ? (
             <div style={{ display: 'flex', justifyContent: 'center', padding: 30 }}>
-              <Loader2 size={18} style={{ animation: 'spin 1s linear infinite', color: 'var(--text-4)' }}/>
+              <Loader2 size={18} style={{ animation: 'spin 1s linear infinite', }} className="text-on-surface-variant"/>
             </div>
           ) : items.length === 0 ? (
             <div className="text-text-muted" style={{ textAlign: 'center', padding: '36px 20px', fontSize: 13 }}>
@@ -122,7 +117,7 @@ export default function NotificationBell() {
                 className={`border-b border-border-light text-start ${n.read_at ? 'bg-transparent' : 'bg-primary-container/15'}`} style={{
                 width: '100%', display: 'flex', gap: 12, alignItems: 'flex-start',
                 padding: '12px 16px', borderInline: 'none', borderTop: 'none', cursor: 'pointer',
-                fontFamily: 'var(--font)',
+                fontFamily: 'inherit',
               }}>
                 <span style={{ fontSize: 18, flexShrink: 0 }}>{meta.icon}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -131,7 +126,7 @@ export default function NotificationBell() {
                     {new Date(n.created_at).toLocaleDateString('ar-SY')}
                   </div>
                 </div>
-                {!n.read_at && <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--yellow-dark)', flexShrink: 0, marginTop: 5 }}/>}
+                {!n.read_at && <span className="bg-primary-container" style={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, marginTop: 5 }}/>}
               </button>
             )
           })}
