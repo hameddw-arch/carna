@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import Icon from '../components/Icon';
@@ -6,6 +6,7 @@ import LoadError from '../components/ui/LoadError';
 import PlansTable from '../components/plans/PlansTable';
 import RentalCarForm from '../components/rentals/RentalCarForm';
 import OfficeServicesEditor from '../components/rentals/OfficeServicesEditor';
+import RentalAdsPanel from '../components/rentals/RentalAdsPanel';
 import { STATUS_INFO } from '../components/rentals/rentalLabels';
 import { useAuth } from '../contexts/AuthContext';
 import { purchasePlan, InsufficientFundsError, type Plan } from '../lib/queries/index';
@@ -17,11 +18,12 @@ import { formatNumber, formatSyp } from '../lib/format';
 import { getOptimizedImageUrl } from '../lib/imageUrl';
 import { toLocalPhone, whatsappLink } from '../lib/phone';
 
-type Tab = 'cars' | 'requests' | 'services' | 'plan';
+type Tab = 'cars' | 'requests' | 'services' | 'ads' | 'plan';
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'cars', label: 'السيارات', icon: 'directions_car' },
   { id: 'requests', label: 'الطلبات', icon: 'receipt_long' },
   { id: 'services', label: 'الخدمات', icon: 'handyman' },
+  { id: 'ads', label: 'الإعلانات', icon: 'campaign' },
   { id: 'plan', label: 'الباقة', icon: 'workspace_premium' },
 ];
 const REQUEST_STATUS: Record<RentalRequestRow['status'], string> = {
@@ -50,6 +52,16 @@ export default function RentalDashboardPage() {
     const t = params.get('tab');
     return TABS.some(x => x.id === t) ? (t as Tab) : 'cars';
   });
+  // At 375px the tab row scrolls sideways; keep the chosen tab (e.g. ?tab=ads) in view without moving the page.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const loaded = !!data;
+  useEffect(() => {
+    const list = tabsRef.current;
+    const el = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!list || !el) return;
+    const l = list.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.left < l.left || r.right > l.right) list.scrollLeft += r.left < l.left ? r.left - l.left : r.right - l.right;
+  }, [tab, loaded]);
   const [editing, setEditing] = useState<RentalCar | 'new' | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [buying, setBuying] = useState(false);
@@ -187,7 +199,7 @@ export default function RentalDashboardPage() {
         {stat('الباقة', data.planName ?? 'مجانية', 'workspace_premium')}
       </div>
 
-      <div role="tablist" aria-label="أقسام اللوحة" className="flex gap-xs overflow-x-auto mb-md border-b border-border-light">
+      <div ref={tabsRef} role="tablist" aria-label="أقسام اللوحة" className="flex gap-xs overflow-x-auto mb-md border-b border-border-light">
         {TABS.map(t => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
             className={`min-h-11 px-md inline-flex items-center gap-xs whitespace-nowrap border-b-2 font-bold ${tab === t.id ? 'border-accent-yellow' : 'border-transparent text-text-muted dark:text-on-surface-variant'}`}>
@@ -293,6 +305,12 @@ export default function RentalDashboardPage() {
       {tab === 'services' && (
         <section aria-label="الخدمات" className="bg-surface-white border border-border-light rounded-xl p-lg">
           <OfficeServicesEditor officeId={office.id} initial={services} onSaved={rows => setData(d => d && { ...d, services: rows })} />
+        </section>
+      )}
+
+      {tab === 'ads' && user && (
+        <section aria-label="الإعلانات">
+          <RentalAdsPanel userId={user.id} approved={office.status === 'approved'} cars={cars} />
         </section>
       )}
 

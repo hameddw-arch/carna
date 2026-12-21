@@ -86,10 +86,14 @@ function CampaignCard({ c, stats, price, now, onRenewed }: {
 
   const status = effectiveStatus(c, now);
   const ui = STATUS_UI[status];
-  const info = TYPE_INFO[c.type] ?? { label: c.type, icon: 'campaign' };
+  const info = c.rental_car_id ? { label: 'سيارة ممولة في التأجير', icon: 'directions_car' }
+    : c.type === 'seasonal_featured' && c.rental_office_id ? { label: 'مكتب مميز في التأجير', icon: 'add_business' }
+    : TYPE_INFO[c.type] ?? { label: c.type, icon: 'campaign' };
   const badge = BADGE_TYPES.has(c.type);
-  const target = c.listing?.title || c.service?.name || c.headline_ar || '—';
-  const targetHref = c.listing_id ? `/car/${c.listing_id}` : c.service_id ? `/workshop/${c.service_id}` : null;
+  const rentalCar = c.rental_car ? `${c.rental_car.make} ${c.rental_car.model}` : null;
+  const target = c.listing?.title || c.service?.name || rentalCar || c.rental_office?.name || c.headline_ar || '—';
+  const targetHref = c.listing_id ? `/car/${c.listing_id}` : c.service_id ? `/workshop/${c.service_id}`
+    : c.rental_car_id ? `/rent/car/${c.rental_car_id}` : c.rental_office ? `/rent/office/${c.rental_office.slug}` : null;
 
   const totals = stats.reduce((a, d) => ({
     impressions: a.impressions + d.impressions, clicks: a.clicks + d.clicks, calls: a.calls + d.calls, whatsapp: a.whatsapp + d.whatsapp,

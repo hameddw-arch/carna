@@ -137,6 +137,9 @@ export default function AdvertisePage() {
             <section aria-labelledby="adv-business">
               <h2 id="adv-business" className="font-bold text-on-surface text-headline-sm">إعلانات للمعارض والورشات والشركات</h2>
               <p className="text-body-md text-on-surface-variant mt-1 mb-md">بانرات وظهور مميز يجهّزها فريقنا معك. أرسل طلبك ونتواصل معك لتحديد الصورة والموعد.</p>
+              <p className="text-body-md text-on-surface-variant -mt-sm mb-md" data-testid="adv-rental-note">
+                مكاتب التأجير: «مكتب مميز» و«سيارة ممولة» تشتريها بنفسك من <Link to="/rent/dashboard?tab=ads" className="font-bold underline">لوحة المكتب، تبويب الإعلانات</Link>.
+              </p>
               {businessTypes.length > 0 ? (
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-md">
                   {businessTypes.map(p => (

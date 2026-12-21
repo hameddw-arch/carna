@@ -25,6 +25,10 @@ export function promotionErrorText(err: unknown): { text: string; toWallet?: boo
         return { text: 'لا يمكن تجديد حملة مرفوضة أو قيد المراجعة.' };
       case 'SERVICE_NOT_ACTIVE':
         return { text: 'الورشة غير نشطة، فلا يمكن تجديد الحملة.' };
+      case 'CAR_NOT_ACTIVE':
+        return { text: 'يمكن ترويج السيارات المعروضة فقط. فعّل السيارة أولاً.' };
+      case 'OFFICE_NOT_APPROVED':
+        return { text: 'الترويج متاح بعد موافقة فريق كارنا على المكتب.' };
       case 'PRICE_NOT_FOUND':
       case 'TYPE_NOT_SUPPORTED':
         return { text: 'هذا النوع من الترويج غير متاح الآن.' };
