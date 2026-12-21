@@ -96,7 +96,7 @@ console.log('Loading schema and migrations…')
 await db.exec(PRELUDE)
 await db.exec(read('docs/live-schema.sql'))
 await db.exec(SUPABASE_DEFAULTS)
-for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql', '17_page_view_events.sql', '18_admin_revenue.sql', '19_search_filter_events.sql']) {
+for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql', '17_page_view_events.sql', '18_admin_revenue.sql', '19_search_filter_events.sql', '42_web_push.sql']) {
   try {
     await db.exec(read(`supabase/migrations/${m}`))
     console.log(`  applied ${m}`)
@@ -309,6 +309,55 @@ await test('deactivate_my_account hides profile and blocks new listings', async 
   await as('authenticated', B, 'select public.deactivate_my_account()', [], { keep: true })
   eq(await scalar('anon', null, `select count(*) from public.public_profiles where id = '${B}'`), 0, 'profile visible')
   await expectError(as('authenticated', B, `insert into public.listings (user_id, title, price, city) values ('${B}', 't', 1, 'x')`), 'row-level security')
+})
+
+console.log('\nweb push (42)')
+const EP = 'https://push.example/sub/1'
+const P256 = 'B' + 'a'.repeat(86)
+const AUTH = 'abcdefghijklmnopqrstuv'
+await db.exec(`update public.private_push_dispatch set key_sha256 = encode(sha256(convert_to('test-key', 'UTF8')), 'hex')`)
+await test('anon cannot read push tables', async () => {
+  await expectError(as('anon', null, 'select * from public.push_subscriptions'), 'permission denied')
+  await expectError(as('anon', null, 'select * from public.push_queue'), 'permission denied')
+  await expectError(as('anon', null, 'select * from public.private_push_dispatch'), 'permission denied')
+})
+await test('user cannot read the dispatch key hash', () =>
+  expectError(as('authenticated', B, 'select * from public.private_push_dispatch'), 'permission denied'))
+await test('anon cannot save a subscription', () =>
+  expectError(as('anon', null, 'select public.save_push_subscription($1, $2, $3)', [EP, P256, AUTH]), 'permission denied'))
+await test('user saves own subscription and sees only it', async () => {
+  await as('authenticated', B, 'select public.save_push_subscription($1, $2, $3)', [EP, P256, AUTH], { keep: true })
+  eq(await scalar('authenticated', B, 'select count(*) from public.push_subscriptions'), 1, 'own rows')
+  eq(await scalar('authenticated', A, 'select count(*) from public.push_subscriptions'), 0, 'other user rows')
+})
+await test('user cannot insert a subscription directly', () =>
+  expectError(as('authenticated', B, `insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('${B}', 'https://x/y', '${P256}', '${AUTH}')`), 'permission denied'))
+await test('notification for subscribed user is queued, others are not', async () => {
+  await db.exec(`insert into public.notifications (user_id, type, payload) values ('${B}', 'saved_search', '{"text":"سيارة جديدة","listingId":"${L_ACTIVE}"}'), ('${A}', 'general', '{"text":"x"}')`)
+  eq((await db.query(`select count(*) c from public.push_queue where user_id = '${B}'`)).rows[0].c, 1, 'B queued')
+  eq((await db.query(`select count(*) c from public.push_queue where user_id = '${A}'`)).rows[0].c, 0, 'A queued')
+})
+await test('claim with a wrong key is refused', () =>
+  expectError(as('anon', null, `select public.push_claim_batch('nope')`), 'forbidden'))
+await test('claim with the key returns the item once', async () => {
+  const r = await as('anon', null, `select public.push_claim_batch('test-key') j`, [], { keep: true })
+  const items = r.rows[0].j
+  eq(items.length, 1, 'items')
+  eq(items[0].endpoint, EP, 'endpoint')
+  eq(items[0].url, `/listing/${L_ACTIVE}`, 'url')
+  eq(items[0].body, 'سيارة جديدة', 'body')
+  const again = await as('anon', null, `select public.push_claim_batch('test-key') j`, [], { keep: true })
+  eq(again.rows[0].j.length, 0, 'second claim')
+})
+await test('gone subscription is disabled and gets nothing more', async () => {
+  const id = (await db.query(`select id from public.push_subscriptions where endpoint = '${EP}'`)).rows[0].id
+  await as('anon', null, `select public.push_report('test-key', '{}', array['${id}']::uuid[])`, [], { keep: true })
+  await db.exec(`insert into public.notifications (user_id, type, payload) values ('${B}', 'general', '{"text":"y"}')`)
+  eq((await db.query(`select count(*) c from public.push_queue where claimed_at is null`)).rows[0].c, 0, 'pending')
+})
+await test('re-subscribing the same browser enables it again', async () => {
+  await as('authenticated', B, 'select public.save_push_subscription($1, $2, $3)', [EP, P256, AUTH], { keep: true })
+  eq((await db.query(`select count(*) c from public.push_subscriptions where disabled_at is null`)).rows[0].c, 1, 'active')
 })
 
 console.log(`\n${passed} passed, ${failures.length} failed`)

@@ -33,6 +33,8 @@ export default defineConfig({
       includeAssets: ['icons/*.png'],
       workbox: {
         navigateFallback: null,
+        // P2-08: push and notificationclick handlers for Web Push (public/push-sw.js).
+        importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.mode === 'navigate',

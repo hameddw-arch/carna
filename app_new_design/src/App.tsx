@@ -7,6 +7,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import InstallPrompt from './components/InstallPrompt';
+import PushNotifier from './components/PushNotifier';
 import AdminRoute from './components/AdminRoute';
 import './App.css';
 
@@ -122,6 +123,7 @@ export default function App() {
 
         {!hideHeaderFooter && <Footer />}
         <InstallPrompt />
+        <PushNotifier />
       </div>
     </ErrorBoundary>
   );

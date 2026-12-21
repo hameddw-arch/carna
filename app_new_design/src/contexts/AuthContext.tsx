@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { getSession, clearSession } from '../lib/auth'
+import { disableWebPush } from '../lib/push'
 import type { AuthUser } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 
@@ -51,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout() {
+    await disableWebPush() // P2-08: no more pushes for this account on this browser
     await clearSession()
     setUserState(null)
   }
