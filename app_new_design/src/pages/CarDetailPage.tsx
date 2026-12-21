@@ -22,6 +22,7 @@ import NotFound from './NotFound';
 import { isMissingRowError } from '../lib/notFound';
 import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
 import AdSlot from '../components/AdSlot';
+import ReportListingDialog from '../components/ReportListingDialog';
 
 export default function CarDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -37,6 +38,7 @@ export default function CarDetailPage() {
   const [activeImg, setActiveImg] = useState(0);
   const [chatLoading, setChatLoading] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
   const sypPerUsd = useExchangeRate();
 
   useEffect(() => {
@@ -272,7 +274,6 @@ export default function CarDetailPage() {
             
             {/* Main Info Card */}
             <section className="bg-surface-white border border-border-light rounded-lg p-md">
-              {/* «تبليغ عن الإعلان» is hidden until listing reports exist (followups item 30). */}
               {listing.inspected_at && (
                 <div className="flex items-start mb-sm">
                   <span className="bg-secondary-container text-on-secondary-container px-xs py-1 rounded font-label-sm text-label-sm flex items-center gap-1">
@@ -334,7 +335,20 @@ export default function CarDetailPage() {
                     المقارنة ممتلئة (3 سيارات). <Link to="/compare" className="text-primary underline">افتح المقارنة</Link> وأزل سيارة أولاً.
                   </p>
                 )}
+                {/* «تبليغ عن الإعلان» (migration 44): not on one's own listing. */}
+                {listing.status === 'active' && !(user && listing.user_id === user.id) && (
+                  <button
+                    type="button"
+                    data-testid="report-listing"
+                    onClick={() => (user ? setReportOpen(true) : navigate('/login', { state: { from: `/car/${id}` } }))}
+                    className="min-h-11 inline-flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-error ms-auto"
+                  >
+                    <Icon name="report" className="text-[18px]" />
+                    تبليغ عن الإعلان
+                  </button>
+                )}
               </div>
+              {reportOpen && <ReportListingDialog listingId={listing.id} onClose={() => setReportOpen(false)} />}
             </section>
 
             {/* Seller Info */}

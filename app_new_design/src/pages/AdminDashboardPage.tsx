@@ -46,12 +46,15 @@ import { AdminStatsPanel } from './admin/AdminStatsPanel';
 import { AdInquiriesTabContent } from './admin/AdInquiriesTabContent';
 import { RentalOfficesTabContent } from './admin/RentalOfficesTabContent';
 import { countNewAdInquiries } from '../lib/queries/adInquiries';
+import { ListingReportsTabContent } from './admin/ListingReportsTabContent';
+import { countOpenListingReports } from '../lib/queries/listingReports';
 import Icon from '../components/Icon';
 
-type TabId = 'dashboard' | 'promotions' | 'inquiries' | 'plans' | 'settings' | 'logs' | 'analytics' | 'reviews' | 'workshops' | 'workshop-approvals' | 'rental-offices' | 'users';
+type TabId = 'dashboard' | 'reports' | 'promotions' | 'inquiries' | 'plans' | 'settings' | 'logs' | 'analytics' | 'reviews' | 'workshops' | 'workshop-approvals' | 'rental-offices' | 'users';
 
 const TABS: { id: TabId; label: string; short: string; icon: string }[] = [
   { id: 'dashboard', label: 'لوحة القيادة', short: 'الرئيسية', icon: 'dashboard' },
+  { id: 'reports', label: 'بلاغات الإعلانات', short: 'البلاغات', icon: 'report' },
   { id: 'promotions', label: 'الإعلانات المدفوعة', short: 'المدفوعة', icon: 'campaign' },
   { id: 'inquiries', label: 'طلبات الإعلان', short: 'طلبات الإعلان', icon: 'mail' },
   { id: 'plans', label: 'الأسعار', short: 'الأسعار', icon: 'sell' },
@@ -88,6 +91,8 @@ export default function AdminDashboardPage() {
   const onPendingCount = useCallback((n: number) => setPendingCampaigns(n), []);
   const [newInquiries, setNewInquiries] = useState(0);
   const onNewInquiries = useCallback((n: number) => setNewInquiries(n), []);
+  const [openReports, setOpenReports] = useState(0);
+  const onOpenReports = useCallback((n: number) => setOpenReports(n), []);
 
   const addLog = async (action: string, type: string, color: string, icon: string) => {
     const newLog = {
@@ -301,8 +306,9 @@ export default function AdminDashboardPage() {
       fetchAllUsers(100),
       fetchPendingWorkshops(50),
       fetchCampaignsForReview(true).catch(() => []),
-      countNewAdInquiries().catch(() => 0)
-    ]).then(([s, l, txs, servs, logs, revs, govs, sets, users, pendWs, campaigns, inquiries]) => {
+      countNewAdInquiries().catch(() => 0),
+      countOpenListingReports().catch(() => 0)
+    ]).then(([s, l, txs, servs, logs, revs, govs, sets, users, pendWs, campaigns, inquiries, reports]) => {
       setStats(s);
       setListings(l);
       setPendingTxs(txs);
@@ -315,10 +321,11 @@ export default function AdminDashboardPage() {
       setPendingWorkshops(pendWs);
       setPendingCampaigns(campaigns.length);
       setNewInquiries(inquiries);
+      setOpenReports(reports);
     }).finally(() => setLoading(false));
   }, []);
 
-  const badgeFor = (id: TabId) => (id === 'workshop-approvals' ? pendingWorkshops.length : id === 'promotions' ? pendingCampaigns : id === 'inquiries' ? newInquiries : 0);
+  const badgeFor = (id: TabId) => (id === 'workshop-approvals' ? pendingWorkshops.length : id === 'promotions' ? pendingCampaigns : id === 'inquiries' ? newInquiries : id === 'reports' ? openReports : 0);
   const sypPerUsd = (() => {
     const v = Number(systemSettings.find(x => x.key === 'new_syp_per_usd')?.value);
     return Number.isFinite(v) && v > 0 ? v : null;
@@ -457,6 +464,10 @@ export default function AdminDashboardPage() {
 
           {activeTab === 'rental-offices' && (
             <RentalOfficesTabContent onAddLog={addLog} />
+          )}
+
+          {activeTab === 'reports' && (
+            <ListingReportsTabContent onAddLog={addLog} onOpenCount={onOpenReports} />
           )}
 
           {activeTab === 'inquiries' && (
