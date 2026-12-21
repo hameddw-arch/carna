@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { dispatchPushes } from './push'
 
 // Minimal Workers runtime types (no @cloudflare/workers-types dependency).
 interface ExecutionContext {
@@ -32,6 +33,10 @@ export interface Env {
   IMAGES?: ImagesBinding
   SUPABASE_URL: string
   SUPABASE_ANON_KEY: string
+  /** P2-08 Web Push (migration 42): VAPID private key as JWK JSON. Secret. */
+  VAPID_PRIVATE_JWK?: string
+  /** P2-08 Web Push: key that unlocks push_claim_batch / push_report. Secret. */
+  PUSH_DISPATCH_KEY?: string
   /** Optional comma-separated extra origins (e.g. http://localhost:5173 for dev). */
   ALLOWED_ORIGINS?: string
 }
@@ -90,6 +95,13 @@ export default {
     if (isReceipt) return handleReceiptGet(url, env, headers, caller)
     if (isUpload) return handleImageUpload(request, env, ctx, headers, caller)
     return handleImageDelete(request, env, headers, caller)
+  },
+
+  // P2-08: every minute (cron in wrangler.toml) send queued Web Push notifications.
+  async scheduled(_controller: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(dispatchPushes(env).then(r => {
+      if (r.claimed) console.log(`push: ${r.claimed} claimed, ${r.sent} sent, ${r.gone} gone, ${r.failed} failed`)
+    }))
   },
 }
 
