@@ -50,11 +50,18 @@ import { countNewAdInquiries } from '../lib/queries/adInquiries';
 import { ListingReportsTabContent } from './admin/ListingReportsTabContent';
 import { countOpenListingReports } from '../lib/queries/listingReports';
 import Icon from '../components/Icon';
+import { AdminListingsTabContent } from './admin/AdminListingsTabContent';
+import { BroadcastTabContent } from './admin/BroadcastTabContent';
+import { WalletHistoryTabContent } from './admin/WalletHistoryTabContent';
+import { StaticPagesTabContent } from './admin/StaticPagesTabContent';
+import { adminReviewListing, countPendingListings } from '../lib/queries/adminTools';
 
-type TabId = 'dashboard' | 'reports' | 'promotions' | 'inquiries' | 'plans' | 'settings' | 'logs' | 'analytics' | 'reviews' | 'workshops' | 'workshop-approvals' | 'rental-offices' | 'users';
+type TabId = 'dashboard' | 'listings' | 'wallet' | 'broadcast' | 'pages' | 'reports' | 'promotions' | 'inquiries' | 'plans' | 'settings' | 'logs' | 'analytics' | 'reviews' | 'workshops' | 'workshop-approvals' | 'rental-offices' | 'users';
 
 const TABS: { id: TabId; label: string; short: string; icon: string }[] = [
   { id: 'dashboard', label: 'لوحة القيادة', short: 'الرئيسية', icon: 'dashboard' },
+  { id: 'listings', label: 'إدارة الإعلانات', short: 'الإعلانات', icon: 'directions_car' },
+  { id: 'wallet', label: 'سجل المحفظة', short: 'المحفظة', icon: 'account_balance_wallet' },
   { id: 'reports', label: 'بلاغات الإعلانات', short: 'البلاغات', icon: 'report' },
   { id: 'promotions', label: 'الإعلانات المدفوعة', short: 'المدفوعة', icon: 'campaign' },
   { id: 'inquiries', label: 'طلبات الإعلان', short: 'طلبات الإعلان', icon: 'mail' },
@@ -66,6 +73,8 @@ const TABS: { id: TabId; label: string; short: string; icon: string }[] = [
   { id: 'users', label: 'إدارة المستخدمين', short: 'المستخدمون', icon: 'group' },
   { id: 'reviews', label: 'مراجعة التقييمات', short: 'التقييمات', icon: 'star_rate' },
   { id: 'analytics', label: 'التحليلات', short: 'التحليلات', icon: 'analytics' },
+  { id: 'broadcast', label: 'إشعار عام', short: 'إشعار عام', icon: 'notifications_active' },
+  { id: 'pages', label: 'الصفحات الثابتة', short: 'الصفحات', icon: 'description' },
   { id: 'logs', label: 'سجلات النشاط', short: 'السجلات', icon: 'list_alt' },
 ];
 
@@ -94,6 +103,8 @@ export default function AdminDashboardPage() {
   const onNewInquiries = useCallback((n: number) => setNewInquiries(n), []);
   const [openReports, setOpenReports] = useState(0);
   const onOpenReports = useCallback((n: number) => setOpenReports(n), []);
+  const [pendingListings, setPendingListings] = useState(0);
+  const refreshPendingListings = useCallback(() => { countPendingListings().then(setPendingListings).catch(() => {}); }, []);
 
   const addLog = async (action: string, type: string, color: string, icon: string) => {
     const newLog = {
@@ -118,7 +129,12 @@ export default function AdminDashboardPage() {
     try {
       // 'expired' takes it off the site; listings_status_check has no 'inactive'.
       const newStatus = currentStatus === 'active' ? 'expired' : 'active';
-      await updateListingStatus(id, newStatus);
+      if (currentStatus === 'pending') {
+        await adminReviewListing(id, true);
+        refreshPendingListings();
+      } else {
+        await updateListingStatus(id, newStatus);
+      }
       setListings(prev => prev.map(l => l.id === id ? { ...l, status: newStatus } : l));
       addLog(`تغيير حالة إعلان إلى ${newStatus === 'active' ? 'مفعل' : 'معطل'}`, 'edit', 'blue', 'toggle_on');
     } catch (error) {
@@ -309,7 +325,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     Promise.all([
       fetchAdminStats(),
-      fetchAllListingsForAdmin(50),
+      fetchAllListingsForAdmin(10),
       fetchPendingTransactions(),
       fetchAllServicesForAdmin(),
       fetchAdminLogs(20),
@@ -320,8 +336,9 @@ export default function AdminDashboardPage() {
       fetchPendingWorkshops(50),
       fetchCampaignsForReview(true).catch(() => []),
       countNewAdInquiries().catch(() => 0),
-      countOpenListingReports().catch(() => 0)
-    ]).then(([s, l, txs, servs, logs, revs, govs, sets, users, pendWs, campaigns, inquiries, reports]) => {
+      countOpenListingReports().catch(() => 0),
+      countPendingListings().catch(() => 0)
+    ]).then(([s, l, txs, servs, logs, revs, govs, sets, users, pendWs, campaigns, inquiries, reports, pendL]) => {
       setStats(s);
       setListings(l);
       setPendingTxs(txs);
@@ -335,10 +352,11 @@ export default function AdminDashboardPage() {
       setPendingCampaigns(campaigns.length);
       setNewInquiries(inquiries);
       setOpenReports(reports);
+      setPendingListings(pendL);
     }).finally(() => setLoading(false));
   }, []);
 
-  const badgeFor = (id: TabId) => (id === 'workshop-approvals' ? pendingWorkshops.length : id === 'promotions' ? pendingCampaigns : id === 'inquiries' ? newInquiries : id === 'reports' ? openReports : 0);
+  const badgeFor = (id: TabId) => (id === 'workshop-approvals' ? pendingWorkshops.length : id === 'promotions' ? pendingCampaigns : id === 'inquiries' ? newInquiries : id === 'reports' ? openReports : id === 'listings' ? pendingListings : 0);
   const sypPerUsd = (() => {
     const v = Number(systemSettings.find(x => x.key === 'new_syp_per_usd')?.value);
     return Number.isFinite(v) && v > 0 ? v : null;
@@ -455,8 +473,19 @@ export default function AdminDashboardPage() {
               onApproveTransaction={handleApproveTransaction}
               onRejectTransaction={handleRejectTransaction}
               onAddLog={addLog}
+              onOpenAllListings={() => setActiveTab('listings')}
             />
           )}
+
+          {activeTab === 'listings' && (
+            <AdminListingsTabContent onAddLog={addLog} onPendingChange={refreshPendingListings} />
+          )}
+
+          {activeTab === 'wallet' && <WalletHistoryTabContent />}
+
+          {activeTab === 'broadcast' && <BroadcastTabContent onAddLog={addLog} />}
+
+          {activeTab === 'pages' && <StaticPagesTabContent onAddLog={addLog} />}
 
           {activeTab === 'settings' && (
             <SettingsTabContent

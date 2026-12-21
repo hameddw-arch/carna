@@ -96,7 +96,16 @@ console.log('Loading schema and migrations…')
 await db.exec(PRELUDE)
 await db.exec(read('docs/live-schema.sql'))
 await db.exec(SUPABASE_DEFAULTS)
-for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql', '17_page_view_events.sql', '18_admin_revenue.sql', '19_search_filter_events.sql', '42_web_push.sql', '44_listing_reports.sql']) {
+// docs/live-schema.sql predates migrations 24/28/29 and the rental tables;
+// add only what listings_guard (as re-created in 46) and admin_broadcast read.
+await db.exec(`
+  alter table public.listings add column if not exists price_needs_review boolean not null default false;
+  alter table public.listings add column if not exists price_legacy_old_syp numeric;
+  alter table public.listings add column if not exists inspected_at timestamptz;
+  alter table public.listings add column if not exists bumped_at timestamptz;
+  create table if not exists public.rental_offices (id uuid primary key default gen_random_uuid(), owner_user_id uuid references public.users(id), status text not null default 'pending');
+`)
+for (const m of ['14_security_baseline.sql', '15_wallet_rpcs.sql', '16_listing_views.sql', '17_page_view_events.sql', '18_admin_revenue.sql', '19_search_filter_events.sql', '42_web_push.sql', '44_listing_reports.sql', '46_admin_listing_review_broadcast.sql']) {
   try {
     await db.exec(read(`supabase/migrations/${m}`))
     console.log(`  applied ${m}`)
@@ -400,6 +409,49 @@ await test('admin resolves a report once', async () => {
 await test('after resolution the same person can report again', async () => {
   await as('authenticated', B, `select public.submit_listing_report('${L_ACTIVE}', 'scam', null)`, [], { keep: true })
   eq((await db.query(`select count(*) c from public.listing_reports`)).rows[0].c, 2, 'rows')
+})
+
+console.log('\nlisting review & broadcast (46)')
+await test('non-admin cannot review or broadcast', async () => {
+  await expectError(as('authenticated', A, `select public.admin_review_listing('${L_PENDING}', true, null)`), 'admin only')
+  await expectError(as('authenticated', A, `select public.admin_broadcast('all', 'رسالة تجريبية')`), 'admin only')
+  await expectError(as('anon', null, `select public.admin_broadcast('all', 'رسالة تجريبية')`), 'permission denied')
+})
+await test('reject needs a reason of 3..300 chars', async () => {
+  await expectError(as('authenticated', ADMIN, `select public.admin_review_listing('${L_PENDING}', false, ' x ')`), 'REASON_REQUIRED')
+  await expectError(as('authenticated', ADMIN, `select public.admin_review_listing('${L_PENDING}', false, repeat('a', 301))`), 'REASON_TOO_LONG')
+})
+await test('reject stores the reason and notifies the seller', async () => {
+  await as('authenticated', ADMIN, `select public.admin_review_listing('${L_PENDING}', false, 'الصور غير واضحة')`, [], { keep: true })
+  const r = (await db.query(`select status, reject_reason, user_id from public.listings where id = '${L_PENDING}'`)).rows[0]
+  eq(r.status, 'rejected', 'status'); eq(r.reject_reason, 'الصور غير واضحة', 'reason')
+  eq((await db.query(`select count(*) c from public.notifications where type = 'listing_rejected' and user_id = $1 and payload->>'reason' = 'الصور غير واضحة'`, [r.user_id])).rows[0].c, 1, 'notification')
+  await expectError(as('authenticated', ADMIN, `select public.admin_review_listing('${L_PENDING}', false, 'مرة ثانية')`), 'BAD_STATUS')
+})
+await test('seller cannot re-activate, but an edit sends it back to review', async () => {
+  const owner = (await db.query(`select user_id from public.listings where id = '${L_PENDING}'`)).rows[0].user_id
+  await expectError(as('authenticated', owner, `update public.listings set status = 'active' where id = '${L_PENDING}'`), 'only admins')
+  await as('authenticated', owner, `update public.listings set title = 'عنوان معدل' where id = '${L_PENDING}'`, [], { keep: true })
+  const r = (await db.query(`select status, reject_reason from public.listings where id = '${L_PENDING}'`)).rows[0]
+  eq(r.status, 'pending', 'status'); eq(r.reject_reason, 'الصور غير واضحة', 'kept reason')
+})
+await test('approve publishes, clears the reason and notifies', async () => {
+  await as('authenticated', ADMIN, `select public.admin_review_listing('${L_PENDING}', true, null)`, [], { keep: true })
+  const r = (await db.query(`select status, reject_reason from public.listings where id = '${L_PENDING}'`)).rows[0]
+  eq(r.status, 'active', 'status'); eq(r.reject_reason, null, 'reason')
+  eq((await db.query(`select count(*) c from public.notifications where type = 'listing_approved'`)).rows[0].c, 1, 'notification')
+  await expectError(as('authenticated', ADMIN, `select public.admin_review_listing('${L_PENDING}', true, null)`), 'BAD_STATUS')
+})
+await test('broadcast validates, records history and is rate-limited', async () => {
+  await expectError(as('authenticated', ADMIN, `select public.admin_broadcast('everyone', 'رسالة تجريبية')`), 'INVALID_AUDIENCE')
+  await expectError(as('authenticated', ADMIN, `select public.admin_broadcast('all', ' قصير ')`), 'INVALID_TEXT')
+  const before = (await db.query(`select count(*) c from public.notifications where type = 'general'`)).rows[0].c
+  const r = await as('authenticated', ADMIN, `select public.admin_broadcast('all', '  صيانة الموقع الليلة  ') res`, [], { keep: true })
+  const n = r.rows[0].res.recipients
+  eq((await db.query(`select count(*) c from public.notifications where type = 'general'`)).rows[0].c, before + n, 'notifications')
+  eq((await db.query(`select body from public.admin_broadcasts`)).rows[0].body, 'صيانة الموقع الليلة', 'trimmed body')
+  eq(await scalar('authenticated', A, 'select count(*) from public.admin_broadcasts'), 0, 'user sees no history')
+  await expectError(as('authenticated', ADMIN, `select public.admin_broadcast('all', 'رسالة ثانية')`), 'TOO_SOON')
 })
 
 console.log(`\n${passed} passed, ${failures.length} failed`)

@@ -244,6 +244,12 @@ export default function UserDashboard() {
                         <span className="flex items-center gap-1"><Icon name="speed" className="text-[16px]" /> {formatKm(listing.km)}</span>
                         <span className="flex items-center gap-1"><Icon name="location_on" className="text-[16px]" /> {listing.city}</span>
                       </div>
+                      {listing.status === 'rejected' && (
+                        <div role="note" data-testid="listing-reject-reason" className="mb-md rounded-lg border border-error/40 bg-error/5 p-sm text-body-sm text-on-surface">
+                          <p className="font-bold text-error">سبب الرفض: <span className="font-normal text-on-surface break-words">{listing.reject_reason || 'لم يُذكر سبب.'}</span></p>
+                          <p className="text-text-muted mt-1">عدّل الإعلان وسيعود للمراجعة تلقائياً.</p>
+                        </div>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-sm pt-md border-t border-border-light">
                       <span className={listing.status === 'sold' ? 'text-tertiary/60 font-body-sm' : 'text-tertiary font-body-sm'}>
