@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { X, Download } from 'lucide-react'
+import { X, Download, Share } from 'lucide-react'
 import logoLight from '../assets/carna-logo-white.svg'
+import { iosNeedsInstall } from '../lib/push'
 
 // P1-13: show from the second visit only, and not again for 30 days after
 // the user closes it. A "visit" is a new browser session (sessionStorage).
@@ -35,11 +36,18 @@ export default function InstallPrompt() {
   const [prompt, setPrompt] = useState<any>(null)
   const [shown,  setShown]  = useState(false)
   const [closed, setClosed] = useState(false)
+  // Safari on iPhone never fires beforeinstallprompt: adding to the Home Screen is manual
+  // (Share, then «إضافة إلى الشاشة الرئيسية»), and only then does iOS allow notifications.
+  const [ios] = useState(iosNeedsInstall)
 
   useEffect(() => {
     // Don't show if already installed
     if (window.matchMedia('(display-mode: standalone)').matches) return
     if (countVisit() < 2 || recentlyDismissed()) return
+    if (ios) {
+      const t = setTimeout(() => setShown(true), 3000)
+      return () => clearTimeout(t)
+    }
 
     const handler = (e: Event) => {
       e.preventDefault()
@@ -48,7 +56,7 @@ export default function InstallPrompt() {
     }
     window.addEventListener('beforeinstallprompt', handler as any)
     return () => window.removeEventListener('beforeinstallprompt', handler as any)
-  }, [])
+  }, [ios])
 
   async function install() {
     if (!prompt) return
@@ -73,7 +81,7 @@ export default function InstallPrompt() {
   if (!shown || closed) return null
 
   return (
-    <div style={{
+    <div role={ios ? 'note' : undefined} data-testid="install-prompt" style={{
       position: 'fixed', bottom: 20, right: 20, left: 20,
       maxWidth: 400, margin: '0 auto',
       background: '#1A1C1C', color: '#fff',
@@ -87,9 +95,15 @@ export default function InstallPrompt() {
       <img src={logoLight} alt="CARNA" style={{ width: 40, height: 40, flexShrink: 0 }}/>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 2 }}>أضف كارنا للشاشة</div>
-        <div style={{ fontSize: 12, color: 'rgba(255,255,255,.7)' }}>وصول سريع من الشاشة الرئيسية</div>
+        {ios ? (
+          <div style={{ fontSize: 12, color: 'rgba(255,255,255,.8)', lineHeight: 1.6 }}>
+            اضغط زر المشاركة <Share size={13} aria-label="المشاركة" style={{ display: 'inline', verticalAlign: '-2px' }}/> ثم «إضافة إلى الشاشة الرئيسية». بعدها تصلك الإشعارات.
+          </div>
+        ) : (
+          <div style={{ fontSize: 12, color: 'rgba(255,255,255,.7)' }}>وصول سريع من الشاشة الرئيسية</div>
+        )}
       </div>
-      <button onClick={install} className="hover:opacity-90" style={{
+      {!ios && <button onClick={install} className="hover:opacity-90" style={{
         background: '#FDB700',
         color: '#000',
         border: 'none',
@@ -105,8 +119,8 @@ export default function InstallPrompt() {
         transition: 'all 0.2s'
       }}>
         <Download size={13}/> تثبيت
-      </button>
-      <button onClick={dismiss} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,.6)', padding: 4, flexShrink: 0, transition: 'color 0.2s' }}>
+      </button>}
+      <button onClick={dismiss} aria-label="إغلاق" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,.6)', padding: 4, flexShrink: 0, transition: 'color 0.2s' }}>
         <X size={16}/>
       </button>
     </div>
