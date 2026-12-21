@@ -25,20 +25,22 @@ export default function UserDashboard() {
   const closePromote = useCallback(() => setPromoting(null), []);
 
   const listingIdsKey = listings.map(l => l.id).join(',');
+  // Keyed by the account id, not the `user` object: a refreshed profile must not reload the page.
+  const userId = user?.id;
   useEffect(() => {
-    if (!user || !listingIdsKey) { setPromos([]); return; }
+    if (!userId || !listingIdsKey) { setPromos([]); return; }
     let alive = true;
-    fetchMyLivePromotions(user.id, listingIdsKey.split(','))
+    fetchMyLivePromotions(userId, listingIdsKey.split(','))
       .then(p => { if (alive) setPromos(p); })
       .catch(err => console.warn('promotions:', err));
     return () => { alive = false; };
-  }, [user, listingIdsKey]);
+  }, [userId, listingIdsKey]);
 
   useEffect(() => {
-    if (!user) return;
-    supabase.from('users').select('wallet_balance').eq('id', user.id).single()
+    if (!userId) return;
+    supabase.from('users').select('wallet_balance').eq('id', userId).single()
       .then(({ data }) => setBalance(data ? Number(data.wallet_balance) || 0 : null));
-  }, [user]);
+  }, [userId]);
 
   const liveUntil = (listingId: string, type: 'urgent' | 'pinned') =>
     promos.filter(p => p.listing_id === listingId && p.type === type)
@@ -70,9 +72,9 @@ export default function UserDashboard() {
   useEffect(() => {
     setOffset(0);
     loadListings(0, true);
-    // Reload only when the user or tab changes; `loadListings` is recreated every render.
+    // Reload only when the account or tab changes; `loadListings` is recreated every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, activeTab]);
+  }, [userId, activeTab]);
 
   const handleLoadMore = () => {
     const newOffset = offset + LIMIT;
