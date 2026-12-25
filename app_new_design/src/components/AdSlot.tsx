@@ -5,6 +5,7 @@ import SponsoredLabel from './SponsoredLabel';
 import { useImpression } from '../lib/adTracking';
 import CarCard from './CarCard';
 import type { CarCardData } from '../lib/listingMapper';
+import { fetchGoldInspectionWorkshop, type InspectionWorkshop } from '../lib/queries/services';
 import { fetchAdPicks, logAdEvent, rememberAdSource, type AdPick, type AdPlacement } from '../lib/queries/promotions';
 
 /** Where «أعلن هنا» leads (P2-07). */
@@ -64,34 +65,58 @@ function Banner({ ad, placement, governorate, compact }: { ad: AdPick; placement
   );
 }
 
+function InspectionWorkshopLink({ workshop: w, onClick }: {
+  workshop: { service_id: string | null; service_name: string | null; service_city: string | null; service_logo: string | null };
+  onClick?: () => void;
+}) {
+  return (
+    <Link
+      to={`/workshop/${w.service_id}`}
+      onClick={onClick}
+      className="flex items-center gap-sm p-sm rounded-lg border border-border-light bg-surface-white hover:border-primary transition-colors"
+    >
+      <span className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden shrink-0">
+        {w.service_logo
+          ? <img src={w.service_logo} alt="" loading="lazy" className="w-full h-full object-cover" />
+          : <Icon name="car_repair" className="text-[24px] text-tertiary" />}
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-body-sm text-body-sm text-tertiary">افحص السيارة في {w.service_city}</span>
+        <span className="block font-label-lg text-label-lg font-bold text-on-surface truncate">{w.service_name}</span>
+      </span>
+      <SponsoredLabel className="shrink-0" />
+    </Link>
+  );
+}
+
 function InspectionAd({ ad, governorate }: { ad: AdPick; governorate?: string | null }) {
   const ref = useImpression(ad.promotion_id, 'inspection_flow', governorate);
   return (
     <div ref={ref}>
-      <Link
-        to={`/workshop/${ad.service_id}`}
+      <InspectionWorkshopLink
+        workshop={ad}
         onClick={() => clickAd(ad.promotion_id, 'inspection_flow', `/workshop/${ad.service_id}`, governorate)}
-        className="flex items-center gap-sm p-sm rounded-lg border border-border-light bg-surface-white hover:border-primary transition-colors"
-      >
-        <span className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden shrink-0">
-          {ad.service_logo
-            ? <img src={ad.service_logo} alt="" loading="lazy" className="w-full h-full object-cover" />
-            : <Icon name="car_repair" className="text-[24px] text-tertiary" />}
-        </span>
-        <span className="flex-1 min-w-0">
-          <span className="block font-body-sm text-body-sm text-tertiary">افحص السيارة في {ad.service_city}</span>
-          <span className="block font-label-lg text-label-lg font-bold text-on-surface truncate">{ad.service_name}</span>
-        </span>
-        <SponsoredLabel className="shrink-0" />
-      </Link>
+      />
     </div>
   );
+}
+
+/** No campaign fits: a gold-plan workshop in the governorate, or nothing (migration 47). */
+function GoldInspection({ governorate, className }: { governorate: string; className: string }) {
+  const [workshop, setWorkshop] = useState<InspectionWorkshop | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setWorkshop(null);
+    void fetchGoldInspectionWorkshop(governorate).then(w => { if (alive) setWorkshop(w); });
+    return () => { alive = false; };
+  }, [governorate]);
+  return workshop ? <div className={className}><InspectionWorkshopLink workshop={workshop} /></div> : null;
 }
 
 /**
  * P2-02: one ad slot. The campaign comes from pick_promotion (migration 31),
  * uniformly random among the eligible ones. Banner slots fall back to «أعلن هنا»;
- * the inspection slot shows nothing when no workshop has bought priority there.
+ * the inspection slot falls back to a gold-plan workshop there, or shows nothing.
  */
 export default function AdSlot({
   placement,
@@ -116,7 +141,8 @@ export default function AdSlot({
   const compact = placement === 'car_detail_targeted';
 
   if (placement === 'inspection_flow') {
-    return ad ? <div className={className}><InspectionAd ad={ad} governorate={governorate} /></div> : null;
+    if (ad) return <div className={className}><InspectionAd ad={ad} governorate={governorate} /></div>;
+    return ad === null && governorate ? <GoldInspection governorate={governorate} className={className} /> : null;
   }
   return (
     <div className={className} aria-label="إعلان">

@@ -9,6 +9,7 @@ import Icon from '../components/Icon';
 import { SkeletonGrid } from '../components/ui/Skeletons';
 import LoadError from '../components/ui/LoadError';
 import { formatNumber } from '../lib/format';
+import { paidFirst } from '../lib/workshopTier';
 import AdSlot from '../components/AdSlot';
 import { BTN_OUTLINE, FIELD, FIELD_LABEL, H1, H2, LEAD, PAGE, TEXT_LINK } from '../components/ui/styles';
 
@@ -33,7 +34,7 @@ export default function WorkshopsDirectoryPage() {
     setLoading(true);
     setError(false);
     fetchServices()
-      .then(data => setServices(data))
+      .then(data => setServices(paidFirst(data)))
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [retry]);
@@ -52,7 +53,7 @@ export default function WorkshopsDirectoryPage() {
     () => services.filter(s => (!city || s.city === city) && (types.size === 0 || types.has(s.category))),
     [services, city, types],
   );
-  const featured = services.filter(s => s.subscription_tier === 'premium' || s.subscription_tier === 'حصري');
+  const featured = services.filter(s => s.paid_tier);
 
   const toggleType = (name: string) => {
     setTypes(prev => {
@@ -172,6 +173,9 @@ export default function WorkshopsDirectoryPage() {
             </p>
             {hasFilters && <button type="button" onClick={clearFilters} className={TEXT_LINK}>مسح الفلاتر</button>}
           </div>
+          {!loading && !error && filtered.some(s => s.paid_tier) && (
+            <p className="text-body-sm text-on-surface-variant mb-sm">الورش «المميزة» مشتركة في باقة مدفوعة وتظهر أولاً، ثم الأعلى تقييماً.</p>
+          )}
           {loading ? (
             <SkeletonGrid workshop className={GRID} />
           ) : error ? (

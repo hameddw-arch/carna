@@ -7,6 +7,7 @@ import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 import Icon from '../components/Icon';
 import Breadcrumb from '../components/Breadcrumb';
 import CarGallery from '../components/listing/CarGallery';
+import FeaturedLabel from '../components/FeaturedLabel';
 import { BTN_OUTLINE, BTN_PRIMARY, CARD, FIELD_LABEL, H1, H2, PAGE, TEXT_LINK } from '../components/ui/styles';
 import NotFound from './NotFound';
 import { isMissingRowError } from '../lib/notFound';
@@ -286,6 +287,7 @@ export default function WorkshopDetailsPage() {
                 ) : (
                   <span>{NEW_WORKSHOP_LABEL}</span>
                 )}
+                {service.paid_tier && <FeaturedLabel />}
                 {service.verified && (
                   <span className="inline-flex items-center gap-1 text-text-primary">
                     <Icon name="verified" className="text-[18px] text-verification-blue dark:text-blue-400" />
