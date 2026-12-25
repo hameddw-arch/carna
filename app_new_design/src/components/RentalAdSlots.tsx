@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import SponsoredLabel from './SponsoredLabel';
+import { H2 } from './ui/styles';
 import RentalCarCard from './rentals/RentalCarCard';
 import type { RentalCar } from '../lib/queries/rentals';
 import { useImpression } from '../lib/adTracking';
@@ -14,7 +15,7 @@ import { fetchFeaturedOffices, logAdEvent, type AdPick } from '../lib/queries/pr
 export function SponsoredRentalCarCard({ promotionId, car, query, governorate }: { promotionId: string; car: RentalCar; query?: string; governorate?: string | null }) {
   const ref = useImpression(promotionId, 'rent_results_native', governorate);
   return (
-    <div ref={ref}>
+    <div ref={ref} className="h-full">
       <RentalCarCard car={car} query={query} sponsored onOpen={() => logAdEvent(promotionId, 'click', 'rent_results_native', governorate)} />
     </div>
   );
@@ -27,21 +28,19 @@ function FeaturedOffice({ ad, placement, governorate }: { ad: AdPick; placement:
       <Link
         to={`/rent/office/${ad.office_slug}`}
         onClick={() => logAdEvent(ad.promotion_id, 'click', placement, governorate)}
-        className="flex items-center gap-sm p-sm rounded-xl border border-border-light bg-surface-white hover:border-accent-yellow transition-colors min-h-16"
+        className="flex items-center gap-sm p-3 md:p-sm rounded-xl border border-border-light bg-surface-white hover:border-outline min-h-16"
       >
         <span className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden shrink-0">
           {ad.office_logo
             ? <img src={ad.office_logo} alt="" loading="lazy" className="w-full h-full object-cover" />
-            : <Icon name="storefront" className="text-[24px] text-tertiary" />}
+            : <Icon name="storefront" className="text-[24px] text-on-surface-variant" />}
         </span>
         <span className="flex-1 min-w-0">
-          <span className="flex items-center gap-xs font-label-lg text-label-lg font-bold truncate">
+          <span className="flex items-center gap-xs text-[16px] leading-6 font-bold text-text-primary">
             <span className="truncate">{ad.office_name}</span>
             {ad.office_verified && <Icon name="verified" className="text-[16px] text-primary shrink-0" label="مكتب موثّق" />}
           </span>
-          <span className="flex items-center gap-0.5 font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">
-            <Icon name="location_on" className="text-[14px]" />{ad.office_governorate}
-          </span>
+          <span className="block text-[14px] leading-6 text-on-surface-variant">{ad.office_governorate}</span>
         </span>
         <SponsoredLabel className="shrink-0" />
       </Link>
@@ -64,7 +63,7 @@ export function FeaturedOffices({ placement, governorate, className = '' }: { pl
   if (!ads.length) return null;
   return (
     <section className={className} aria-label="مكاتب مميزة">
-      <h2 className="font-headline-sm text-headline-sm mb-sm">مكاتب مميزة</h2>
+      <h2 className={`${H2} mb-sm`}>مكاتب مميزة</h2>
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-sm">
         {ads.map(ad => <FeaturedOffice key={ad.promotion_id} ad={ad} placement={placement} governorate={governorate} />)}
       </ul>

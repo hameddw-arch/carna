@@ -1,19 +1,20 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchServices, fetchGovernorates, fetchServiceCategories } from '../lib/queries/index';
-import PlansTable from '../components/plans/PlansTable';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import { localBusinessSchema } from '../lib/schemas';
-import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
+import WorkshopCard from '../components/WorkshopCard';
 import Icon from '../components/Icon';
 import { SkeletonGrid } from '../components/ui/Skeletons';
 import LoadError from '../components/ui/LoadError';
 import { formatNumber } from '../lib/format';
 import AdSlot from '../components/AdSlot';
+import { BTN_OUTLINE, FIELD, FIELD_LABEL, H1, H2, LEAD, PAGE, TEXT_LINK } from '../components/ui/styles';
 
 // P1-04: the directory shows this many rows, then «مشاهدة المزيد» adds the same again.
 const WORKSHOPS_PAGE_SIZE = 12;
+const GRID = 'grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-sm';
 
 export default function WorkshopsDirectoryPage() {
   const sliderRef = useRef<HTMLDivElement>(null);
@@ -63,14 +64,28 @@ export default function WorkshopsDirectoryPage() {
     setShown(WORKSHOPS_PAGE_SIZE);
   };
 
+  const clearFilters = () => { setCity(''); setTypes(new Set()); setShown(WORKSHOPS_PAGE_SIZE); };
+
+  // Right-to-left: the next cards are to the left (negative distance).
   const scrollSlider = (distance: number) => {
     if (sliderRef.current) {
       sliderRef.current.scrollBy({ left: distance, behavior: 'smooth' });
     }
   };
 
+  const hasFilters = !!city || types.size > 0;
+  const ownerLinks = (
+    <div className="border-t border-border-light pt-sm">
+      <p className="text-body-md font-bold text-text-primary">هل أنت صاحب ورشة؟</p>
+      <div className="flex flex-wrap gap-x-md">
+        <Link className={TEXT_LINK} to="/workshop-registration">سجّل ورشتك مجاناً</Link>
+        <Link className={TEXT_LINK} to="/plans">باقات الورشات</Link>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-lg">
+    <div className={PAGE}>
       <SEO
         title="دليل الورشات والخدمات - كارنا"
         description="ابحث عن أفضل الورشات والخدمات للسيارات في سوريا. ميكانيكا، كهرباء، دهان، فحص فني وأكثر. شاهد التقييمات والتخصصات والعناوين والأرقام."
@@ -79,222 +94,120 @@ export default function WorkshopsDirectoryPage() {
         type="website"
         jsonLd={localBusinessSchema()}
       />
-      <Breadcrumb items={[
+      <Breadcrumb className="mb-xs" items={[
         { label: 'الرئيسية', href: '/' },
         { label: 'الورشات والخدمات' }
       ]} />
 
-      <h1 className="font-headline-lg text-headline-lg mb-md">دليل الورشات والخدمات</h1>
+      <h1 className={`${H1} mb-xs`}>دليل الورشات والخدمات</h1>
+      <p className={`${LEAD} mb-md`}>ورشات صيانة وفحص في المحافظات السورية. تواصل مع الورشة مباشرة.</p>
 
       {/* P2-02: workshops_top slot, matched to the chosen governorate */}
-      <AdSlot placement="workshops_top" governorate={city || null} className="mb-xl" />
+      <AdSlot placement="workshops_top" governorate={city || null} className="mb-lg" />
 
-      {/* Subscription Plans Section */}
-      <section className="mb-xl text-center">
-        <h2 className="font-headline-lg text-headline-lg mb-md">اختر باقة التميز لورشتك</h2>
-        <p className="font-body-md text-body-md text-tertiary mb-lg max-w-2xl mx-auto">زد من وصول عملائك واجعل ورشتك تتصدر نتائج البحث في منطقتك بضغطة زر واحدة.</p>
-        <PlansTable audience="workshop" ctaTo="/plans" freeTo="/workshop-registration" />
-      </section>
-
-      {/* Featured Workshops Section */}
-      {(loading || featured.length > 0) && (
-      <section className="mb-xl">
-        <div className="flex justify-between items-center mb-md">
-          <h3 className="font-headline-md text-headline-md">ورشات مميزة (Featured)</h3>
-          <div className="flex gap-xs">
-            <button type="button" aria-label="السابق" className="w-11 h-11 flex items-center justify-center border border-border-light rounded-full hover:bg-surface-container transition-all" onClick={() => scrollSlider(-300)}>
-              <Icon name="arrow_forward" />
-            </button>
-            <button type="button" aria-label="التالي" className="w-11 h-11 flex items-center justify-center border border-border-light rounded-full hover:bg-surface-container transition-all" onClick={() => scrollSlider(300)}>
-              <Icon name="arrow_back" />
-            </button>
+      {/* Paid tiers. Shown only when there are any. */}
+      {featured.length > 0 && (
+        <section className="mb-lg">
+          <div className="flex justify-between items-center gap-sm mb-sm min-h-11">
+            <h2 className={H2}>ورشات مميزة</h2>
+            {featured.length > 1 && (
+              <div className={`flex gap-xs ${featured.length <= 3 ? 'lg:hidden' : ''}`}>
+                <button type="button" aria-label="السابق" className="w-11 h-11 flex items-center justify-center border border-border-light rounded-full hover:border-outline" onClick={() => scrollSlider(300)}>
+                  <Icon name="arrow_forward" />
+                </button>
+                <button type="button" aria-label="التالي" className="w-11 h-11 flex items-center justify-center border border-border-light rounded-full hover:border-outline" onClick={() => scrollSlider(-300)}>
+                  <Icon name="arrow_back" />
+                </button>
+              </div>
+            )}
           </div>
-        </div>
-        
-        <div ref={sliderRef} className="flex gap-md overflow-x-auto scrollbar-hide scroll-smooth pb-md px-1">
-          {loading ? (
-            Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="min-w-[280px] md:min-w-[320px] h-72 bg-surface-white dark:bg-surface border border-border-light rounded-xl animate-pulse" aria-hidden="true" />
-            ))
-          ) : (
-            featured.map(service => {
-              const isInspectionCenter = service.category?.includes('فحص') || (service.specialties && service.specialties.includes('فحص فني'));
-              return (
-              <Link to={`/workshop/${service.id}`} key={service.id} className={`min-w-[280px] md:min-w-[320px] bg-surface-white border ${isInspectionCenter ? 'border-[#2196F3] shadow-[0_0_10px_rgba(33,150,243,0.2)]' : 'border-border-light'} rounded-xl overflow-hidden cursor-pointer active:scale-95 transition-transform block`}>
-                <div className="h-40 bg-surface-container relative">
-                  <img className="w-full h-full object-cover" src={service.image || '/placeholder-car.svg'} alt={service.name} />
-                  <span className="absolute top-sm right-sm bg-accent-yellow text-on-primary-container px-sm py-1 rounded font-label-sm text-label-sm font-bold">مميزة</span>
-                  {isInspectionCenter && (
-                    <span className="absolute top-sm left-sm bg-[#E3F2FD] text-[#1976D2] px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1 border border-[#90CAF9]">
-                      <Icon name="plumbing" className="text-[14px]" />
-                      فحص قبل الشراء
-                    </span>
-                  )}
-                </div>
-                <div className="p-md">
-                  <h4 className="font-headline-sm text-headline-sm mb-xs">{service.name}</h4>
-                  <div className="flex items-center gap-xs text-tertiary mb-base">
-                    <Icon name="location_on" className="text-[18px]" />
-                    <span className="font-body-sm text-body-sm">{service.city || 'غير محدد'}</span>
-                  </div>
-                  {(() => {
-                    const r = workshopRating(service);
-                    return r ? (
-                      <div className="flex items-center gap-xs">
-                        <Icon name="star" className="text-accent-yellow text-[20px]" fill />
-                        <span className="font-label-lg text-label-lg">{r.value}</span>
-                        <span className="text-tertiary font-body-sm text-body-sm">({r.count} تقييم)</span>
-                      </div>
-                    ) : (
-                      <span className="font-body-sm text-body-sm text-tertiary">{NEW_WORKSHOP_LABEL}</span>
-                    );
-                  })()}
-                </div>
-              </Link>
-              );
-            })
-          )}
-        </div>
-      </section>
+          <div ref={sliderRef} className="flex gap-3 md:gap-sm overflow-x-auto scrollbar-hide scroll-smooth">
+            {featured.map(service => (
+              <WorkshopCard key={service.id} workshop={service} className="shrink-0 w-[300px] md:w-[360px] max-w-full" />
+            ))}
+          </div>
+        </section>
       )}
 
-
-      {/* Workshop Directory with Filters */}
-      <section className="grid grid-cols-1 lg:grid-cols-4 gap-lg">
-        {/* Sidebar Filters */}
-        <aside className="lg:col-span-1 space-y-lg">
-          <div className="bg-surface-white border border-border-light p-md rounded-lg">
-            <h4 className="font-headline-sm text-headline-sm mb-md flex items-center gap-xs">
-              <Icon name="filter_list" /> الفلترة
-            </h4>
-            <div className="mb-md">
-              <label htmlFor="workshops-city" className="font-label-lg text-label-lg block mb-sm">المدينة (مدن سوريا)</label>
-              <select
-                id="workshops-city"
-                value={city}
-                onChange={e => { setCity(e.target.value); setShown(WORKSHOPS_PAGE_SIZE); }}
-                className="w-full min-h-11 bg-surface-container-low border-border-light rounded-lg p-sm font-body-sm text-body-sm outline-none focus:border-primary"
-              >
-                <option value="">كل المحافظات</option>
-                {dbGovernorates.map(gov => <option key={gov} value={gov}>{gov}</option>)}
-              </select>
-            </div>
+      <div className="flex flex-col md:flex-row gap-md lg:gap-lg">
+        <aside className="md:w-60 lg:w-72 md:shrink-0 min-w-0">
+          <div className="md:bg-surface-white md:border border-border-light rounded-xl md:p-sm lg:p-md">
+            <label htmlFor="workshops-city" className={FIELD_LABEL}>المحافظة</label>
+            <select
+              id="workshops-city"
+              value={city}
+              onChange={e => { setCity(e.target.value); setShown(WORKSHOPS_PAGE_SIZE); }}
+              className={FIELD}
+            >
+              <option value="">كل المحافظات</option>
+              {dbGovernorates.map(gov => <option key={gov} value={gov}>{gov}</option>)}
+            </select>
             {categories.length > 0 && (
-              <div className="mb-md">
-                <span className="font-label-lg text-label-lg block mb-sm">نوع الورشة</span>
-                <div className="space-y-xs">
+              <fieldset className="mt-sm min-w-0">
+                <legend className={FIELD_LABEL}>نوع الورشة</legend>
+                {/* One scrolling row on phones, a list beside the results from 768px */}
+                <div className="flex md:flex-col gap-xs md:gap-0 overflow-x-auto scrollbar-hide -mx-margin-mobile px-margin-mobile md:mx-0 md:px-0">
                   {categories.map(name => (
-                    <label key={name} className="flex items-center gap-xs min-h-11 cursor-pointer group">
+                    <label key={name} className="shrink-0 flex items-center gap-xs min-h-11 px-sm md:px-0 border md:border-0 border-border-light rounded-lg bg-surface-white cursor-pointer has-[:checked]:border-primary">
                       <input
                         type="checkbox"
                         checked={types.has(name)}
                         onChange={() => toggleType(name)}
-                        className="rounded text-primary focus:ring-primary h-5 w-5 border-border-light"
+                        className="rounded h-5 w-5 border-outline text-[#101010] focus:ring-accent-yellow"
                       />
-                      <span className="font-body-sm text-body-sm group-hover:text-primary transition-colors">{name}</span>
+                      <span className="text-body-sm text-on-surface">{name}</span>
                     </label>
                   ))}
                 </div>
-              </div>
-            )}
-            {(city || types.size > 0) && (
-              <button
-                type="button"
-                onClick={() => { setCity(''); setTypes(new Set()); setShown(WORKSHOPS_PAGE_SIZE); }}
-                className="w-full min-h-11 border border-border-light rounded-lg font-label-lg text-label-lg hover:bg-surface-container transition-all"
-              >
-                مسح الفلاتر
-              </button>
+              </fieldset>
             )}
           </div>
-          <div className="bg-surface-container p-md rounded-lg">
-            <p className="font-body-sm text-body-sm text-tertiary">هل أنت صاحب ورشة؟</p>
-            <Link className="inline-flex items-center min-h-11 text-primary font-bold font-label-lg text-label-lg hover:underline" to="/workshop-registration">سجل ورشتك اليوم مجاناً</Link>
-          </div>
+          <div className="hidden md:block mt-md">{ownerLinks}</div>
         </aside>
 
-        {/* Main List */}
-        <div className="lg:col-span-3">
-          <div className="flex justify-between items-center mb-md">
-            <h3 className="font-headline-sm text-headline-sm">
-              نتائج البحث{!loading && !error && ` (${formatNumber(filtered.length)} ورشة)`}
-            </h3>
+        <section className="flex-1 min-w-0" aria-label="الورشات">
+          <div className="flex justify-between items-center gap-sm min-h-11 mb-xs">
+            <p aria-live="polite" className="text-[16px] leading-6 font-bold text-on-surface tabular-nums">
+              {!loading && !error && `${formatNumber(filtered.length)} ورشة`}
+            </p>
+            {hasFilters && <button type="button" onClick={clearFilters} className={TEXT_LINK}>مسح الفلاتر</button>}
           </div>
           {loading ? (
-            <SkeletonGrid workshop className="grid grid-cols-1 md:grid-cols-2 gap-md" />
+            <SkeletonGrid workshop className={GRID} />
           ) : error ? (
             <LoadError onRetry={() => setRetry(r => r + 1)} />
           ) : filtered.length === 0 ? (
-            <div className="text-center py-xl text-tertiary font-body-md">لم يتم العثور على ورشات.</div>
+            <div className="border border-border-light rounded-xl bg-surface-white p-lg text-center">
+              <h2 className="text-[22px] leading-8 font-bold text-text-primary">لم يتم العثور على ورشات.</h2>
+              {hasFilters ? (
+                <>
+                  <p className="text-body-md text-on-surface-variant mt-xs mb-md">جرّب محافظة أخرى أو نوعاً آخر.</p>
+                  <button type="button" onClick={clearFilters} className={BTN_OUTLINE}>عرض كل الورشات</button>
+                </>
+              ) : (
+                <p className="text-body-md text-on-surface-variant mt-xs">لا توجد ورشات مسجّلة بعد.</p>
+              )}
+            </div>
           ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-            {filtered.slice(0, shown).map(service => {
-                const isInspectionCenter = service.category?.includes('فحص') || (service.specialties && service.specialties.includes('فحص فني'));
-                return (
-                <Link to={`/workshop/${service.id}`} key={service.id} className={`bg-surface-white border ${isInspectionCenter ? 'border-[#2196F3] shadow-[0_0_10px_rgba(33,150,243,0.2)]' : 'border-border-light'} rounded-lg flex overflow-hidden hover:border-primary transition-all group cursor-pointer h-24 block relative`}>
-                  <div className="w-24 h-full bg-surface-container-high shrink-0 float-right relative">
-                    <img className="w-full h-full object-cover" src={service.image || '/placeholder-car.svg'} alt={service.name} />
-                  </div>
-                  <div className="p-md flex-1">
-                    <div className="flex justify-between items-start mb-base">
-                      <div className="flex items-center gap-xs">
-                        <h4 className="font-label-lg text-label-lg font-bold group-hover:text-primary transition-colors">{service.name}</h4>
-                        {isInspectionCenter && (
-                          <span className="bg-[#E3F2FD] text-[#1976D2] px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 border border-[#90CAF9]">
-                            <Icon name="plumbing" className="text-[12px]" />
-                            فحص قبل الشراء
-                          </span>
-                        )}
-                      </div>
-                      {service.verified ? (
-                        <span className="bg-verification-blue/10 text-verification-blue px-xs py-0.5 rounded-full text-[10px] font-bold shrink-0">موثوق</span>
-                      ) : (
-                        <span className="bg-surface-container-highest text-tertiary px-xs py-0.5 rounded-full text-[10px] font-bold shrink-0">نشط</span>
-                      )}
-                    </div>
-                    <div className="flex gap-md mb-xs">
-                      <span className="text-tertiary text-[12px] flex items-center gap-xs"><Icon name="location_on" className="text-[14px]" /> {service.city || 'غير محدد'}</span>
-                      <span className="text-tertiary text-[12px] flex items-center gap-xs"><Icon name="build" className="text-[14px]" /> {service.category || 'صيانة عامة'}</span>
-                    </div>
-                    {(() => {
-                      const r = workshopRating(service);
-                      return r ? (
-                        <div className="flex items-center gap-xs">
-                          <Icon name="star" className="text-accent-yellow text-[16px]" fill />
-                          <span className="font-label-sm text-label-sm">{r.value}</span>
-                          <span className="text-tertiary text-[12px]">({r.count})</span>
-                        </div>
-                      ) : (
-                        <span className="text-tertiary text-[12px]">{NEW_WORKSHOP_LABEL}</span>
-                      );
-                    })()}
-                  </div>
-                </Link>
-                );
-              })}
-          </div>
+            <div className={GRID}>
+              {filtered.slice(0, shown).map(service => <WorkshopCard key={service.id} workshop={service} />)}
+            </div>
           )}
 
-          {!loading && !error && filtered.length > 0 && (
+          {!loading && !error && filtered.length > WORKSHOPS_PAGE_SIZE && (
             <div className="mt-lg flex flex-col items-center gap-sm">
-              <p className="font-label-lg text-label-lg text-tertiary">
+              <p className="text-body-sm text-on-surface-variant tabular-nums">
                 عرض {formatNumber(Math.min(shown, filtered.length))} من أصل {formatNumber(filtered.length)}
               </p>
               {shown < filtered.length && (
-                <button
-                  type="button"
-                  onClick={() => setShown(n => n + WORKSHOPS_PAGE_SIZE)}
-                  className="min-h-11 px-xl border border-primary text-primary rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-primary-container/10 transition-all"
-                >
-                  مشاهدة المزيد
-                </button>
+                <button type="button" onClick={() => setShown(n => n + WORKSHOPS_PAGE_SIZE)} className={BTN_OUTLINE}>عرض المزيد</button>
               )}
             </div>
           )}
-        </div>
-      </section>
+        </section>
 
-
+        <div className="md:hidden">{ownerLinks}</div>
+      </div>
     </div>
   );
 }
