@@ -12,7 +12,7 @@ const FILTERS: { v: OfficeStatus | null; l: string }[] = [
   { v: 'pending', l: 'بانتظار المراجعة' }, { v: 'approved', l: 'مقبولة' }, { v: 'suspended', l: 'موقوفة' }, { v: null, l: 'الكل' },
 ];
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ar-SY', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ar-SY-u-nu-latn', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', year: 'numeric' });
 
 /** P3-02: review rental offices. Every change goes through an admin-only RPC (migration 38). */
 export function RentalOfficesTabContent({ onAddLog }: {

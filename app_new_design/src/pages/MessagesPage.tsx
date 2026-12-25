@@ -5,6 +5,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { fetchUserChats, fetchChatMessages, sendMessage, markChatAsRead, chatErrorMessage, MESSAGE_MAX_LENGTH } from '../lib/queries/index';
 import Icon from '../components/Icon';
+import PageLoading from '../components/ui/PageLoading';
+import LoadError from '../components/ui/LoadError';
+import { H1, H2 } from '../components/ui/styles';
 
 export default function MessagesPage() {
   const { user } = useAuth();
@@ -17,6 +20,8 @@ export default function MessagesPage() {
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [loadingChats, setLoadingChats] = useState(true);
+  const [chatsError, setChatsError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -49,8 +54,10 @@ export default function MessagesPage() {
       try {
         const data = await fetchUserChats(user.id);
         setChats(data);
+        setChatsError(false);
       } catch (err) {
         console.error('Error fetching chats:', err);
+        setChatsError(true);
       } finally {
         setLoadingChats(false);
       }
@@ -68,7 +75,7 @@ export default function MessagesPage() {
     return () => {
       supabase.removeChannel(subscription);
     };
-  }, [user]);
+  }, [user, attempt]);
 
   // Load Messages for Active Chat
   useEffect(() => {
@@ -160,21 +167,21 @@ export default function MessagesPage() {
   };
 
   const formatTime = (isoString: string) => {
-    return new Date(isoString).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    return new Date(isoString).toLocaleTimeString('ar-SY-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
   };
 
   return (
     <DashboardLayout>
       {/* Main Content: Messages Interface */}
-      <main className="flex-grow flex flex-row overflow-hidden h-[calc(100vh-70px)] md:h-screen w-full bg-surface-container-lowest">
+      <main className="flex-grow flex flex-row overflow-hidden h-[calc(100dvh-125px)] md:h-[calc(100dvh-64px)] min-h-[420px] w-full bg-surface-container-lowest">
         
         {/* Conversation List (Sidebar) */}
-        <section className={`w-full md:w-1/3 md:min-w-[340px] md:max-w-[400px] border-l border-border-light bg-surface-white flex flex-col h-full shadow-sm z-10 ${activeChat ? 'hidden md:flex' : 'flex'}`}>
-          <div className="p-lg border-b border-border-light shrink-0">
-            <h2 className="font-headline-md text-headline-md font-black mb-md text-on-surface">الرسائل</h2>
+        <section className={`w-full md:w-1/3 md:min-w-[340px] md:max-w-[400px] border-l border-border-light bg-surface-white flex-col h-full ${activeChat ? 'hidden md:flex' : 'flex'}`}>
+          <div className="p-md border-b border-border-light shrink-0">
+            <h1 className={`${H1} mb-sm`}>الرسائل</h1>
             <div className="relative group">
               <input 
-                className="w-full bg-surface-container-low border border-transparent rounded-xl py-3 px-12 text-body-md transition-all duration-300 focus:bg-surface-white focus:border-accent-yellow focus:ring-4 focus:ring-accent-yellow/10 outline-none" 
+                className="w-full min-h-12 bg-surface-white border border-border-light rounded-lg px-12 text-body-md focus:border-accent-yellow focus:ring-accent-yellow" 
                 placeholder="البحث في المحادثات..." 
                 type="search" 
                 aria-label="البحث في المحادثات"
@@ -187,31 +194,33 @@ export default function MessagesPage() {
           
           <div className="flex-grow overflow-y-auto message-scrollbar">
             {loadingChats ? (
-              <div className="flex justify-center p-xl"><Icon name="progress_activity" className="animate-spin text-primary text-4xl" /></div>
+              <PageLoading className="py-xl" label="جاري تحميل المحادثات" />
+            ) : chatsError && chats.length === 0 ? (
+              <div className="p-md"><LoadError onRetry={() => { setLoadingChats(true); setAttempt(n => n + 1); }} /></div>
             ) : chats.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-xl text-center h-full opacity-80">
-                <div className="w-24 h-24 bg-primary-container/30 rounded-full flex items-center justify-center mb-md">
-                  <Icon name="forum" className="text-5xl text-primary" fill />
-                </div>
-                <h3 className="font-bold text-headline-sm text-on-surface mb-xs">لا توجد رسائل بعد</h3>
-                <p className="text-body-md text-tertiary max-w-[250px]">تواصل مع البائعين أو استقبل استفسارات حول إعلاناتك هنا.</p>
+              <div className="flex flex-col items-center justify-center p-lg text-center h-full">
+                <Icon name="forum" className="text-[40px] text-on-surface-variant mb-sm" />
+                <h2 className={`${H2} mb-xs`}>لا توجد رسائل بعد</h2>
+                <p className="text-body-md text-tertiary max-w-[250px]">تظهر هنا محادثاتك مع البائعين ومن يسأل عن إعلاناتك.</p>
               </div>
             ) : visibleChats.length === 0 ? (
               <p className="p-xl text-center text-body-md text-tertiary">لا توجد محادثات مطابقة.</p>
             ) : (
               visibleChats.map(chat => (
-                <div 
+                <button
+                  type="button"
                   key={chat.id}
-                  className={`p-md border-b border-border-light cursor-pointer transition-all duration-200 ${
+                  aria-current={activeChat?.id === chat.id ? 'true' : undefined}
+                  className={`block w-full text-start p-md border-b border-border-light ${
                     activeChat?.id === chat.id 
-                      ? 'bg-primary-container/10 border-r-4 border-r-accent-yellow shadow-inner' 
+                      ? 'bg-primary-container/10 border-r-4 border-r-accent-yellow' 
                       : 'hover:bg-surface-container-low border-r-4 border-r-transparent'
                   }`}
                   onClick={() => setActiveChat(chat)}
                 >
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex items-center gap-sm">
-                      <div className="w-14 h-14 rounded-full bg-surface-container-high overflow-hidden shrink-0 flex items-center justify-center text-primary font-bold shadow-sm border border-border-light">
+                      <div className="w-12 h-12 rounded-full bg-surface-container-high overflow-hidden shrink-0 flex items-center justify-center text-primary font-bold border border-border-light">
                         {chat.other_user?.avatar_url ? (
                            <img alt="Avatar" className="w-full h-full object-cover" src={chat.other_user.avatar_url} />
                         ) : (
@@ -220,16 +229,16 @@ export default function MessagesPage() {
                       </div>
                       <div>
                         <h4 className="font-bold text-label-lg text-on-surface">{chat.other_user?.name || 'مستخدم'}</h4>
-                        <div className="flex items-center gap-xs mt-1 bg-surface-container-low px-2 py-1 rounded text-xs w-fit">
+                        <div className="flex items-center gap-xs mt-1 text-[13px]">
                           <Icon name="directions_car" className="text-[14px] text-tertiary" />
-                          <span className="text-tertiary truncate max-w-[120px] font-medium">{chat.listing_title}</span>
+                          <span className="text-tertiary truncate max-w-[160px] font-medium">{chat.listing_title}</span>
                         </div>
                       </div>
                     </div>
                     <div className="text-left shrink-0 flex flex-col items-end">
-                      <span className="text-[11px] text-tertiary font-medium">{chat.latest_message ? formatTime(chat.latest_message.created_at) : ''}</span>
+                      <span className="text-[13px] text-tertiary">{chat.latest_message ? formatTime(chat.latest_message.created_at) : ''}</span>
                       {chat.unread_count > 0 && (
-                        <div className="w-6 h-6 bg-error text-white rounded-full flex items-center justify-center text-[11px] font-bold mt-2 shadow-sm animate-pulse-soft">
+                        <div className="w-6 h-6 bg-error text-white rounded-full flex items-center justify-center text-[13px] font-bold mt-2">
                           {chat.unread_count}
                         </div>
                       )}
@@ -238,7 +247,7 @@ export default function MessagesPage() {
                   <p className={`text-body-sm truncate mt-2 pl-4 ${chat.unread_count > 0 ? 'text-on-surface font-bold' : 'text-tertiary'}`}>
                     {chat.latest_message ? chat.latest_message.content : 'بدأت المحادثة'}
                   </p>
-                </div>
+                </button>
               ))
             )}
           </div>
@@ -246,26 +255,19 @@ export default function MessagesPage() {
 
         {/* Chat Window */}
         <section className={`flex-grow flex-col h-full bg-surface-container-lowest relative ${!activeChat ? 'hidden md:flex items-center justify-center' : 'flex'}`}>
-          {/* Subtle background pattern */}
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
-          
           {!activeChat ? (
-            <div className="text-center relative z-10 flex flex-col items-center opacity-70">
-               <div className="w-32 h-32 bg-surface-container-low rounded-full flex items-center justify-center mb-lg shadow-sm">
-                 <Icon name="chat_bubble" className="text-7xl text-tertiary" />
-               </div>
-               <h3 className="font-bold text-display-sm text-tertiary">اختر محادثة للبدء</h3>
-               <p className="text-body-lg text-tertiary/70 mt-2">اختر إحدى المحادثات من القائمة الجانبية لعرض الرسائل</p>
+            <div className="text-center p-lg">
+               <p className="text-body-lg text-on-surface-variant">اختر محادثة من القائمة لعرض رسائلها.</p>
             </div>
           ) : (
             <>
               {/* Chat Header */}
-              <header className="p-md bg-surface-white border-b border-border-light flex justify-between items-center z-10 shrink-0 shadow-sm">
-                <div className="flex items-center gap-md">
-                  <button className="md:hidden p-2 text-tertiary hover:bg-surface-container-low rounded-full transition-colors" aria-label="رجوع إلى المحادثات" onClick={() => setActiveChat(null)}>
+              <header className="px-md py-sm bg-surface-white border-b border-border-light flex justify-between items-center shrink-0">
+                <div className="flex items-center gap-sm">
+                  <button className="md:hidden w-11 h-11 -ms-2 flex items-center justify-center text-on-surface rounded-lg" aria-label="رجوع إلى المحادثات" onClick={() => setActiveChat(null)}>
                     <Icon name="arrow_forward" />
                   </button>
-                  <div className="w-12 h-12 rounded-full bg-surface-container-high overflow-hidden shrink-0 flex items-center justify-center text-primary font-bold shadow-sm border border-border-light">
+                  <div className="w-12 h-12 rounded-full bg-surface-container-high overflow-hidden shrink-0 flex items-center justify-center text-primary font-bold border border-border-light">
                      {activeChat.other_user?.avatar_url ? (
                         <img alt="Avatar" className="w-full h-full object-cover" src={activeChat.other_user.avatar_url} />
                      ) : (
@@ -273,15 +275,15 @@ export default function MessagesPage() {
                      )}
                   </div>
                   <div>
-                    <h3 className="font-bold text-label-xl text-on-surface">{activeChat.other_user?.name || 'مستخدم'}</h3>
+                    <h2 className="font-bold text-body-lg text-on-surface">{activeChat.other_user?.name || 'مستخدم'}</h2>
                     <div className="flex items-center gap-1 mt-0.5">
-                      <span className="text-[12px] text-tertiary">{activeChat.is_seller ? 'مهتم بإعلانك:' : 'بخصوص:'}</span>
+                      <span className="text-[13px] text-tertiary">{activeChat.is_seller ? 'مهتم بإعلانك:' : 'بخصوص:'}</span>
                       {activeChat.listing_available ? (
-                        <Link to={`/car/${activeChat.listing_id}`} className="text-[12px] font-bold text-primary truncate max-w-[180px] hover:underline">
+                        <Link to={`/car/${activeChat.listing_id}`} className="text-[13px] font-bold text-primary truncate max-w-[180px] hover:underline">
                           {activeChat.listing_title}
                         </Link>
                       ) : (
-                        <span className="text-[12px] font-bold text-tertiary truncate max-w-[180px]">{activeChat.listing_title}</span>
+                        <span className="text-[13px] font-bold text-tertiary truncate max-w-[180px]">{activeChat.listing_title}</span>
                       )}
                     </div>
                   </div>
@@ -289,9 +291,9 @@ export default function MessagesPage() {
               </header>
 
               {/* Disclaimer Banner */}
-              <div className="bg-primary-container/20 border-b border-primary/10 px-md py-sm flex items-center justify-center gap-xs shrink-0 z-10 backdrop-blur-sm">
+              <div className="bg-primary-container/20 border-b border-primary/10 px-md py-sm flex items-center justify-center gap-xs shrink-0">
                 <Icon name="security" className="text-primary text-[16px]" />
-                <p className="text-[13px] font-medium text-on-surface text-center">تنبيه: كارنا منصة عرض فقط، تأكد من فحص السيارة بنفسك قبل الدفع.</p>
+                <p className="text-[13px] leading-5 text-on-surface">افحص السيارة بنفسك قبل الدفع. كارنا لا تشارك في عملية البيع.</p>
               </div>
 
               {/* Messages Area */}
@@ -319,15 +321,15 @@ export default function MessagesPage() {
                           </div>
                         )}
                         <div className={`flex flex-col ${isSent ? 'items-end' : 'items-start'}`}>
-                          <div className={`p-3.5 rounded-2xl shadow-sm relative ${
+                          <div className={`px-3.5 py-2.5 rounded-xl ${
                             isSent 
                               ? 'bg-primary-container text-on-primary-container rounded-br-sm' 
                               : 'bg-surface-white border border-border-light text-on-surface rounded-bl-sm'
                           }`}>
                             <p className="text-body-md whitespace-pre-wrap break-words leading-relaxed">{msg.content}</p>
                           </div>
-                          <div className="flex items-center gap-1 mt-1.5 px-1 opacity-70">
-                            <span className="text-[11px] font-medium">{formatTime(msg.created_at)}</span>
+                          <div className="flex items-center gap-1 mt-1 px-1 text-on-surface-variant">
+                            <span className="text-[13px]">{formatTime(msg.created_at)}</span>
                             {isSent && (
                               <Icon name={msg.is_read ? 'done_all' : 'check'} className={`text-[14px] ${msg.is_read ? 'text-verification-blue' : ''}`} />
                             )}
@@ -341,12 +343,12 @@ export default function MessagesPage() {
               </div>
 
               {/* Message Input */}
-              <footer className="p-4 bg-surface-white border-t border-border-light shrink-0 z-10 shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
+              <footer className="p-sm md:p-md bg-surface-white border-t border-border-light shrink-0">
                 {sendError && (
                   <p role="alert" className="max-w-4xl mx-auto mb-sm text-body-sm text-error">{sendError}</p>
                 )}
                 <div className="flex items-end gap-3 max-w-4xl mx-auto">
-                  <div className="flex-grow relative bg-surface-container-low rounded-2xl border border-border-light focus-within:border-accent-yellow focus-within:ring-2 focus-within:ring-accent-yellow/20 transition-all">
+                  <div className="flex-grow relative bg-surface-white rounded-lg border border-border-light focus-within:border-accent-yellow focus-within:ring-1 focus-within:ring-accent-yellow">
                     <textarea 
                       className="w-full bg-transparent border-none py-3.5 px-4 text-body-md resize-none outline-none overflow-y-auto max-h-[120px] message-scrollbar" 
                       placeholder="اكتب رسالتك هنا..." 
@@ -363,7 +365,7 @@ export default function MessagesPage() {
                     onClick={handleSendMessage} 
                     aria-label="إرسال"
                     disabled={!newMessage.trim()}
-                    className="w-12 h-12 flex items-center justify-center bg-accent-yellow text-black rounded-full font-bold transition-all hover:scale-105 active:scale-95 shadow-md shrink-0 disabled:opacity-50 disabled:hover:scale-100 disabled:shadow-none"
+                    className="w-12 h-12 flex items-center justify-center bg-primary-container text-on-primary-container rounded-lg shrink-0 hover:opacity-90 disabled:opacity-50"
                   >
                     <Icon name="send" className="transform rtl:-scale-x-100" fill />
                   </button>

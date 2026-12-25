@@ -61,7 +61,7 @@ export function WorkshopsTabContent({
                 <tr key={ws.id} data-testid="admin-workshop" className="hover:bg-surface-container-lowest transition-colors align-top">
                   <td className="p-md font-bold">{ws.name}</td>
                   <td className="p-md">{ws.users?.name ?? '—'}</td>
-                  <td className="p-md text-tertiary">{ws.created_at ? new Date(ws.created_at).toLocaleDateString('ar-EG') : '—'}</td>
+                  <td className="p-md text-tertiary">{ws.created_at ? new Date(ws.created_at).toLocaleDateString('ar-SY-u-nu-latn') : '—'}</td>
                   <td className="p-md text-center">
                     <span className={`px-2 py-1 rounded text-[10px] font-bold text-white ${(STATUS[ws.status] ?? STATUS.inactive).color}`}>
                       {(STATUS[ws.status] ?? STATUS.inactive).label}

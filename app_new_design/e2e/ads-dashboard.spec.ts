@@ -70,7 +70,7 @@ test('advertiser sees campaigns with stats and renews one', async ({ browser }) 
       const impressions = (rows ?? []).reduce((a, r) => a + Number(r.impressions), 0)
       const bCard = page.getByTestId('campaign-card').filter({ hasText: banner.headline_ar! })
       await bCard.scrollIntoViewIfNeeded()
-      await expect(bCard.getByTestId('campaign-stats')).toContainText(impressions.toLocaleString('ar-EG'))
+      await expect(bCard.getByTestId('campaign-stats')).toContainText(impressions.toLocaleString('ar-SY-u-nu-latn'))
       await expect(bCard.getByRole('img')).toBeVisible()
       await page.screenshot({ path: 'test-results/ads-dashboard-banner-375.png' })
     }

@@ -89,7 +89,7 @@ export function StaticPagesTabContent({ onAddLog }: { onAddLog: (action: string,
       </div>
 
       <p className="text-body-sm text-text-muted" data-testid="page-source">
-        {stored ? `آخر حفظ: ${new Date(stored).toLocaleString('ar-SY', { timeZone: 'Asia/Damascus' })}` : 'يُعرض النص الأصلي المكتوب في الموقع؛ لم يُعدَّل من اللوحة بعد.'}
+        {stored ? `آخر حفظ: ${new Date(stored).toLocaleString('ar-SY-u-nu-latn', { timeZone: 'Asia/Damascus' })}` : 'يُعرض النص الأصلي المكتوب في الموقع؛ لم يُعدَّل من اللوحة بعد.'}
       </p>
 
       {!sections ? <p className="text-text-muted">جارٍ التحميل…</p> : (

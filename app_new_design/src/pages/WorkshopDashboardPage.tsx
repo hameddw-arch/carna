@@ -3,15 +3,20 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserService, updateService, uploadServiceImage, deleteServiceImage, fetchServiceReviews, replyToReview, fetchGovernorates, fetchServiceCategories, fetchServiceMaxImages, workshopErrorMessage } from '../lib/queries/index';
 import logoDark from '../assets/carna-logo.svg';
+import logoLight from '../assets/carna-logo-white.svg';
 import OpeningHoursPicker from '../components/OpeningHoursPicker';
 import NotificationBell from '../components/NotificationBell';
 import Icon from '../components/Icon';
+import PageLoading from '../components/ui/PageLoading';
+import LoadError from '../components/ui/LoadError';
 
 export default function WorkshopDashboardPage() {
   const { user, loading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
   const [service, setService] = useState<any>(null);
   const [serviceLoaded, setServiceLoaded] = useState(false);
+  const [serviceError, setServiceError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [governorates, setGovernorates] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
@@ -68,10 +73,10 @@ export default function WorkshopDashboardPage() {
             fetchServiceReviews(data.id).then(setReviews).catch(console.error);
           }
         })
-        .catch(console.error)
+        .catch(err => { console.error(err); setServiceError(true); })
         .finally(() => setServiceLoaded(true));
     }
-  }, [user]);
+  }, [user, attempt]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -196,9 +201,10 @@ export default function WorkshopDashboardPage() {
     }
   };
 
-  if (authLoading) return <div className="p-xl text-center">جاري التحميل...</div>;
+  if (authLoading) return <PageLoading />;
   if (!user) return <div className="p-xl text-center">الرجاء تسجيل الدخول</div>;
-  if (!serviceLoaded) return <div className="p-xl text-center">جاري التحميل...</div>;
+  if (!serviceLoaded) return <PageLoading />;
+  if (serviceError) return <div className="p-md max-w-xl mx-auto"><LoadError onRetry={() => { setServiceError(false); setServiceLoaded(false); setAttempt(n => n + 1); }} /></div>;
   if (!service) {
     return (
       <div className="bg-background min-h-screen flex items-center justify-center p-xl rtl">
@@ -252,7 +258,8 @@ export default function WorkshopDashboardPage() {
               <Link className="text-on-surface-variant font-medium hover:text-primary transition-colors active:scale-95" to="/dashboard">لوحة حسابي</Link>
             </div>
             <Link to="/" className="h-10 flex items-center gap-2">
-              <img src={logoDark} alt="CARNA" className="h-8 w-auto" />
+              <img src={logoDark} alt="CARNA" className="h-8 w-auto dark:hidden" />
+              <img src={logoLight} alt="CARNA" className="h-8 w-auto hidden dark:block" />
             </Link>
           </div>
         </div>
@@ -354,9 +361,9 @@ export default function WorkshopDashboardPage() {
             <div className="lg:col-span-2 space-y-lg">
               {/* Edit Workshop Details */}
               <section className="bg-surface-white border border-border-light p-lg rounded-xl">
-                <div className="flex justify-between items-center mb-md">
+                <div className="flex flex-wrap gap-sm justify-between items-center mb-md">
                   <h2 className="font-headline-sm text-headline-sm">بيانات الورشة</h2>
-                  <button onClick={handleSave} disabled={isSaving} className="text-primary font-bold font-label-lg text-label-lg hover:underline transition-all active:scale-95 disabled:opacity-50">
+                  <button onClick={handleSave} disabled={isSaving} className="min-h-11 px-md rounded-lg bg-primary-container text-on-primary-container font-bold text-label-lg disabled:opacity-60">
                     {isSaving ? 'جاري الحفظ...' : 'حفظ التغييرات'}
                   </button>
                 </div>
@@ -382,15 +389,15 @@ export default function WorkshopDashboardPage() {
                     <label className="block font-label-lg text-label-lg mb-xs">التخصصات</label>
                     <div className="flex flex-wrap gap-xs mb-sm">
                       {specialties.map(spec => (
-                        <span key={spec} className="bg-primary-container text-on-primary-container px-sm py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1 hover:opacity-80 transition-opacity">
+                        <span key={spec} className="border border-border-light text-on-surface ps-sm rounded-lg text-body-md inline-flex items-center">
                           {spec} 
-                          <button type="button" onClick={() => removeSpecialty(spec)} aria-label={`إزالة ${spec}`} className="leading-none"><Icon name="close" className="text-[14px]" /></button>
+                          <button type="button" onClick={() => removeSpecialty(spec)} aria-label={`إزالة ${spec}`} className="w-11 h-11 flex items-center justify-center"><Icon name="close" className="text-[18px]" /></button>
                         </span>
                       ))}
                     </div>
                     <div className="flex gap-2">
-                      <input type="text" value={newSpecialty} onChange={(e) => setNewSpecialty(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addSpecialty()} placeholder="إضافة تخصص جديد..." className="bg-surface-container-low border border-border-light rounded-lg px-md py-1 font-body-sm text-body-sm focus:ring-1 focus:ring-primary outline-none" />
-                      <button onClick={addSpecialty} className="bg-surface-container text-tertiary border border-border-light px-sm py-1 rounded-full font-label-sm text-label-sm cursor-pointer hover:bg-surface-container-high active:scale-95 transition-all">إضافة</button>
+                      <input type="text" value={newSpecialty} onChange={(e) => setNewSpecialty(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addSpecialty()} placeholder="إضافة تخصص جديد..." aria-label="تخصص جديد" className="min-w-0 flex-1 min-h-11 bg-surface-container-low border border-border-light rounded-lg px-md text-body-md" />
+                      <button onClick={addSpecialty} className="min-h-11 px-md rounded-lg border border-primary text-primary font-bold text-label-lg hover:bg-primary-container/10">إضافة</button>
                     </div>
                   </div>
 
@@ -432,7 +439,7 @@ export default function WorkshopDashboardPage() {
               <section className="bg-surface-white border border-border-light p-lg rounded-xl">
                 <div className="flex justify-between items-center mb-md">
                   <h2 className="font-headline-sm text-headline-sm">آخر التقييمات</h2>
-                  <button type="button" onClick={() => setActiveTab('reviews')} className="text-on-surface-variant font-label-lg text-label-lg hover:text-primary transition-colors">مشاهدة الكل</button>
+                  <button type="button" onClick={() => setActiveTab('reviews')} className="min-h-11 px-xs text-on-surface text-label-lg underline underline-offset-4 decoration-outline">مشاهدة الكل</button>
                 </div>
                 <div className="space-y-md">
                   {reviews.length === 0 ? (
@@ -552,7 +559,7 @@ export default function WorkshopDashboardPage() {
                       selectClassName="bg-surface-container-low border border-border-light rounded-lg px-sm py-1 font-body-md text-body-md focus:ring-1 focus:ring-primary outline-none"
                     />
                   </div>
-                  <button onClick={handleSave} disabled={isSaving} className="self-start text-primary font-bold font-label-lg text-label-lg hover:underline disabled:opacity-50">
+                  <button onClick={handleSave} disabled={isSaving} className="self-start min-h-11 px-md rounded-lg bg-primary-container text-on-primary-container font-bold text-label-lg disabled:opacity-60">
                     {isSaving ? 'جاري الحفظ...' : 'حفظ التغييرات'}
                   </button>
                 </div>

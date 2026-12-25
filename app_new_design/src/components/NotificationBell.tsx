@@ -126,7 +126,7 @@ export default function NotificationBell({ buttonClassName = DEFAULT_BUTTON }: {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="text-on-surface" style={{ fontSize: 13, lineHeight: 1.5 }}>{n.payload?.text ?? 'إشعار'}</div>
                   <div className="text-text-muted" style={{ fontSize: 11, marginTop: 2 }}>
-                    {new Date(n.created_at).toLocaleDateString('ar-SY')}
+                    {new Date(n.created_at).toLocaleDateString('ar-SY-u-nu-latn')}
                   </div>
                 </div>
                 {!n.read_at && <span className="bg-primary-container" style={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, marginTop: 5 }}/>}

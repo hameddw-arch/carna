@@ -24,7 +24,7 @@ export default function Footer() {
     <footer className="bg-on-background dark:bg-on-tertiary-fixed">
       <div className="flex flex-col items-center justify-center w-full pt-xl pb-24 md:pb-xl px-margin-mobile md:px-margin-desktop text-center space-y-md">
         <img alt="CARNA" className="h-12 mb-sm" src={logoLight} />
-        <nav className="flex gap-lg flex-wrap justify-center mb-md">
+        <nav className="flex gap-x-lg gap-y-xs flex-wrap justify-center mb-md">
           <Link className="inline-flex items-center min-h-11 text-white opacity-80 font-label-lg text-label-lg hover:text-accent-yellow transition-colors duration-200" to="/terms">شروط الاستخدام</Link>
           <Link className="inline-flex items-center min-h-11 text-white opacity-80 font-label-lg text-label-lg hover:text-accent-yellow transition-colors duration-200" to="/contact">اتصل بنا</Link>
           <Link className="inline-flex items-center min-h-11 text-white opacity-80 font-label-lg text-label-lg hover:text-accent-yellow transition-colors duration-200" to="/advertise">أعلن معنا</Link>

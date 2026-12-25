@@ -9,9 +9,10 @@ import HomePage from './pages/HomePage';
 import InstallPrompt from './components/InstallPrompt';
 import PushNotifier from './components/PushNotifier';
 import AdminRoute from './components/AdminRoute';
+import PageLoading from './components/ui/PageLoading';
 import './App.css';
 
-const LoadingPage = () => <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
+const LoadingPage = () => <PageLoading className="min-h-screen" />;
 
 // P1-16: every page except HomePage loads on demand.
 const BrowseCarsPage = lazy(() => import('./pages/BrowseCarsPage'));
@@ -52,7 +53,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
+  if (loading) return <LoadingPage />;
   if (!user) return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   // Every account needs a contact phone; Google and email sign-ups start without one.
   if (!user.phone) {

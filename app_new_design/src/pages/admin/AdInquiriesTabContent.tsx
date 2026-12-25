@@ -19,7 +19,7 @@ const FILTERS: { v: AdInquiryStatus | null; l: string }[] = [
   { v: 'new', l: 'جديدة' }, { v: 'contacted', l: 'تم التواصل' }, { v: null, l: 'الكل' },
 ];
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleString('ar-SY', {
+const fmtDate = (iso: string) => new Date(iso).toLocaleString('ar-SY-u-nu-latn', {
   timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
 });
 

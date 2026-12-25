@@ -245,7 +245,7 @@ export default function HomePage() {
             <Link to="/inspection" className={TILE}>
               <Icon name="fact_check" className="text-[24px] text-on-surface mt-0.5 sm:mt-0 sm:mb-sm row-span-2 sm:row-span-1" />
               <h3 className="text-[18px] leading-7 font-bold text-text-primary group-hover:underline underline-offset-4">فحص قبل الشراء</h3>
-              <p className="text-[14px] leading-6 text-on-surface-variant">اطلب فحص السيارة في ورشة معتمدة قبل أن تدفع.</p>
+              <p className="text-[14px] leading-6 text-on-surface-variant">اطلب فحص السيارة في ورشة تختارها قبل أن تدفع.</p>
             </Link>
             <Link to="/post-ad" className={TILE}>
               <Icon name="sell" className="text-[24px] text-on-surface mt-0.5 sm:mt-0 sm:mb-sm row-span-2 sm:row-span-1" />

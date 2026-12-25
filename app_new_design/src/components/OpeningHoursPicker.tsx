@@ -38,7 +38,7 @@ export default function OpeningHoursPicker({ value, onChange, selectClassName = 
             type="button"
             onClick={() => toggleDay(i)}
             aria-pressed={hours.days[i]}
-            className={`px-sm py-1 rounded-full border text-sm font-bold transition-colors ${
+            className={`px-sm min-h-11 rounded-lg border text-sm font-bold transition-colors ${
               hours.days[i]
                 ? 'bg-accent-yellow border-accent-yellow text-black'
                 : 'bg-transparent border-border-light text-on-surface-variant hover:border-accent-yellow'
@@ -56,7 +56,7 @@ export default function OpeningHoursPicker({ value, onChange, selectClassName = 
             value={hours.from}
             disabled={hours.allDay}
             onChange={e => update({ ...hours, from: Number(e.target.value) })}
-            className={`${selectClassName} disabled:opacity-50`}
+            className={`min-h-11 ${selectClassName} disabled:opacity-50`}
           >
             {TIMES.map(t => <option key={t} value={t}>{timeLabel(t)}</option>)}
           </select>
@@ -67,12 +67,12 @@ export default function OpeningHoursPicker({ value, onChange, selectClassName = 
             value={hours.to}
             disabled={hours.allDay}
             onChange={e => update({ ...hours, to: Number(e.target.value) })}
-            className={`${selectClassName} disabled:opacity-50`}
+            className={`min-h-11 ${selectClassName} disabled:opacity-50`}
           >
             {TIMES.map(t => <option key={t} value={t}>{timeLabel(t)}</option>)}
           </select>
         </label>
-        <label className="flex items-center gap-xs text-sm cursor-pointer">
+        <label className="flex items-center gap-xs min-h-11 text-sm cursor-pointer">
           <input
             type="checkbox"
             checked={hours.allDay}

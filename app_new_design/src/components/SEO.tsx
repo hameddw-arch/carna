@@ -12,7 +12,7 @@ interface SEOProps {
 const SITE = 'كارنا — CARNA'
 const BASE_URL = 'https://carna.online'
 const DEFAULT_IMG = `${BASE_URL}/og-default.jpg`
-const DEFAULT_DESC = 'سيارتك الجاية — هون. آلاف الإعلانات من كل سوريا. ابحث، قارن، واشتري بثقة.'
+const DEFAULT_DESC = 'كارنا: بيع السيارات وشراؤها وتأجيرها في سوريا، مع دليل للورش وطلب فحص قبل الشراء.'
 
 export default function SEO({ title, description, image, url, type = 'website', jsonLd }: SEOProps) {
   const fullTitle = title ? `${title} | ${SITE}` : SITE

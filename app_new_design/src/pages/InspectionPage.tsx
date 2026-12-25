@@ -13,10 +13,10 @@ const STEPS = [
 export default function InspectionPage() {
   return (
     <div className="text-on-surface">
-      <SEO title="فحص السيارة قبل الشراء" description="اطلب فحص أي سيارة في ورشة معتمدة قبل الشراء عبر دليل ورشات كارنا." url="/inspection" />
+      <SEO title="فحص السيارة قبل الشراء" description="اطلب فحص أي سيارة في ورشة تختارها قبل الشراء عبر دليل ورشات كارنا." url="/inspection" />
       <div className="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop py-lg">
         <h1 className={`${H1} mb-xs`}>فحص السيارة قبل الشراء</h1>
-        <p className="text-body-md text-on-surface-variant mb-lg">اطلب فحص أي سيارة في ورشة معتمدة قبل الشراء</p>
+        <p className="text-body-md text-on-surface-variant mb-lg">اطلب فحص أي سيارة في ورشة تختارها قبل الشراء</p>
 
         <ol className="border-t border-border-light mb-lg">
           {STEPS.map((s, i) => (

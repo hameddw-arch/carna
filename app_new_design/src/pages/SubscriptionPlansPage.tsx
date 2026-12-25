@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserService, fetchMySubscriptions, purchasePlan, InsufficientFundsError, type Plan, type MySubscription } from '../lib/queries/index';
@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase';
 import SEO from '../components/SEO';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 import { BTN_OUTLINE, CARD, H1, H2, LEAD, PAGE, TEXT_LINK } from '../components/ui/styles';
+import LoadError from '../components/ui/LoadError';
 import { formatSyp } from '../lib/format';
 
 export default function SubscriptionPlansPage() {
@@ -23,28 +24,42 @@ export default function SubscriptionPlansPage() {
   const [service, setService] = useState<any>(null);
   const [subscription, setSubscription] = useState<MySubscription | null>(null);
   const [busy, setBusy] = useState(false);
+  const [account, setAccount] = useState<'loading' | 'ready' | 'error'>('loading');
 
-  const loadAccount = async (uid: string) => {
+  const loadAccount = useCallback(async (uid: string) => {
     const [balRes, servData, subs] = await Promise.all([
       supabase.from('users').select('wallet_balance').eq('id', uid).single(),
       fetchUserService(uid),
-      fetchMySubscriptions(uid).catch(() => [] as MySubscription[]),
+      fetchMySubscriptions(uid),
     ]);
+    if (balRes.error) throw balRes.error;
     setBalance(Number(balRes.data?.wallet_balance) || 0);
     setService(servData);
     setSubscription(
       subs.find(s => isLiveSubscription(s) && s.target_type === 'workshop' && s.target_id === servData?.id) ?? null,
     );
-  };
+  }, []);
+
+  const reloadAccount = useCallback((uid: string) => {
+    setAccount('loading');
+    loadAccount(uid)
+      .then(() => setAccount('ready'))
+      .catch(err => { console.error(err); setAccount('error'); });
+  }, [loadAccount]);
 
   useEffect(() => {
-    if (user) loadAccount(user.id).catch(err => console.error(err));
-  }, [user]);
+    if (user) reloadAccount(user.id);
+  }, [user, reloadAccount]);
 
   const handlePurchase = async (plan: Plan) => {
     if (!user) {
       alert('الرجاء تسجيل الدخول أولاً');
       navigate('/login');
+      return;
+    }
+    // Until the account is known, "no workshop" would be a guess.
+    if (account !== 'ready') {
+      alert(account === 'loading' ? 'لحظة، نحمّل بيانات ورشتك.' : 'تعذّر تحميل بيانات ورشتك. أعد المحاولة ثم اختر الباقة.');
       return;
     }
     if (!service) {
@@ -89,7 +104,7 @@ export default function SubscriptionPlansPage() {
     "@context": "https://schema.org/",
     "@type": "LocalBusiness",
     "name": "باقات اشتراك كارنا",
-    "description": "باقات اشتراك مرنة للورشات والمعارض السوري",
+    "description": "باقات اشتراك مرنة للورشات والمعارض السورية",
     "url": "https://carna.online/plans",
     "offers": plans.filter(p => p.price_syp > 0).map(p => ({
       "@type": "Offer",
@@ -103,7 +118,7 @@ export default function SubscriptionPlansPage() {
     <>
       <SEO
         title="باقات الاشتراك"
-        description="اختر الباقة المناسبة لورشتك. باقات مرنة وأسعار منافسة للورشات والمعارض على منصة كارنا"
+        description="اختر الباقة المناسبة لورشتك. السعر والميزات مبيّنة في كل باقة للورشات والمعارض على منصة كارنا"
         url="/plans"
         type="website"
         jsonLd={schemaData}
@@ -113,7 +128,14 @@ export default function SubscriptionPlansPage() {
         <p className={`${LEAD} mb-lg`}>اختر الباقة المناسبة لورشتك. السعر والميزات مبيّنة في كل باقة.</p>
 
         {/* Current plan: read from `subscriptions`, not assumed */}
-        {user && (
+        {user && account === 'error' && <LoadError onRetry={() => reloadAccount(user.id)} className="mb-lg" />}
+        {user && account === 'loading' && (
+          <div role="status" aria-label="جاري تحميل بيانات حسابك" className={`${CARD} p-md mb-lg animate-pulse motion-reduce:animate-none`}>
+            <div className="h-6 w-48 max-w-full rounded bg-surface-container-high mb-sm" />
+            <div className="h-4 w-36 max-w-full rounded bg-surface-container-high" />
+          </div>
+        )}
+        {user && account === 'ready' && (
           <section className={`${CARD} p-md mb-lg flex flex-col md:flex-row md:items-center justify-between gap-sm md:gap-md`}>
             <div className="min-w-0">
               <h2 className="text-[20px] leading-8 font-bold text-text-primary">
@@ -121,7 +143,7 @@ export default function SubscriptionPlansPage() {
               </h2>
               {subscription?.ends_at && daysLeft !== null && (
                 <p className="text-body-sm text-on-surface-variant">
-                  تنتهي في {new Date(subscription.ends_at).toLocaleDateString('ar-SY', { year: 'numeric', month: 'long', day: 'numeric' })} (متبقٍ {daysLeft} يوماً)
+                  تنتهي في {new Date(subscription.ends_at).toLocaleDateString('ar-SY-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })} (متبقٍ {daysLeft} يوماً)
                 </p>
               )}
               <p className="text-body-sm text-on-surface-variant">الرصيد المتاح: <span className="text-text-primary font-bold" dir="ltr">{formatSyp(balance)}</span></p>

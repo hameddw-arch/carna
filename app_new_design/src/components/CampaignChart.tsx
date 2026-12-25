@@ -5,7 +5,7 @@ export interface ChartDay { day: string; value: number }
 const W = 300, H = 72, BAR = 8, STEP = W / 30;
 
 function dayLabel(day: string) {
-  return new Date(`${day}T12:00:00`).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+  return new Date(`${day}T12:00:00`).toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'short' });
 }
 
 /**
@@ -24,7 +24,7 @@ export default function CampaignChart({ days, label }: { days: ChartDay[]; label
       <figcaption className="flex justify-between items-baseline text-label-sm text-on-surface-variant mb-1 min-h-5">
         <span>{label} يومياً، آخر 30 يوماً</span>
         <span className="font-bold text-on-surface" aria-live="polite">
-          {shown ? `${dayLabel(shown.day)}: ${shown.value.toLocaleString('ar-EG')}` : `المجموع ${total.toLocaleString('ar-EG')}`}
+          {shown ? `${dayLabel(shown.day)}: ${shown.value.toLocaleString('ar-SY-u-nu-latn')}` : `المجموع ${total.toLocaleString('ar-SY-u-nu-latn')}`}
         </span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-20 block" role="img"
@@ -53,7 +53,7 @@ export default function CampaignChart({ days, label }: { days: ChartDay[]; label
           <thead><tr className="text-on-surface-variant"><th className="text-start font-normal py-1">اليوم</th><th className="text-start font-normal py-1">{label}</th></tr></thead>
           <tbody>
             {days.filter(d => d.value > 0).reverse().map(d => (
-              <tr key={d.day} className="border-t border-border-light dark:border-gray-700"><td className="py-1">{dayLabel(d.day)}</td><td className="py-1">{d.value.toLocaleString('ar-EG')}</td></tr>
+              <tr key={d.day} className="border-t border-border-light"><td className="py-1">{dayLabel(d.day)}</td><td className="py-1">{d.value.toLocaleString('ar-SY-u-nu-latn')}</td></tr>
             ))}
             {total === 0 && <tr><td colSpan={2} className="py-1 text-on-surface-variant">لا شيء مسجّل بعد.</td></tr>}
           </tbody>

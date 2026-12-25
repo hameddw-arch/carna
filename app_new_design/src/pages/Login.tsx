@@ -7,6 +7,7 @@ import { recordTermsConsent, setMyPhone, updateUserProfile } from '../lib/querie
 import { useAuth } from '../contexts/AuthContext'
 import logoDark from '../assets/carna-logo.svg'
 import SEO from '../components/SEO'
+import PageLoading from '../components/ui/PageLoading'
 
 // One page, three steps:
 //   email   → enter email, a 6-digit code is sent
@@ -85,7 +86,7 @@ export default function Login({ mode = 'login' }: { mode?: 'login' | 'profile' }
   }, [needsProfile, user?.name])
 
   if (authLoading && mode === 'profile') {
-    return <div className="min-h-[60vh] flex items-center justify-center">جاري التحميل...</div>
+    return <PageLoading />
   }
   if (!authLoading && user?.phone) return <Navigate to={next} replace />
   if (mode === 'profile' && !authLoading && !user) return <Navigate to="/login" state={{ from: next }} replace />
@@ -218,7 +219,7 @@ export default function Login({ mode = 'login' }: { mode?: 'login' | 'profile' }
             <li className="flex items-center gap-xs"><Heart size={18} className="shrink-0" /> احفظ السيارات المفضلة</li>
             <li className="flex items-center gap-xs"><MessageCircle size={18} className="shrink-0" /> تواصل عبر كارنا دون كشف رقمك</li>
           </ul>
-          <img src={logoDark} alt="CARNA" className="h-[56px] shrink-0" />
+          <img src={logoDark} alt="CARNA" className="h-[56px] shrink-0 brightness-0" />
         </div>
 
         <div className="p-md md:p-lg">

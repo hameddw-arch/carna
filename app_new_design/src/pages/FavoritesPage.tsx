@@ -6,6 +6,9 @@ import { formatKm, formatPrice } from '../lib/format';
 import { fetchListingsByIds } from '../lib/queries/index';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import Icon from '../components/Icon';
+import { BTN_PRIMARY, CARD, H1, H2, LEAD } from '../components/ui/styles';
+
+const MAX_COMPARE = 3; // the comparison page shows up to three cars
 import SavedSearchesSection from '../components/SavedSearchesSection';
 
 export default function FavoritesPage() {
@@ -28,49 +31,44 @@ export default function FavoritesPage() {
     setCompareIds(prev => {
       const newSet = new Set(prev);
       if (newSet.has(id)) newSet.delete(id);
-      else newSet.add(id);
+      else if (newSet.size < MAX_COMPARE) newSet.add(id);
       return newSet;
     });
   };
 
   const clearCompare = () => setCompareIds(new Set());
-  const compareCount = compareIds.size;
+  // A car removed from favourites must not stay in the comparison.
+  const chosen = favorites.filter(f => compareIds.has(f.id)).map(f => f.id);
+  const compareCount = chosen.length;
 
   return (
     <DashboardLayout>
       {/* Main Content Area */}
-      <main className="flex-1 py-lg px-md lg:px-xl w-full">
-        <header className="mb-lg flex justify-between items-center">
-          <div>
-            <h1 className="font-headline-md text-headline-md font-bold text-on-surface">سياراتي المفضلة</h1>
-            <p className="text-body-md text-tertiary mt-base">
-              لديك <span className="font-bold text-primary">{favorites.length}</span> سيارات في قائمة الرغبات
-            </p>
-          </div>
-          <div className="flex gap-sm">
-            <button className="flex items-center gap-xs px-md py-2 border border-border-light rounded-lg text-tertiary font-label-lg hover:bg-surface-container-low transition-colors">
-              <Icon name="sort" className="text-[20px]" />
-              ترتيب حسب
-            </button>
-          </div>
+      <main className="flex-1 py-md md:py-lg px-margin-mobile md:px-md lg:px-xl w-full">
+        <header className="mb-lg">
+          <h1 className={H1}>المفضلة</h1>
+          {favorites.length > 0 && (
+            <p className={LEAD}>عدد السيارات المحفوظة: {favorites.length}. اختر سيارتين أو ثلاثاً للمقارنة بينها.</p>
+          )}
         </header>
 
         {favorites.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-lg">
             {favorites.map((car) => (
-              <article key={car.id} className="bg-surface-white border border-border-light rounded-lg overflow-hidden flex flex-col transition-all hover:border-primary-container relative">
+              <article key={car.id} className="bg-surface-white border border-border-light rounded-xl overflow-hidden flex flex-col relative">
                 <div className="relative aspect-video">
-                  <img alt={car.title} className="w-full h-full object-cover" src={car.image} />
+                  <Link to={`/car/${car.id}`} className="block w-full h-full"><img alt={car.title} className="w-full h-full object-cover" src={car.image} /></Link>
                   <button 
                     onClick={() => removeFavorite(car.id)}
-                    className="absolute top-3 left-3 w-10 h-10 bg-surface-white/90 rounded-full flex items-center justify-center text-error hover:bg-error hover:text-white transition-all shadow-sm"
+                    aria-label={`إزالة ${car.title} من المفضلة`}
+                    className="absolute top-3 left-3 w-11 h-11 bg-surface-white border border-border-light rounded-full flex items-center justify-center text-error"
                   >
                     <Icon name="delete" />
                   </button>
                 </div>
                 <div className="p-md flex-1 flex flex-col">
                   <div className="flex justify-between items-start mb-2">
-                    <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface leading-tight">{car.title}</h2>
+                    <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface leading-tight"><Link to={`/car/${car.id}`} className="hover:underline">{car.title}</Link></h2>
                   </div>
                   <div className="flex flex-wrap gap-2 mb-md">
                     <span className="bg-surface-container px-2 py-1 rounded text-body-sm text-tertiary flex items-center gap-1">
@@ -88,12 +86,13 @@ export default function FavoritesPage() {
                       <p className="text-label-sm text-tertiary">السعر</p>
                       <p className="font-headline-sm text-headline-sm font-bold text-on-surface">{fresh.get(car.id) ? formatPrice(fresh.get(car.id)!.price, fresh.get(car.id)!.currency) : (car.currency ? formatPrice(car.price, car.currency) : '—')}</p>
                     </div>
-                    <label className="flex items-center gap-2 cursor-pointer group">
+                    <label className="min-h-11 flex items-center gap-2 cursor-pointer group">
                       <span className="text-body-sm text-tertiary group-hover:text-primary transition-colors">مقارنة</span>
                       <input 
                         className="w-5 h-5 rounded border-border-light text-primary focus:ring-primary" 
                         type="checkbox"
                         checked={compareIds.has(car.id)}
+                        disabled={!compareIds.has(car.id) && compareCount >= MAX_COMPARE}
                         onChange={() => toggleCompare(car.id)}
                       />
                     </label>
@@ -103,41 +102,26 @@ export default function FavoritesPage() {
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center py-xl text-center">
-            <div className="w-24 h-24 bg-surface-container rounded-full flex items-center justify-center mb-md">
-              <Icon name="favorite_border" className="text-[48px] text-tertiary" />
-            </div>
-            <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface">لا يوجد سيارات مفضلة</h3>
-            <p className="text-body-md text-tertiary mt-2 max-w-[384px]">ابدأ بتصفح المعرض وأضف السيارات التي تعجبك إلى قائمة المفضلة للرجوع إليها لاحقاً.</p>
-            <Link to="/" className="mt-lg bg-primary-container text-on-primary-container px-xl py-3 rounded-lg font-label-lg hover:brightness-110 transition-all inline-block">تصفح المعرض الآن</Link>
+          <div className={`${CARD} p-lg flex flex-col items-center text-center gap-sm`}>
+            <Icon name="favorite_border" className="text-[40px] text-on-surface-variant" />
+            <h2 className={H2}>لا توجد سيارات محفوظة</h2>
+            <p className={LEAD}>اضغط علامة القلب على أي سيارة لتجدها هنا لاحقاً.</p>
+            <Link to="/browse" className={BTN_PRIMARY}>تصفح السيارات</Link>
           </div>
         )}
 
         <SavedSearchesSection />
       </main>
 
-      {/* Comparison Floating Bar */}
-      <div 
-        className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-[60] transition-all duration-500 ease-in-out ${compareCount > 1 ? 'translate-y-0 opacity-100' : 'translate-y-24 opacity-0 pointer-events-none'}`}
-      >
-        <div className="bg-on-surface text-white px-lg py-4 rounded-xl shadow-2xl flex items-center justify-between gap-md min-w-[300px] md:min-w-[500px]">
-          <div className="flex items-center gap-sm md:gap-md">
-            <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold">
-              {compareCount}
-            </div>
-            <p className="font-label-lg text-label-lg">سيارات مختارة للمقارنة</p>
-          </div>
-          <div className="flex-1 h-px bg-white/20 hidden md:block mx-4"></div>
-          <div className="flex items-center gap-md">
-            <Link to="/compare" className="bg-primary-container text-on-primary-container px-md py-2 rounded-lg font-bold hover:brightness-110 active:scale-95 transition-all text-center">
-              قارن الآن
-            </Link>
-            <button onClick={clearCompare} className="text-white/60 hover:text-white transition-colors">
-              إلغاء
-            </button>
+      {compareCount > 1 && (
+        <div role="region" aria-label="مقارنة السيارات" className="sticky bottom-0 z-40 bg-surface-white border-t border-border-light px-margin-mobile md:px-md py-sm flex flex-wrap items-center justify-between gap-sm">
+          <p className="text-body-md font-medium text-text-primary">{compareCount === 2 ? 'سيارتان للمقارنة' : `${compareCount} سيارات للمقارنة`}</p>
+          <div className="flex items-center gap-sm">
+            <button type="button" onClick={clearCompare} className="min-h-11 px-sm text-label-lg text-on-surface-variant hover:text-text-primary">إلغاء</button>
+            <Link to={`/compare?ids=${chosen.join(',')}`} className={BTN_PRIMARY}>قارن الآن</Link>
           </div>
         </div>
-      </div>
+      )}
     </DashboardLayout>
   );
 }
