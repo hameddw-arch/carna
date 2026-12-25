@@ -12,8 +12,8 @@ import { fetchGovernorates } from '../lib/queries/index';
 import { fetchRentalCars, fetchRentalNativeAds, ALL_SERVICES, SERVICE_LABELS, type RentalCar, type RentalSearch, type RentalService } from '../lib/queries/rentals';
 import { BODY_TYPE_LABELS } from '../lib/listingFields';
 import { TRANSMISSION_OPTIONS } from '../lib/listingSearch';
-import { formatSyp } from '../lib/format';
-import { CARD, FIELD, FIELD_LABEL, H1, LEAD, PAGE, TEXT_LINK } from '../components/ui/styles';
+import { COUNT, formatCount, formatSyp } from '../lib/format';
+import { BTN_OUTLINE, CARD, FIELD, FIELD_LABEL, H1, LEAD, PAGE, TEXT_LINK } from '../components/ui/styles';
 
 const PRICE_OPTIONS = [100000, 200000, 350000, 500000, 1000000];
 const SEAT_OPTIONS = [4, 5, 7, 9];
@@ -188,12 +188,22 @@ export default function RentPage() {
           <SkeletonGrid count={6} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md" />
         ) : cars.length === 0 ? (
           <div className={`${CARD} p-md md:p-lg`}>
-            <p className="text-[22px] leading-8 font-bold text-text-primary mb-xs">لا توجد سيارات مطابقة حالياً</p>
-            <p className="text-body-md text-on-surface-variant">جرّب محافظة أخرى أو خفّف الفلاتر.</p>
+            {filterCount > 0 || search.governorate || search.driver ? (
+              <>
+                <p className="text-[22px] leading-8 font-bold text-text-primary mb-xs">لا توجد سيارات مطابقة حالياً</p>
+                <p className="text-body-md text-on-surface-variant">جرّب محافظة أخرى أو خفّف الفلاتر.</p>
+              </>
+            ) : (
+              <>
+                <p className="text-[22px] leading-8 font-bold text-text-primary mb-xs">لا توجد سيارات للإيجار بعد</p>
+                <p className="text-body-md text-on-surface-variant max-w-[52ch] mb-md">هل لديك مكتب تأجير؟ سجّله واعرض سياراتك هنا.</p>
+                <Link to="/rent/register" className={BTN_OUTLINE}>سجّل مكتبك</Link>
+              </>
+            )}
           </div>
         ) : (
           <>
-            <p className="text-[16px] leading-6 font-bold text-on-surface tabular-nums mb-sm">{cars.length} سيارة متاحة</p>
+            <p className="text-[16px] leading-6 font-bold text-on-surface tabular-nums mb-sm">{cars.length === 2 ? 'سيارتان متاحتان' : `${formatCount(cars.length, COUNT.car)} متاحة`}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
               {cars.map((c, i) => {
                 // A sponsored car goes before real result #3 and #10 (if the list is that long).

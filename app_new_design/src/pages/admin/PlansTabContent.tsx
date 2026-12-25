@@ -1,3 +1,4 @@
+import { COUNT, formatCount } from '../../lib/format';
 import { useEffect, useState } from 'react';
 import { adminUpdatePlan, fetchAllPlansForAdmin, type Plan } from '../../lib/queries/index';
 import { formatPlanPrice } from '../../lib/planUtils';
@@ -45,7 +46,7 @@ export function PlansTabContent({ onAddLog }: { onAddLog: (action: string, type:
       const res = await adminUpdatePlan(plan.id, price, days);
       const updated = { ...plan, price_syp: Number(res.price_syp), duration_days: res.duration_days };
       setPlans(prev => prev?.map(p => (p.id === plan.id ? updated : p)) ?? prev);
-      onAddLog(`تعديل باقة ${plan.name_ar}: ${formatPlanPrice(updated)} لمدة ${days} يوماً`, 'edit', 'blue', 'sell');
+      onAddLog(`تعديل باقة ${plan.name_ar}: ${formatPlanPrice(updated)} لمدة ${formatCount(days, COUNT.day, true)}`, 'edit', 'blue', 'sell');
     } catch (err) {
       console.error('admin_update_plan failed:', err);
       alert('تعذّر حفظ الباقة');
@@ -77,7 +78,7 @@ export function PlansTabContent({ onAddLog }: { onAddLog: (action: string, type:
                 <li key={plan.id} className="grid grid-cols-2 sm:grid-cols-[1fr_10rem_7rem_auto] gap-sm items-end border-t border-border-light pt-sm first:border-t-0 first:pt-0">
                   <div className="col-span-2 sm:col-span-1">
                     <p className="font-bold text-on-surface">{plan.name_ar}</p>
-                    <p className="text-body-sm text-text-muted" dir="ltr">{plan.code} · {formatPlanPrice(plan)}</p>
+                    <p className="text-body-sm text-text-muted"><bdi>{plan.code}</bdi> · {formatPlanPrice(plan)}</p>
                   </div>
                   <label className="flex flex-col gap-base text-body-sm text-text-muted">
                     السعر (ل.س)

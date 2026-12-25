@@ -42,7 +42,7 @@ test('rentals: request, office confirms and completes, customer reviews', async 
     // 1. Visitor: live estimate from the server, sign-in prompt instead of the submit button.
     await visitor.goto(`/rent/car/${CAR_ID}?from=${from}&to=${to}`)
     await expect(visitor.getByRole('heading', { name: 'طلب الحجز' })).toBeVisible()
-    await expect(visitor.getByText('1 أسبوع + 1 يوم')).toBeVisible()
+    await expect(visitor.getByText('أسبوع واحد + يوم واحد')).toBeVisible()
     await expect(visitor.getByText(/السعر النهائي يؤكده المكتب/)).toBeVisible()
     await expect(visitor.getByText('لا تحوّل أي مبلغ قبل تأكيد المكتب', { exact: false })).toBeVisible()
     await expect(visitor.getByRole('link', { name: 'سجّل الدخول لإرسال الطلب' })).toBeVisible()
@@ -52,7 +52,7 @@ test('rentals: request, office confirms and completes, customer reviews', async 
     // 2. Buyer sends the request.
     const page = buyer.page
     await page.goto(`/rent/car/${CAR_ID}?from=${from}&to=${to}`)
-    await expect(page.getByText('1 أسبوع + 1 يوم')).toBeVisible()
+    await expect(page.getByText('أسبوع واحد + يوم واحد')).toBeVisible()
     await expect(page.getByLabel('الاسم')).not.toHaveValue('')
     await page.getByLabel('مكان الاستلام').fill(location)
     await page.getByText('أنا مغترب أزور سوريا').click()

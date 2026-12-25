@@ -12,7 +12,7 @@ import { BTN_OUTLINE, H1, H2, LEAD, PAGE, TEXT_LINK } from '../components/ui/sty
 import ReceiptButton from '../components/ReceiptButton';
 import { uploadReceipt } from '../lib/imageUpload';
 import { useExchangeRate } from '../hooks/useExchangeRate';
-import { formatNumber, formatPriceAlt, formatSyp } from '../lib/format';
+import { formatNumber, formatPriceAlt, formatSyp, formatSignedSyp } from '../lib/format';
 
 // Top-up methods and their numbers come from system_settings.payment_methods
 // (P1-06). These names only label old transactions; they carry no numbers.
@@ -186,7 +186,7 @@ export default function WalletPage() {
                       tx.type === 'credit' ? 'text-on-success-container' :
                       tx.type === 'pending' ? 'text-amber-800 dark:text-amber-200' : tx.type === 'rejected' ? 'text-on-surface-variant line-through' : 'text-text-primary'
                     }`}>
-                    <span dir="ltr">{tx.type === 'credit' ? '+' : tx.type === 'debit' ? '-' : ''}{formatSyp(Math.abs(Number(tx.amount)))}</span>
+                    {formatSignedSyp(Math.abs(Number(tx.amount)), tx.type === 'credit' ? '+' : tx.type === 'debit' ? '−' : '')}
                   </div>
                 </div>
               ))}

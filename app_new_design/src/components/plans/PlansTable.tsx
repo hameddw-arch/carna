@@ -1,3 +1,4 @@
+import { COUNT, formatCount } from '../../lib/format';
 import { Link } from 'react-router-dom';
 import type { Plan } from '../../lib/queries/index';
 import { usePlans } from '../../hooks/usePlans';
@@ -70,8 +71,8 @@ export default function PlansTable({ audience, onSelect, ctaTo = '/plans', freeT
               {isCurrent && !free && <span className="text-body-sm font-bold text-on-surface-variant shrink-0">باقتك الحالية</span>}
             </div>
             <div className="flex flex-wrap items-baseline gap-x-xs mb-md">
-              <span className="text-[28px] leading-9 font-bold text-text-primary tabular-nums" dir="ltr">{formatPlanPrice(plan)}</span>
-              {!free && <span className="font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">/ {plan.duration_days} يوماً</span>}
+              <span className="text-[28px] leading-9 font-bold text-text-primary tabular-nums">{formatPlanPrice(plan)}</span>
+              {!free && <span className="font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">/ {formatCount(plan.duration_days, COUNT.day)}</span>}
             </div>
             <ul className="space-y-sm flex-1 mb-lg">
               {(plan.features || []).map((f, i) => (

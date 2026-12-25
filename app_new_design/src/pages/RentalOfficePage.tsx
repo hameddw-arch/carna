@@ -1,3 +1,4 @@
+import { COUNT, formatCount } from '../lib/format';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import SEO from '../components/SEO';
@@ -101,7 +102,7 @@ export default function RentalOfficePage() {
             </p>
             {avg !== null && (
               <p className="text-[15px] leading-7 text-on-surface flex items-center gap-xs mt-xs">
-                <Icon name="star" fill className="text-accent-yellow text-[18px]" /> {avg.toFixed(1)} ({reviews.length} تقييم)
+                <Icon name="star" fill className="text-accent-yellow text-[18px]" /> {avg.toFixed(1)} ({formatCount(reviews.length, COUNT.review)})
               </p>
             )}
           </div>

@@ -25,7 +25,7 @@ describe('planUtils', () => {
   afterEach(() => { vi.useRealTimers() })
   it('formats plan prices', () => {
     expect(formatPlanPrice({ price_syp: 0 })).toBe('مجاناً')
-    expect(formatPlanPrice({ price_syp: 150000 })).toBe('150,000 ل.س')
+    expect(formatPlanPrice({ price_syp: 150000 })).toBe('150,000\u00a0ل.س')
   })
   it('counts whole days left, never negative', () => {
     vi.useFakeTimers()

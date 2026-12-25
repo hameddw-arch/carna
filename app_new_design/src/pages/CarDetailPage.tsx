@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
 import ListingContactActions from '../components/listing/ListingContactActions';
-import { formatKm, formatNumber, formatPrice, formatPriceAlt } from '../lib/format';
+import { formatKm, formatPrice, formatPriceAlt, COUNT, formatCount } from '../lib/format';
 import { useExchangeRate } from '../hooks/useExchangeRate';
 import {
   ACCIDENT_HISTORY_LABELS,
@@ -252,13 +252,13 @@ export default function CarDetailPage() {
                 </div>
               )}
               <h1 className="text-[24px] leading-9 font-bold text-text-primary">{title}</h1>
-              <p className="mt-1 text-[26px] leading-10 font-bold text-text-primary tabular-nums text-right" dir={priceText !== '—' ? 'ltr' : undefined}>
+              <p className="mt-1 text-[26px] leading-10 font-bold text-text-primary tabular-nums">
                 {priceText !== '—' ? priceText : 'السعر غير محدد'}
               </p>
-              {priceAlt && <p className="text-[14px] leading-6 text-on-surface-variant tabular-nums text-right" dir="ltr">{priceAlt}</p>}
+              {priceAlt && <p className="text-[14px] leading-6 text-on-surface-variant tabular-nums">{priceAlt}</p>}
               {terms.length > 0 && <p className="text-[15px] leading-7 font-bold text-on-surface">{terms.join(' · ')}</p>}
               <p className="mt-xs text-[15px] leading-7 text-on-surface-variant tabular-nums">{summary}</p>
-              <p className="mb-md text-[13px] leading-6 text-text-muted tabular-nums">{formatNumber(listing.views || 0)} مشاهدة</p>
+              <p className="mb-md text-[13px] leading-6 text-text-muted tabular-nums">{formatCount(listing.views || 0, COUNT.view)}</p>
 
               {isActive ? (
                 <>

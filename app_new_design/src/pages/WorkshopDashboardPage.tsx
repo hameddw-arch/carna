@@ -1,3 +1,4 @@
+import { COUNT, formatCount } from '../lib/format';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -341,7 +342,7 @@ export default function WorkshopDashboardPage() {
             <div className="bg-surface-white border border-border-light p-md rounded-xl col-span-1 hover:shadow-sm hover:-translate-y-0.5 transition-all">
               <div className="flex justify-between items-start mb-base">
                 <Icon name="star" className="text-accent-yellow fill" />
-                <span className="text-tertiary text-xs font-bold font-label-sm text-label-sm">من {service?.reviews_count || 0} تقييم</span>
+                <span className="text-tertiary text-xs font-bold font-label-sm text-label-sm">من {formatCount(service?.reviews_count || 0, COUNT.review, true)}</span>
               </div>
               <p className="font-body-sm text-body-sm text-tertiary">متوسط التقييم</p>
               <h2 className="font-headline-sm text-headline-sm font-bold">{service?.rating || 0}</h2>

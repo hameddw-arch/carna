@@ -199,6 +199,14 @@
     background-color: var(--color-surface-white);
     color: var(--color-on-surface);
   }
+  /* The same plugin leaves unticked boxes white; fields that set accent-color look the same when ticked. */
+  html.dark :where([type="checkbox"], [type="radio"]):not(:checked) {
+    background-color: var(--color-surface-container-high);
+    border-color: var(--color-outline);
+  }
+  /* Transparent drawing: never cropped, the frame colour shows around it. */
+  img[src$="/placeholder-car.svg"] { object-fit: contain !important; }
+  html.dark img[src$="/placeholder-car.svg"] { content: url(/placeholder-car-dark.svg); }
   body {
     font-family: var(--font-sans);
     background-color: var(--color-background);
@@ -231,7 +239,13 @@ body.has-install-prompt .sell-fab { bottom: calc(7rem + env(safe-area-inset-bott
 /* P1-07: the /browse filter button sits beside the sell button, and both rise above the install banner. */
 .filter-fab { bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
 body.has-install-prompt .filter-fab { bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px)); }
-body.filter-sheet-open .sell-fab { display: none; }
+/* /browse with cars picked for comparison: the bar takes the bottom edge, the buttons sit above it. */
+.compare-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+body.has-compare-bar { padding-bottom: 4rem; }
+body.has-compare-bar .install-prompt { display: none !important; }
+body.has-compare-bar .sell-fab { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+body.has-compare-bar .filter-fab { bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
+body.filter-sheet-open .sell-fab, body.filter-sheet-open .compare-bar { display: none; }
 /* Home page: hidden on the first screen and while the visitor scrolls down (Header.tsx). */
 .sell-fab { transition: transform .2s ease, opacity .2s ease, visibility .2s; }
 .sell-fab-away { transform: translateY(5rem); opacity: 0; visibility: hidden; }

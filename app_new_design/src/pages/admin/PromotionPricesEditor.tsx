@@ -1,3 +1,4 @@
+import { COUNT, formatCount } from '../../lib/format';
 import { useEffect, useState } from 'react';
 import { adminUpdatePromotionPrice, fetchAllPromotionPricesForAdmin } from '../../lib/queries/index';
 import Icon from '../../components/Icon';
@@ -37,7 +38,7 @@ export function PromotionPricesEditor({ onAddLog }: { onAddLog: (action: string,
       const res = await adminUpdatePromotionPrice(row.type, price, days, d.active);
       const updated = { ...row, price_syp: Number(res.price_syp), duration_days: res.duration_days, is_active: res.is_active };
       setRows(prev => prev?.map(r => (r.type === row.type ? updated : r)) ?? prev);
-      onAddLog(`تعديل سعر ${row.name_ar}: ${price.toLocaleString('en-US')} ل.س${days ? ` لمدة ${days} يوماً` : ''}${d.active ? '' : ' (معطّل)'}`, 'edit', 'blue', 'campaign');
+      onAddLog(`تعديل سعر ${row.name_ar}: ${price.toLocaleString('en-US')} ل.س${days ? ` لمدة ${formatCount(days, COUNT.day, true)}` : ''}${d.active ? '' : ' (معطّل)'}`, 'edit', 'blue', 'campaign');
     } catch (err) {
       console.error('admin_update_promotion_price failed:', err);
       alert('تعذّر حفظ السعر');

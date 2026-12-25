@@ -81,7 +81,7 @@ export default function InstallPrompt() {
   if (!shown || closed) return null
 
   return (
-    <div role={ios ? 'note' : undefined} data-testid="install-prompt" style={{
+    <div role={ios ? 'note' : undefined} data-testid="install-prompt" className="install-prompt" style={{
       position: 'fixed', bottom: 20, right: 20, left: 20,
       maxWidth: 400, margin: '0 auto',
       background: '#1A1C1C', color: '#fff',

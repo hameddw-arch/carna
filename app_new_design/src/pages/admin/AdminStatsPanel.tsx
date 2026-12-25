@@ -1,3 +1,4 @@
+import { COUNT, formatCount } from '../../lib/format';
 import { useEffect, useState } from 'react';
 import { fetchDailyListings, fetchRevenueMonthly } from '../../lib/queries/index';
 
@@ -93,7 +94,7 @@ export function AdminStatsPanel({ sypPerUsd }: { sypPerUsd: number | null }) {
           testId="stats-daily-listings"
           title="الإعلانات الجديدة يومياً — آخر 30 يوماً"
           unit="إعلان"
-          points={daily.map(d => ({ key: d.day, label: dayLabel(d.day), value: d.listings, tip: `${dayLabel(d.day)}: ${d.listings} إعلان` }))}
+          points={daily.map(d => ({ key: d.day, label: dayLabel(d.day), value: d.listings, tip: `${dayLabel(d.day)}: ${formatCount(d.listings, COUNT.listing)}` }))}
         />
         <Bars
           testId="stats-monthly-revenue"

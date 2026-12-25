@@ -136,7 +136,7 @@ export function AnalyticsTabContent() {
                   <tr key={listing.id} className="border-b border-border-light hover:bg-surface-container-lowest">
                     <td className="p-2 font-medium">{listing.title}</td>
                     <td className="p-2">{listing.make}</td>
-                    <td className="p-2" dir="ltr">{formatPrice(listing.price, listing.price_currency)}</td>
+                    <td className="p-2">{formatPrice(listing.price, listing.price_currency)}</td>
                     <td className="p-2 text-center">
                       <span className="bg-surface-container-highest text-on-surface px-2 py-1 rounded text-xs font-semibold">
                         {listing.views}

@@ -5,7 +5,7 @@ import CampaignChart from '../components/CampaignChart';
 import Icon from '../components/Icon';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
-import { formatSyp } from '../lib/format';
+import { formatSyp, COUNT, formatCount } from '../lib/format';
 import { arDate, promotionErrorText } from '../lib/promotionErrors';
 import {
   fetchActivePromotionPrices,
@@ -60,9 +60,9 @@ const STATUS_UI: Record<Effective, { label: string; icon: string; cls: string }>
 function timeLeft(endsAt: string, now: number) {
   const ms = new Date(endsAt).getTime() - now;
   const days = Math.floor(ms / 86400000);
-  if (days >= 1) return `متبقٍ ${days.toLocaleString('ar-SY-u-nu-latn')} ${days === 1 ? 'يوم' : days === 2 ? 'يومان' : days <= 10 ? 'أيام' : 'يوماً'}`;
+  if (days >= 1) return `متبقٍ ${formatCount(days, COUNT.day)}`;
   const hours = Math.max(1, Math.floor(ms / 3600000));
-  return `متبقٍ ${hours.toLocaleString('ar-SY-u-nu-latn')} ساعة`;
+  return `متبقٍ ${formatCount(hours, COUNT.hour)}`;
 }
 
 function Stat({ icon, label, value }: { icon: string; label: string; value: string }) {
@@ -196,7 +196,7 @@ function CampaignCard({ c, stats, price, now, onRenewed }: {
         ) : confirming ? (
           <div className="flex flex-wrap items-center gap-xs">
             <span className="text-body-sm text-on-surface">
-              سيُخصم {formatSyp(price.price_syp)} من محفظتك {extends_ ? `وتُمدّد الحملة ${n(price.duration_days)} يوماً` : `لحملة جديدة مدتها ${n(price.duration_days)} يوماً`}.
+              سيُخصم {formatSyp(price.price_syp)} من محفظتك {extends_ ? `وتُمدّد الحملة ${formatCount(price.duration_days, COUNT.day)}` : `لحملة جديدة مدتها ${formatCount(price.duration_days, COUNT.day)}`}.
             </span>
             <button type="button" onClick={renew} disabled={busy}
               className="bg-primary-container text-on-primary-container px-md py-xs rounded-lg font-bold disabled:opacity-60">
@@ -207,7 +207,7 @@ function CampaignCard({ c, stats, price, now, onRenewed }: {
         ) : (
           <button type="button" onClick={() => { setConfirming(true); setDone(null); setError(null); }}
             className="inline-flex items-center gap-1 bg-primary-container text-on-primary-container px-md py-xs rounded-lg font-bold">
-            <Icon name="autorenew" />تجديد · {formatSyp(price.price_syp)} / {n(price.duration_days)} يوماً
+            <Icon name="autorenew" />تجديد · {formatSyp(price.price_syp)} / {formatCount(price.duration_days, COUNT.day)}
           </button>
         )}
       </footer>

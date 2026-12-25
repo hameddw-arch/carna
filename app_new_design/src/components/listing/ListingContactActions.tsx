@@ -111,11 +111,12 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
   return (
     <>
       <div className="flex flex-col gap-sm">
-        <div className="grid grid-cols-1 gap-sm">
+        {/* Phones have the same two buttons in the fixed bar below. */}
+        <div className="hidden md:grid grid-cols-1 gap-sm">
           {whatsappBtn('py-md text-headline-sm')}
           {callBtn('py-md text-body-md')}
         </div>
-        {notice && <p role="status" className="text-body-sm text-text-muted">{notice}</p>}
+        {notice && <p role="status" className="hidden md:block text-body-sm text-text-muted">{notice}</p>}
         <div className="flex flex-wrap justify-center gap-x-lg gap-y-xs pt-xs">
           <Link to="/workshops" className="min-h-11 text-primary font-bold text-body-sm hover:underline flex items-center gap-1">
             <Icon name="car_repair" className="text-[18px]" />
@@ -137,6 +138,7 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
 
       {/* Mobile: the two main actions stay reachable while scrolling. */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-white/95 dark:bg-background/95 backdrop-blur border-t border-border-light p-sm pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-[2fr_1fr] gap-sm">
+        {notice && <p role="status" className="col-span-2 text-center text-body-sm text-on-surface">{notice}</p>}
         {whatsappBtn('py-sm text-body-md')}
         {callBtn('py-sm text-body-sm')}
       </div>

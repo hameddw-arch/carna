@@ -36,7 +36,7 @@ test('admin tools: listing review, wallet history, broadcast, static pages at 37
     await page.getByTestId('admin-listings-search').fill(title)
     const card = page.getByTestId('admin-listing-row').filter({ hasText: title })
     await expect(card).toHaveCount(1)
-    await expect(page.getByTestId('admin-listings-total')).toHaveText(/^1\b/)
+    await expect(page.getByTestId('admin-listings-total')).toHaveText('إعلان واحد')
     await noOverflow()
 
     await card.getByTestId('reject-listing').click()

@@ -6,7 +6,7 @@ import { fetchMySubscriptions, fetchMyWalletDebits, type MySubscription } from '
 import { usePlans } from '../hooks/usePlans';
 import { daysUntil, isLiveSubscription } from '../lib/planUtils';
 import SEO from '../components/SEO';
-import { formatSyp } from '../lib/format';
+import { formatSyp, formatSignedSyp, COUNT, formatCount } from '../lib/format';
 
 // P1-05: real subscriptions (`subscriptions`) and the debit history (`wallet_transactions`),
 // both limited to the signed-in user by RLS.
@@ -103,8 +103,8 @@ export default function SubscriptionManagementPage() {
                       </div>
                       {s.plan && (
                         <div className="sm:text-end">
-                          <p className="font-headline-md text-text-primary dark:text-on-surface" dir="ltr">{formatSyp(s.plan.price_syp)}</p>
-                          <p className="font-body-sm text-text-muted dark:text-on-surface-variant">لكل {s.plan.duration_days} يوماً</p>
+                          <p className="font-headline-md text-text-primary dark:text-on-surface">{formatSyp(s.plan.price_syp)}</p>
+                          <p className="font-body-sm text-text-muted dark:text-on-surface-variant">لكل {formatCount(s.plan.duration_days, COUNT.day, true)}</p>
                         </div>
                       )}
                     </div>
@@ -119,7 +119,7 @@ export default function SubscriptionManagementPage() {
                       </div>
                       <div>
                         <p className="font-label-sm text-text-muted dark:text-on-surface-variant mb-xs">المدة المتبقية</p>
-                        <p className="font-label-lg text-primary">{left === null ? '—' : `${left} يوماً`}</p>
+                        <p className="font-label-lg text-primary">{left === null ? '—' : formatCount(left, COUNT.day)}</p>
                       </div>
                     </div>
                     {s.target_type === 'workshop' && (
@@ -142,7 +142,7 @@ export default function SubscriptionManagementPage() {
                           <p className="font-label-lg text-text-primary dark:text-on-surface truncate">{debitLabel(d.ref)}</p>
                           <p className="font-body-sm text-text-muted dark:text-on-surface-variant">{fmtDate(d.created_at)}</p>
                         </div>
-                        <span className="font-bold text-red-600 dark:text-red-400 shrink-0" dir="ltr">-{formatSyp(d.amount)}</span>
+                        <span className="font-bold text-red-600 dark:text-red-400 shrink-0">{formatSignedSyp(d.amount, '−')}</span>
                       </li>
                     ))}
                   </ul>
@@ -170,7 +170,7 @@ export default function SubscriptionManagementPage() {
             <div className="space-y-md">
               <div className="bg-surface-white dark:bg-surface border border-border-light rounded-xl p-md">
                 <h3 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-xs">رصيد المحفظة</h3>
-                <p className="font-headline-lg text-text-primary dark:text-on-surface mb-md" dir="ltr">{formatSyp(balance ?? 0)}</p>
+                <p className="font-headline-lg text-text-primary dark:text-on-surface mb-md">{formatSyp(balance ?? 0)}</p>
                 <Link to="/wallet" className="block text-center border border-border-light dark:text-on-surface py-sm rounded-lg font-label-lg hover:bg-surface-container">شحن المحفظة</Link>
               </div>
             </div>

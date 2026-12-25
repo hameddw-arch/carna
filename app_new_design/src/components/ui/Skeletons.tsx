@@ -15,13 +15,13 @@ export function SkeletonCard() {
   );
 }
 
-/** Same frame as CarCard layout="row": stacked on a phone, photo beside the text from 768px. */
+/** Same frame as CarCard layout="row": photo beside the text. */
 export function SkeletonCarRow() {
   const bar = 'rounded bg-surface-container dark:bg-surface-container-highest';
   return (
-    <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden flex flex-col md:flex-row animate-pulse" aria-hidden="true">
-      <div className="aspect-[4/3] md:w-[42%] md:max-w-72 md:shrink-0 bg-surface-container dark:bg-surface-container-highest" />
-      <div className="flex-1 p-sm lg:p-md flex flex-col gap-2">
+    <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden flex animate-pulse" aria-hidden="true">
+      <div className="aspect-[4/3] w-[38%] md:w-[42%] max-w-72 shrink-0 bg-surface-container dark:bg-surface-container-highest" />
+      <div className="flex-1 min-h-[184px] md:min-h-0 p-3 md:p-sm lg:p-md flex flex-col gap-2">
         <div className={`h-6 w-3/4 ${bar}`} />
         <div className={`h-8 w-1/2 ${bar}`} />
         <div className={`h-5 w-2/3 mt-auto ${bar}`} />

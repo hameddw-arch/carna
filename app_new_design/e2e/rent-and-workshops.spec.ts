@@ -37,7 +37,9 @@ for (const width of [360, 1366]) {
       await page.goto(`/workshop/${workshop.id}`)
       await expect(page.getByRole('heading', { level: 1, name: workshop.name })).toBeVisible()
       await expect(page.getByRole('region', { name: 'صور الورشة' })).toBeVisible()
-      await expect(page.getByLabel('تجربتك مع الورشة')).toBeVisible()
+      // Visitors are asked to sign in before rating.
+      await expect(page.getByText('لتقييم هذه الورشة')).toBeVisible()
+      await expect(page.getByLabel('تجربتك مع الورشة')).toHaveCount(0)
       await noOverflow()
 
       for (const url of ['/rent', '/rent/expats', '/inspection']) {

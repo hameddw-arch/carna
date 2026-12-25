@@ -1,3 +1,4 @@
+import { COUNT, formatCount, formatSyp } from '../lib/format';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
@@ -11,9 +12,8 @@ import { submitAdInquiry, AdInquiryError } from '../lib/queries/adInquiries';
 // P2-07: «أعلن معنا». Types and prices come from promotion_prices (set by the
 // admin); a type that is switched off or has no price yet is not shown.
 
-const fmtSyp = (n: number) => `${n.toLocaleString('en-US')} ل.س`;
 const durationText = (p: PromotionPrice) =>
-  p.duration_days > 0 ? `لمدة ${p.duration_days.toLocaleString('en-US')} يوماً` : 'مرة واحدة';
+  p.duration_days > 0 ? `لمدة ${formatCount(p.duration_days, COUNT.day, true)}` : 'مرة واحدة';
 const isListingType = (t: string) => (LISTING_PROMOTION_TYPES as string[]).includes(t);
 
 const ERRORS: Record<string, string> = {
@@ -32,7 +32,7 @@ function PriceCard({ p, action }: { p: PromotionPrice; action: React.ReactNode }
       <h3 className="font-bold text-on-surface text-title-md">{p.name_ar}</h3>
       {p.description_ar && <p className="text-body-md text-on-surface-variant">{p.description_ar}</p>}
       <p className="mt-auto pt-xs">
-        <span className="font-black text-on-surface text-headline-sm">{fmtSyp(p.price_syp)}</span>
+        <span className="font-black text-on-surface text-headline-sm">{formatSyp(p.price_syp)}</span>
         <span className="text-body-sm text-on-surface-variant ms-xs">{durationText(p)}</span>
       </p>
       {action}

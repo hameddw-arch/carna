@@ -4,7 +4,7 @@ import Icon from '../../components/Icon';
 import { Pager } from './Pager';
 import { fetchGovernorates, setListingInspected, updateListingStatus } from '../../lib/queries/index';
 import { adminReviewListing, fetchAdminListings, PAGE_SIZE, type AdminListingRow, type ListingStatus } from '../../lib/queries/adminTools';
-import { formatSyp } from '../../lib/format';
+import { formatSyp, COUNT, formatCount } from '../../lib/format';
 
 const STATUS: Record<ListingStatus, { label: string; cls: string }> = {
   pending: { label: 'بانتظار المراجعة', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
@@ -162,7 +162,7 @@ export function AdminListingsTabContent({ onAddLog, onPendingChange }: {
           <p className="bg-surface-container-lowest border border-border-light rounded-xl p-lg text-center text-text-muted">لا توجد إعلانات مطابقة.</p>
         ) : (
           <>
-            <p className="text-body-sm text-text-muted" data-testid="admin-listings-total">{data.total} إعلان</p>
+            <p className="text-body-sm text-text-muted" data-testid="admin-listings-total">{formatCount(data.total, COUNT.listing)}</p>
             <ul className="flex flex-col gap-sm">
               {data.rows.map(l => {
                 const st = STATUS[l.status] ?? STATUS.expired;

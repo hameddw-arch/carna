@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import CompareBar from '../components/CompareBar';
 import CarCard from '../components/CarCard';
 import { SponsoredCarCard } from '../components/AdSlot';
 import { fetchNativeAds } from '../lib/queries/promotions';
@@ -10,7 +11,7 @@ import { fetchListings, fetchGovernorates, fetchTagStats, LISTINGS_PAGE_SIZE } f
 import SaveSearchButton from '../components/SaveSearchButton';
 import { activeFilterEntries, filterChips, filtersFromParams, paramsFromFilters, SORT_OPTIONS, type FilterChip } from '../lib/listingSearch';
 import { countListings, type ListingSort } from '../lib/queries/listings';
-import { formatNumber } from '../lib/format';
+import { formatNumber, COUNT, formatCount } from '../lib/format';
 import { usePageView, trackFilter, trackSearch } from '../hooks/useAnalytics';
 import SEO from '../components/SEO';
 import Breadcrumb from '../components/Breadcrumb';
@@ -175,7 +176,7 @@ export default function BrowseCarsPage() {
             <main className="flex-1 min-w-0">
               <div className="flex flex-wrap gap-sm justify-between items-center mb-sm min-h-11">
                 <p className="text-[16px] leading-6 font-bold text-on-surface tabular-nums" aria-live="polite">
-                  {loading ? 'جاري التحميل...' : error ? '' : total === 0 ? 'لا توجد نتائج' : `${formatNumber(total)} سيارة`}
+                  {loading ? 'جاري التحميل...' : error ? '' : total === 0 ? 'لا توجد نتائج' : formatCount(total, COUNT.car)}
                 </p>
                 <label className="hidden md:flex items-center gap-xs text-[14px] text-on-surface-variant">
                   <span>ترتيب حسب</span>
@@ -229,7 +230,7 @@ export default function BrowseCarsPage() {
                     <div className="mt-md flex flex-wrap gap-sm">
                       {widen && (
                         <button type="button" onClick={() => go({ ...widen.chip.remove, page: 1 })} className="min-h-11 px-md py-xs rounded-lg bg-primary-container text-on-primary-container font-bold text-[15px]">
-                          ابحث بدون «{widen.chip.label.replace(/[«»]/g, '')}» ({formatNumber(widen.count)} سيارة)
+                          ابحث بدون «{widen.chip.label.replace(/[«»]/g, '')}» ({formatCount(widen.count, COUNT.car)})
                         </button>
                       )}
                       <button type="button" onClick={clearAll} className={`min-h-11 px-md py-xs rounded-lg font-bold text-[15px] ${widen ? 'border border-border-light text-on-surface hover:border-primary' : 'bg-primary-container text-on-primary-container'}`}>
@@ -281,6 +282,7 @@ export default function BrowseCarsPage() {
           </div>
         </div>
       </section>
+      <CompareBar />
     </>
   );
 }
