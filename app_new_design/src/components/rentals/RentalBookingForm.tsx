@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { BTN_OUTLINE, BTN_PRIMARY, CARD, FIELD, FIELD_LABEL, H2 } from '../ui/styles';
 import Icon from '../Icon';
 import { useAuth } from '../../contexts/AuthContext';
 import {
@@ -106,24 +107,24 @@ export default function RentalBookingForm({ car, carTitle, initialFrom, initialT
     });
     const wa = whatsappLink(done.office_whatsapp);
     return (
-      <div className="bg-surface-white border border-accent-yellow rounded-xl p-md mb-md" role="status">
-        <h2 className="font-headline-sm text-headline-sm mb-xs flex items-center gap-xs">
+      <div className="bg-surface-white border border-primary rounded-xl p-md" role="status">
+        <h2 className={`${H2} mb-xs flex items-center gap-xs`}>
           <Icon name="check_circle" className="text-primary" /> تم حفظ طلبك
         </h2>
         <p className="font-body-sm text-body-sm mb-xs">
           رقم الطلب: <strong dir="ltr">#{done.id.slice(0, 8)}</strong> · التقدير: <strong>{formatSyp(done.estimate.total)}</strong>
         </p>
-        <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-sm">
+        <p className="font-body-sm text-body-sm text-on-surface-variant mb-sm">
           وصل إشعار للمكتب. أرسل الطلب على واتساب المكتب لتسريع التأكيد، وستجد حالته في «حجوزاتي».
         </p>
         <div className="flex flex-wrap gap-sm">
           {wa && (
             <a href={`${wa}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"
-              className="flex-1 min-w-[160px] min-h-11 inline-flex items-center justify-center gap-xs rounded-lg bg-accent-yellow text-black font-bold">
+              className={`${BTN_PRIMARY} flex-1 min-w-[160px]`}>
               <Icon name="chat" /> أرسل الطلب على واتساب
             </a>
           )}
-          <Link to="/dashboard/rentals" className="flex-1 min-w-[140px] min-h-11 inline-flex items-center justify-center gap-xs rounded-lg border border-border-light font-bold">
+          <Link to="/dashboard/rentals" className={`${BTN_OUTLINE} flex-1 min-w-[140px]`}>
             <Icon name="receipt_long" /> حجوزاتي
           </Link>
         </div>
@@ -132,32 +133,29 @@ export default function RentalBookingForm({ car, carTitle, initialFrom, initialT
     );
   }
 
-  const field = 'w-full min-h-11 px-sm rounded-lg border border-border-light bg-surface-white dark:bg-surface-container font-body-md text-body-md';
-  const label = 'block font-label-md text-label-md mb-1';
-
   return (
-    <form onSubmit={submit} className="bg-surface-white border border-border-light rounded-xl p-md mb-md" aria-labelledby="booking-title">
-      <h2 id="booking-title" className="font-headline-sm text-headline-sm mb-sm">طلب الحجز</h2>
+    <form onSubmit={submit} className={`${CARD} p-sm md:p-md`} aria-labelledby="booking-title">
+      <h2 id="booking-title" className={`${H2} mb-sm`}>طلب الحجز</h2>
 
-      <div className="grid grid-cols-2 gap-sm mb-sm">
+      <div className="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-sm mb-sm">
         <div>
-          <label htmlFor="bk-from" className={label}>تاريخ الاستلام</label>
-          <input id="bk-from" type="date" required min={today} value={pickup} className={field}
+          <label htmlFor="bk-from" className={FIELD_LABEL}>تاريخ الاستلام</label>
+          <input id="bk-from" type="date" required min={today} value={pickup} className={FIELD}
             onChange={e => { const v = e.target.value; setPickup(v); if (ISO.test(v) && ret < v) setRet(v); }} />
         </div>
         <div>
-          <label htmlFor="bk-to" className={label}>تاريخ التسليم</label>
-          <input id="bk-to" type="date" required min={pickup || today} value={ret} className={field}
+          <label htmlFor="bk-to" className={FIELD_LABEL}>تاريخ التسليم</label>
+          <input id="bk-to" type="date" required min={pickup || today} value={ret} className={FIELD}
             onChange={e => setRet(e.target.value)} />
         </div>
       </div>
 
       {car.with_driver_available && car.without_driver_available ? (
         <fieldset className="mb-sm">
-          <legend className={label}>السائق</legend>
+          <legend className={FIELD_LABEL}>السائق</legend>
           <div className="grid grid-cols-2 gap-xs">
             {[false, true].map(v => (
-              <label key={String(v)} className={`min-h-11 flex items-center justify-center gap-xs rounded-lg border cursor-pointer font-body-sm text-body-sm ${withDriver === v ? 'border-accent-yellow bg-accent-yellow/10 font-bold' : 'border-border-light'}`}>
+              <label key={String(v)} className={`min-h-12 flex items-center justify-center rounded-lg border cursor-pointer text-[15px] focus-within:ring-2 focus-within:ring-primary ${withDriver === v ? 'bg-primary-container text-on-primary-container border-primary-container font-bold' : 'border-border-light hover:border-outline'}`}>
                 <input type="radio" name="bk-driver" className="sr-only" checked={withDriver === v} onChange={() => setWithDriver(v)} />
                 {v ? 'مع سائق' : 'بدون سائق'}
               </label>
@@ -169,13 +167,13 @@ export default function RentalBookingForm({ car, carTitle, initialFrom, initialT
       )}
 
       <div className="mb-sm">
-        <label htmlFor="bk-loc" className={label}>مكان الاستلام</label>
+        <label htmlFor="bk-loc" className={FIELD_LABEL}>مكان الاستلام</label>
         <input id="bk-loc" type="text" maxLength={200} value={pickupLocation} onChange={e => setPickupLocation(e.target.value)}
-          placeholder="مثال: مطار دمشق الدولي، أو عنوان المكتب" className={field} />
+          placeholder="مثال: مطار دمشق الدولي، أو عنوان المكتب" className={FIELD} />
       </div>
 
       <label className="flex items-center gap-xs mb-sm min-h-11 font-body-sm text-body-sm cursor-pointer">
-        <input type="checkbox" checked={isExpat} onChange={e => setIsExpat(e.target.checked)} className="w-5 h-5 accent-accent-yellow" />
+        <input type="checkbox" checked={isExpat} onChange={e => setIsExpat(e.target.checked)} className="w-5 h-5 rounded text-accent-yellow focus:ring-accent-yellow" />
         أنا مغترب أزور سوريا
       </label>
 
@@ -188,40 +186,40 @@ export default function RentalBookingForm({ car, carTitle, initialFrom, initialT
             </p>
             {estimate.driver > 0 && <p className="flex justify-between gap-xs"><span>السائق</span><span className="whitespace-nowrap">{formatSyp(estimate.driver)}</span></p>}
             <p className="flex justify-between gap-xs font-bold text-body-md mt-xs"><span>التقدير</span><span className="whitespace-nowrap">{formatSyp(estimate.total)}</span></p>
-            <p className="text-text-muted dark:text-on-surface-variant mt-xs">السعر النهائي يؤكده المكتب{car.deposit_amount ? `، ومبلغ الضمان ${formatSyp(car.deposit_amount)} يُدفع للمكتب ويُسترد.` : '.'}</p>
+            <p className="text-on-surface-variant mt-xs">السعر النهائي يؤكده المكتب{car.deposit_amount ? `، ومبلغ الضمان ${formatSyp(car.deposit_amount)} يُدفع للمكتب ويُسترد.` : '.'}</p>
           </>
         ) : estimateError ? (
-          <p className="text-error">{estimateError}</p>
+          <p className="text-error dark:text-red-400">{estimateError}</p>
         ) : (
-          <p className="text-text-muted dark:text-on-surface-variant">اختر التاريخين لرؤية السعر التقديري.</p>
+          <p className="text-on-surface-variant">اختر التاريخين لرؤية السعر التقديري.</p>
         )}
       </div>
 
       {!user ? (
         <Link to="/login" state={{ from: location.pathname + location.search }}
-          className="w-full min-h-11 inline-flex items-center justify-center gap-xs rounded-lg bg-accent-yellow text-black font-bold">
+          className={`${BTN_PRIMARY} w-full`}>
           <Icon name="account_circle" /> سجّل الدخول لإرسال الطلب
         </Link>
       ) : !user.phone ? (
-        <Link to="/account-settings" className="w-full min-h-11 inline-flex items-center justify-center gap-xs rounded-lg bg-accent-yellow text-black font-bold">
+        <Link to="/account-settings" className={`${BTN_PRIMARY} w-full`}>
           <Icon name="call" /> أضف رقم هاتفك لإرسال الطلب
         </Link>
       ) : (
         <>
           <div className="mb-sm">
-            <label htmlFor="bk-name" className={label}>الاسم</label>
-            <input id="bk-name" type="text" required minLength={2} maxLength={80} value={name} onChange={e => setName(e.target.value)} className={field} autoComplete="name" />
-            <p className="mt-1 font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">
+            <label htmlFor="bk-name" className={FIELD_LABEL}>الاسم</label>
+            <input id="bk-name" type="text" required minLength={2} maxLength={80} value={name} onChange={e => setName(e.target.value)} className={FIELD} autoComplete="name" />
+            <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant">
               سيصل للمكتب رقم هاتف حسابك: <span dir="ltr">{toLocalPhone(user.phone)}</span>
             </p>
           </div>
           <div className="mb-sm">
-            <label htmlFor="bk-notes" className={label}>ملاحظات (اختياري)</label>
-            <textarea id="bk-notes" rows={2} maxLength={1000} value={notes} onChange={e => setNotes(e.target.value)} className={`${field} py-xs`} />
+            <label htmlFor="bk-notes" className={FIELD_LABEL}>ملاحظات (اختياري)</label>
+            <textarea id="bk-notes" rows={2} maxLength={1000} value={notes} onChange={e => setNotes(e.target.value)} className={`${FIELD} py-xs`} />
           </div>
-          {submitError && <p role="alert" className="mb-sm text-error font-body-sm text-body-sm">{submitError}</p>}
+          {submitError && <p role="alert" className="mb-sm text-error dark:text-red-400 font-body-sm text-body-sm">{submitError}</p>}
           <button type="submit" disabled={submitting || !estimate}
-            className="w-full min-h-11 inline-flex items-center justify-center gap-xs rounded-lg bg-accent-yellow text-black font-bold disabled:opacity-60">
+            className={`${BTN_PRIMARY} w-full`}>
             <Icon name="send" /> {submitting ? 'جارٍ الإرسال…' : 'أرسل طلب الحجز'}
           </button>
         </>

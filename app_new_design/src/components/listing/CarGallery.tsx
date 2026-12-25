@@ -10,7 +10,7 @@ const SWIPE = 40;
  * Car photos: the whole photo (never cropped), previous/next, a counter, and every photo as a
  * thumbnail. Right-to-left: the next photo is to the left. Give it a `key` per listing.
  */
-export default function CarGallery({ images, title }: { images: string[]; title: string }) {
+export default function CarGallery({ images, title, label = 'صور السيارة', emptyText = 'لم يضف البائع صوراً' }: { images: string[]; title: string; label?: string; emptyText?: string }) {
   const [index, setIndex] = useState(0);
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const touchX = useRef<number | null>(null);
@@ -37,7 +37,7 @@ export default function CarGallery({ images, title }: { images: string[]; title:
   const arrow = 'absolute top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-surface-white text-on-surface border border-border-light flex items-center justify-center hover:border-primary transition-colors';
 
   return (
-    <section aria-label="صور السيارة" className="flex flex-col gap-xs min-w-0">
+    <section aria-label={label} className="flex flex-col gap-xs min-w-0">
       <div
         className="relative w-full aspect-[4/3] lg:aspect-[3/2] rounded-xl overflow-hidden border border-border-light bg-surface-container"
         onTouchStart={e => { touchX.current = e.touches.length === 1 ? e.touches[0].clientX : null; }}
@@ -51,8 +51,8 @@ export default function CarGallery({ images, title }: { images: string[]; title:
         {showPlaceholder ? (
           <>
             <img src={PLACEHOLDER} alt="" className="w-full h-full object-contain" />
-            <p className="absolute bottom-3 inset-x-0 text-center text-[14px] text-on-surface-variant">
-              {noPhotos ? 'لم يضف البائع صوراً' : 'تعذّر تحميل هذه الصورة'}
+            <p className="absolute bottom-3 inset-x-0 text-center text-[14px] text-black/70">
+              {noPhotos ? emptyText : 'تعذّر تحميل هذه الصورة'}
             </p>
           </>
         ) : (

@@ -3,6 +3,7 @@ import type { Plan } from '../../lib/queries/index';
 import { usePlans } from '../../hooks/usePlans';
 import { formatPlanPrice } from '../../lib/planUtils';
 import Icon from '../Icon';
+import { BTN_OUTLINE, BTN_PRIMARY } from '../ui/styles';
 
 // Single source for plan cards (P1-05): name, price and features come from the
 // `plans` table, which is also what `purchase_plan` charges on the server.
@@ -28,7 +29,7 @@ export default function PlansTable({ audience, onSelect, ctaTo = '/plans', freeT
     return (
       <div className="text-center py-lg">
         <p className="text-text-muted dark:text-on-surface-variant mb-sm">تعذّر التحميل، تحقق من اتصالك</p>
-        <button onClick={retry} className="px-md py-xs border border-border-light rounded-lg font-label-lg text-label-lg hover:bg-surface-container dark:text-on-surface">إعادة المحاولة</button>
+        <button type="button" onClick={retry} className={BTN_OUTLINE}>إعادة المحاولة</button>
       </div>
     );
   }
@@ -54,32 +55,28 @@ export default function PlansTable({ audience, onSelect, ctaTo = '/plans', freeT
       {plans.map(plan => {
         const isCurrent = !!currentPlanId && plan.id === currentPlanId;
         const free = plan.price_syp === 0;
-        const btnClass = `mt-auto block w-full text-center py-sm rounded-lg font-label-lg text-label-lg transition-all active:scale-95 disabled:opacity-50 ${
-          plan.is_highlighted
-            ? 'bg-accent-yellow text-black hover:brightness-95'
-            : 'border border-text-primary dark:border-border-light text-text-primary dark:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container-high'
-        }`;
+        const btnClass = `mt-auto w-full ${plan.is_highlighted ? BTN_PRIMARY : BTN_OUTLINE}`;
         const label = free ? (isCurrent ? 'باقتك الحالية' : 'ابدأ مجاناً') : isCurrent ? 'تجديد الباقة' : 'اشترك الآن';
 
         return (
           <div
             key={plan.id}
-            className={`relative bg-surface-white dark:bg-surface rounded-xl p-md flex flex-col text-start ${
-              plan.is_highlighted ? 'border-2 border-accent-yellow shadow-lg' : 'border border-border-light'
+            className={`bg-surface-white rounded-xl p-md flex flex-col text-start ${
+              plan.is_highlighted ? 'border-2 border-accent-yellow' : 'border border-border-light'
             }`}
           >
-            {isCurrent && (
-              <span className="absolute top-sm end-sm bg-verification-blue/10 text-verification-blue px-xs py-base rounded-full text-[11px] font-bold">باقتك الحالية</span>
-            )}
-            <h3 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-xs">{plan.name_ar}</h3>
-            <div className="flex items-baseline gap-xs mb-md">
-              <span className="font-headline-lg text-headline-lg text-text-primary dark:text-on-surface" dir="ltr">{formatPlanPrice(plan)}</span>
+            <div className="flex items-center justify-between gap-sm mb-xs">
+              <h3 className="text-[20px] leading-8 font-bold text-text-primary">{plan.name_ar}</h3>
+              {isCurrent && !free && <span className="text-body-sm font-bold text-on-surface-variant shrink-0">باقتك الحالية</span>}
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-xs mb-md">
+              <span className="text-[28px] leading-9 font-bold text-text-primary tabular-nums" dir="ltr">{formatPlanPrice(plan)}</span>
               {!free && <span className="font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">/ {plan.duration_days} يوماً</span>}
             </div>
             <ul className="space-y-sm flex-1 mb-lg">
               {(plan.features || []).map((f, i) => (
-                <li key={i} className={`flex items-center gap-xs font-body-sm text-body-sm ${f.included ? 'text-text-primary dark:text-on-surface' : 'text-text-muted dark:text-on-surface-variant'}`}>
-                  <Icon name={f.included ? 'check_circle' : 'cancel'} className={`text-[20px] ${f.included ? 'text-verification-blue dark:text-blue-400' : ''}`} />
+                <li key={i} className={`flex items-start gap-xs text-body-md ${f.included ? 'text-text-primary dark:text-on-surface' : 'text-text-muted dark:text-on-surface-variant'}`}>
+                  <Icon name={f.included ? 'check' : 'close'} label={f.included ? undefined : 'غير متاح'} className="text-[20px] mt-0.5 shrink-0" />
                   {f.text}
                 </li>
               ))}

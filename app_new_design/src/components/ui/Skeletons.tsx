@@ -33,9 +33,9 @@ export function SkeletonCarRow() {
 /** Same frame as a workshop row in the directory: square image beside three lines. */
 export function SkeletonWorkshopCard() {
   return (
-    <div className="bg-surface-white dark:bg-surface border border-border-light rounded-lg flex overflow-hidden h-24 animate-pulse" aria-hidden="true">
-      <div className="w-24 h-full shrink-0 bg-surface-container dark:bg-surface-container-high" />
-      <div className="p-md flex-1 flex flex-col gap-sm">
+    <div className="bg-surface-white border border-border-light rounded-xl p-3 md:p-sm flex items-center gap-sm animate-pulse" aria-hidden="true">
+      <div className="w-16 h-16 shrink-0 rounded-lg bg-surface-container dark:bg-surface-container-high" />
+      <div className="flex-1 flex flex-col gap-sm">
         <div className="h-4 w-2/3 rounded bg-surface-container dark:bg-surface-container-high" />
         <div className="h-3 w-1/2 rounded bg-surface-container dark:bg-surface-container-high" />
         <div className="h-3 w-1/4 rounded bg-surface-container dark:bg-surface-container-high" />

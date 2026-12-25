@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import CarCard from '../components/CarCard';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import { fetchListings, fetchUrgentListings, fetchGovernorates, fetchDistinctMakes, fetchDistinctModels, fetchServices } from '../lib/queries/index';
-import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
+import WorkshopCard from '../components/WorkshopCard';
+import { workshopRating } from '../lib/workshopRating';
 import BodyTypeGrid from '../components/BodyTypeGrid';
 import { paramsFromFilters } from '../lib/listingSearch';
 import { usePageView } from '../hooks/useAnalytics';
@@ -269,38 +270,7 @@ export default function HomePage() {
         <div className="max-w-container-max mx-auto">
           <SectionHead title="أبرز ورشات الصيانة" to="/workshops" link="كل الورشات" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-sm">
-            {topWorkshops.map(w => {
-              const r = workshopRating(w);
-              return (
-                <Link key={w.id} to={`/workshop/${w.id}`} className="min-w-0 bg-surface-white border border-border-light rounded-xl p-3 md:p-sm flex items-center gap-sm hover:border-outline transition-colors">
-                  <div className="w-16 h-16 rounded-lg bg-surface-container dark:bg-surface-white flex items-center justify-center overflow-hidden flex-shrink-0">
-                    {w.image ? (
-                      <img className="w-full h-full object-cover" src={w.image} alt={w.name} loading="lazy" />
-                    ) : (
-                      <Icon name="home_repair_service" className="text-[28px] text-tertiary" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1">
-                      <h3 className="text-[17px] leading-7 font-bold text-text-primary truncate">{w.name}</h3>
-                      {w.verified && (
-                        <Icon name="verified" className="text-verification-blue dark:text-blue-400 text-[18px]" label="ورشة موثّقة" fill />
-                      )}
-                    </div>
-                    <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-xs truncate">{[w.category, w.city].filter(Boolean).join(' · ') || 'ورشة صيانة'}</p>
-                    {r ? (
-                      <div className="flex items-center text-accent-yellow">
-                        <Icon name="star" className="text-[14px]" fill />
-                        <span className="font-label-sm text-label-sm text-text-primary dark:text-on-surface ms-1">{r.value}</span>
-                        <span className="font-label-sm text-label-sm text-text-muted ms-1">({r.count} تقييم)</span>
-                      </div>
-                    ) : (
-                      <span className="font-label-sm text-label-sm text-text-muted">{NEW_WORKSHOP_LABEL}</span>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
+            {topWorkshops.map(w => <WorkshopCard key={w.id} workshop={w} />)}
           </div>
         </div>
       </section>
