@@ -29,7 +29,7 @@ export default function Terms() {
 
         <div className="mt-xl text-center pb-xl">
           <p className="font-body-md text-body-md text-text-muted mb-md">هل لديك استفسار حول الشروط؟</p>
-          <Link to="/contact" className="inline-block bg-primary text-on-primary px-lg py-sm rounded-lg font-label-lg transition-all hover:brightness-110 active:scale-95">تواصل معنا</Link>
+          <Link to="/contact" className="inline-block bg-primary-container text-on-primary-container px-lg py-sm rounded-lg font-label-lg transition-all hover:brightness-110 active:scale-95">تواصل معنا</Link>
         </div>
       </div>
     </main>

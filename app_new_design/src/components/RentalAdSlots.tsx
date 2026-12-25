@@ -37,7 +37,7 @@ function FeaturedOffice({ ad, placement, governorate }: { ad: AdPick; placement:
         <span className="flex-1 min-w-0">
           <span className="flex items-center gap-xs font-label-lg text-label-lg font-bold truncate">
             <span className="truncate">{ad.office_name}</span>
-            {ad.office_verified && <Icon name="verified" className="text-[16px] text-accent-yellow shrink-0" label="مكتب موثّق" />}
+            {ad.office_verified && <Icon name="verified" className="text-[16px] text-primary shrink-0" label="مكتب موثّق" />}
           </span>
           <span className="flex items-center gap-0.5 font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">
             <Icon name="location_on" className="text-[14px]" />{ad.office_governorate}

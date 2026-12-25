@@ -109,7 +109,7 @@ export default function RentalAdsPanel({ userId, approved, cars }: { userId: str
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-sm">
         <section aria-labelledby="ad-office" className="bg-surface-white border border-border-light rounded-xl p-md flex flex-col gap-sm" data-testid="rental-ad-office">
-          <h2 id="ad-office" className="font-headline-sm text-headline-sm font-bold flex items-center gap-xs"><Icon name="add_business" className="text-accent-yellow" /> مكتب مميز</h2>
+          <h2 id="ad-office" className="font-headline-sm text-headline-sm font-bold flex items-center gap-xs"><Icon name="add_business" className="text-primary" /> مكتب مميز</h2>
           <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">
             يظهر مكتبك في قسم «مكاتب مميزة» أعلى صفحة التأجير وصفحة المغتربين، في كل المحافظات.
           </p>
@@ -119,7 +119,7 @@ export default function RentalAdsPanel({ userId, approved, cars }: { userId: str
         </section>
 
         <section aria-labelledby="ad-car" className="bg-surface-white border border-border-light rounded-xl p-md flex flex-col gap-sm" data-testid="rental-ad-car">
-          <h2 id="ad-car" className="font-headline-sm text-headline-sm font-bold flex items-center gap-xs"><Icon name="directions_car" className="text-accent-yellow" /> سيارة ممولة</h2>
+          <h2 id="ad-car" className="font-headline-sm text-headline-sm font-bold flex items-center gap-xs"><Icon name="directions_car" className="text-primary" /> سيارة ممولة</h2>
           <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">
             تظهر سيارتك بين نتائج البحث في صفحة التأجير بشارة «ممول». إذا أوقفت السيارة يتوقف ظهور إعلانها.
           </p>

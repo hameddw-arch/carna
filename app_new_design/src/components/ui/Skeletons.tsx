@@ -1,15 +1,15 @@
 // P1-04: placeholders shown while a list is loading. Each keeps the shape of the real card
 // so the page does not jump when the data arrives.
 
-/** Same frame as CarCard: image, title, details, price. */
+/** Same frame as CarCard: 4:3 image, title, price, details. */
 export function SkeletonCard() {
   return (
-    <div className="bg-surface-white dark:bg-surface border border-border-light rounded-lg overflow-hidden animate-pulse" aria-hidden="true">
-      <div className="h-28 md:h-48 bg-surface-container dark:bg-surface-container-high" />
-      <div className="p-sm md:p-md flex flex-col gap-sm">
-        <div className="h-5 w-3/4 rounded bg-surface-container dark:bg-surface-container-high" />
-        <div className="h-4 w-1/2 rounded bg-surface-container dark:bg-surface-container-high" />
-        <div className="h-6 w-1/3 rounded bg-surface-container dark:bg-surface-container-high" />
+    <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden animate-pulse" aria-hidden="true">
+      <div className="aspect-[4/3] bg-surface-container dark:bg-surface-container-highest" />
+      <div className="p-3 md:p-sm flex flex-col gap-2">
+        <div className="h-5 w-3/4 rounded bg-surface-container dark:bg-surface-container-highest" />
+        <div className="h-7 w-1/2 rounded bg-surface-container dark:bg-surface-container-highest" />
+        <div className="h-4 w-2/3 rounded bg-surface-container dark:bg-surface-container-highest" />
       </div>
     </div>
   );

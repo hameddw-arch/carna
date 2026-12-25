@@ -17,7 +17,7 @@ export function Button({
   const baseStyles = 'inline-flex items-center justify-center gap-2 rounded-base font-bold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap';
   
   const variants = {
-    primary: 'bg-primary text-black hover:bg-primary-dark',
+    primary: 'bg-primary-container text-black hover:brightness-95',
     secondary: 'bg-transparent text-text-main border border-black hover:bg-surface',
     outline: 'bg-transparent text-text-main border border-border-light hover:bg-surface hover:border-text-main',
     ghost: 'bg-transparent text-text-muted hover:text-text-main hover:bg-surface',

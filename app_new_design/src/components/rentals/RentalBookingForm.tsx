@@ -108,7 +108,7 @@ export default function RentalBookingForm({ car, carTitle, initialFrom, initialT
     return (
       <div className="bg-surface-white border border-accent-yellow rounded-xl p-md mb-md" role="status">
         <h2 className="font-headline-sm text-headline-sm mb-xs flex items-center gap-xs">
-          <Icon name="check_circle" className="text-accent-yellow" /> تم حفظ طلبك
+          <Icon name="check_circle" className="text-primary" /> تم حفظ طلبك
         </h2>
         <p className="font-body-sm text-body-sm mb-xs">
           رقم الطلب: <strong dir="ltr">#{done.id.slice(0, 8)}</strong> · التقدير: <strong>{formatSyp(done.estimate.total)}</strong>

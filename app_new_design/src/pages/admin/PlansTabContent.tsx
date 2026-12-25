@@ -90,7 +90,7 @@ export function PlansTabContent({ onAddLog }: { onAddLog: (action: string, type:
                       onChange={e => setDraft(plan.id, { days: e.target.value })} className={inputClass} />
                   </label>
                   <button onClick={() => save(plan)} disabled={savingId === plan.id}
-                    className="col-span-2 sm:col-span-1 flex items-center justify-center gap-xs bg-primary text-on-primary px-md py-2 rounded font-bold text-sm min-h-[44px] disabled:opacity-50">
+                    className="col-span-2 sm:col-span-1 flex items-center justify-center gap-xs bg-primary-container text-on-primary-container px-md py-2 rounded font-bold text-sm min-h-[44px] disabled:opacity-50">
                     <Icon name="save" className="text-[18px]" />
                     حفظ
                   </button>

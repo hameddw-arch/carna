@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useFavorites } from '../hooks/useFavorites';
 import { useExchangeRate } from '../hooks/useExchangeRate';
-import { formatKm, formatNumber, formatPrice, formatPriceAlt } from '../lib/format';
+import { formatKm, formatPrice, formatPriceAlt } from '../lib/format';
 import type { CarCardData } from '../lib/listingMapper';
 import Icon from './Icon';
 import { getOptimizedImageUrl, imageSrcSet } from '../lib/imageUrl';
+import { PLACEHOLDER } from '../lib/queries/utils';
 
 export type { CarCardData };
 
@@ -32,91 +33,63 @@ export default function CarCard({ car, priority, sponsored, onOpen }: { car: Car
     });
   };
 
-  return (
-    <div className="bg-surface-white border border-border-light rounded-lg overflow-hidden relative group hover:border-accent-yellow transition-all">
+  const specs = [car.location, car.year, car.km != null ? formatKm(car.km) : null].filter(Boolean);
+  const terms = [car.isNegotiable && 'قابل للتفاوض', car.acceptsSwap && 'يقبل المقايضة'].filter(Boolean);
+  // Only paid badges, and every one the seller paid for: urgent and pinned are bought separately.
+  const badges = [car.urgent && 'مستعجل', car.pinned && 'مميز'].filter(Boolean);
 
-      {(sponsored || car.urgent || car.pinned) && (
-        <div className="absolute top-0 end-0 z-10 flex flex-col items-end">
-          {sponsored && (
-            <div className="bg-secondary text-on-secondary dark:bg-blue-600 dark:text-white px-sm py-1 font-label-sm text-label-sm shadow-sm">ممول</div>
-          )}
-          {car.pinned && (
-            <div className="flex items-center gap-1 bg-text-primary text-accent-yellow dark:bg-black px-sm py-1 font-label-sm text-label-sm shadow-sm">
-              <Icon name="star" className="text-[14px]" fill />
-              مميز
-            </div>
-          )}
-          {car.urgent && (
-            <div className="bg-accent-yellow text-black px-sm py-1 font-label-sm text-label-sm shadow-sm">مستعجل</div>
-          )}
-        </div>
-      )}
-      <button
-        onClick={handleFavoriteClick}
-        aria-label={fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
-        className="absolute top-2 start-2 z-10 w-11 h-11 bg-surface-white/80 backdrop-blur rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors shadow-sm"
-      >
-        <Icon name="favorite" className="text-[20px]" fill={fav} />
-      </button>
-      <Link to={`/car/${car.id}`} onClick={onOpen} className="block h-28 md:h-48 overflow-hidden relative">
+  return (
+    <article className="relative flex flex-col h-full bg-surface-white border border-border-light rounded-xl overflow-hidden">
+      <Link to={`/car/${car.id}`} onClick={onOpen} tabIndex={-1} aria-hidden="true" className="block relative aspect-[4/3] bg-surface-container overflow-hidden">
         <img
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover"
           src={getOptimizedImageUrl(car.image, 600)}
           srcSet={imageSrcSet(car.image)}
           sizes="(min-width: 1024px) 320px, 50vw"
           width={600}
           height={450}
-          alt={car.title}
+          alt=""
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
+          onError={e => {
+            const img = e.currentTarget;
+            if (img.src.endsWith(PLACEHOLDER)) return;
+            img.removeAttribute('srcset');
+            img.src = PLACEHOLDER;
+          }}
         />
-        {(car.isNegotiable || car.acceptsSwap) && (
-          <div className="absolute bottom-1 start-1 md:bottom-2 md:start-2 flex flex-wrap gap-1">
-            {car.isNegotiable && (
-              <span className="bg-black/70 text-white text-[10px] md:text-[11px] font-bold px-1.5 md:px-2 py-0.5 rounded">قابل للتفاوض</span>
-            )}
-            {car.acceptsSwap && (
-              <span className="bg-black/70 text-white text-[10px] md:text-[11px] font-bold px-1.5 md:px-2 py-0.5 rounded">مقايضة</span>
-            )}
-          </div>
+        {(sponsored || badges.length > 0) && (
+          <span className="absolute top-2 end-2 flex flex-col items-end gap-1 text-[12px] leading-5 font-bold">
+            {sponsored && <span className="bg-[#101010] text-white px-2 py-0.5 rounded-lg">ممول</span>}
+            {badges.map(b => <span key={b as string} className="bg-primary-container text-on-primary-container px-2 py-0.5 rounded-lg">{b}</span>)}
+          </span>
         )}
       </Link>
-      <div className="p-xs md:p-sm">
-        <Link to={`/car/${car.id}`} onClick={onOpen} className="flex items-center min-h-11 mb-xs hover:opacity-80 transition-opacity">
-          <h3 className="font-label-lg text-label-lg md:font-headline-sm md:text-headline-sm text-text-primary line-clamp-2 md:line-clamp-none">{car.title}</h3>
-        </Link>
-        <p className="font-label-lg text-label-lg md:font-headline-sm md:text-headline-sm text-primary dark:text-primary-fixed-dim font-bold" dir="ltr" style={{ textAlign: 'right' }}>
+      <button
+        type="button"
+        onClick={handleFavoriteClick}
+        aria-label={fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+        aria-pressed={fav}
+        className="absolute top-1 start-1 z-10 w-11 h-11 flex items-center justify-center group/fav"
+      >
+        <span className={`w-9 h-9 rounded-full bg-surface-white flex items-center justify-center transition-colors ${fav ? 'text-error' : 'text-on-surface group-hover/fav:text-error'}`}>
+          <Icon name="favorite" className="text-[20px]" fill={fav} />
+        </span>
+      </button>
+      <div className="flex flex-col flex-1 gap-1 p-3 md:p-sm">
+        <h3 className="text-[15px] leading-6 md:text-[18px] md:leading-7 font-bold text-text-primary">
+          <Link to={`/car/${car.id}`} onClick={onOpen} className="line-clamp-2 hover:underline underline-offset-4">{car.title}</Link>
+        </h3>
+        <p className="text-[17px] leading-7 md:text-[22px] md:leading-8 font-bold text-text-primary tabular-nums text-right" dir="ltr">
           {formatPrice(car.price, car.currency)}
         </p>
-        {alt && <p className="hidden md:block text-body-sm text-text-muted" dir="ltr" style={{ textAlign: 'right' }}>{alt}</p>}
-        <div className="flex flex-wrap items-center gap-x-sm gap-y-1 md:gap-sm text-secondary mt-xs md:mt-sm">
-          {car.location && (
-            <div className="flex items-center gap-1">
-              <Icon name="location_on" className="text-[14px] md:text-[18px]" />
-              <span className="text-[12px] md:font-body-sm md:text-body-sm text-text-muted">{car.location}</span>
-            </div>
-          )}
-          {car.year != null && (
-            <div className="flex items-center gap-1">
-              <Icon name="calendar_today" className="text-[14px] md:text-[18px]" />
-              <span className="text-[12px] md:font-body-sm md:text-body-sm text-text-muted">{car.year}</span>
-            </div>
-          )}
-          {car.km != null && (
-            <div className="flex items-center gap-1">
-              <Icon name="speed" className="text-[14px] md:text-[18px]" />
-              <span className="text-[12px] md:font-body-sm md:text-body-sm text-text-muted">{formatKm(car.km)}</span>
-            </div>
-          )}
-          {car.viewCount !== undefined && (
-            <div className="hidden md:flex items-center gap-1">
-              <Icon name="visibility" className="text-[14px] md:text-[18px]" />
-              <span className="text-[12px] md:font-body-sm md:text-body-sm text-text-muted">{formatNumber(car.viewCount)} مشاهدة</span>
-            </div>
-          )}
-        </div>
+        {alt && <p className="hidden md:block text-body-sm text-text-muted tabular-nums text-right" dir="ltr">{alt}</p>}
+        <p className="mt-auto pt-1 text-[13px] leading-5 md:text-[14px] md:leading-6 text-on-surface-variant tabular-nums">
+          {specs.join(' · ')}
+        </p>
+        {terms.length > 0 && <p className="text-[13px] leading-5 text-text-muted">{terms.join(' · ')}</p>}
       </div>
-    </div>
+    </article>
   );
 }

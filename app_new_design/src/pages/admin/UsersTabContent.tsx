@@ -56,8 +56,8 @@ export function UsersTabContent({
                   <td className="p-md">{user.email}</td>
                   <td className="p-md text-tertiary">{user.phone || '-'}</td>
                   <td className="p-md">
-                    <span className={`px-2 py-1 rounded text-[10px] font-bold text-white
-                      ${user.is_admin ? 'bg-primary' : 'bg-gray-400'}`}>
+                    <span className={`px-2 py-1 rounded text-[12px] font-bold
+                      ${user.is_admin ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container-highest text-on-surface'}`}>
                       {user.is_admin ? 'مدير' : 'مستخدم عادي'}
                     </span>
                     {user.is_banned && (

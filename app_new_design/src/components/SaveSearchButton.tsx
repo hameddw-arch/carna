@@ -50,14 +50,14 @@ export default function SaveSearchButton({ filters }: { filters: ListingFilters 
     return (
       <div role="status" data-testid="save-search-done" className="w-full md:w-auto md:max-w-md min-w-0 flex flex-col gap-1 rounded-lg border border-border-light bg-surface-container-lowest dark:bg-surface-container px-md py-sm">
         <p className="flex items-start gap-xs font-label-lg text-label-lg text-on-surface">
-          <Icon name="check_circle" className="text-[20px] shrink-0 text-primary dark:text-yellow-400" />
+          <Icon name="check_circle" className="text-[20px] shrink-0 text-primary" />
           <span className="min-w-0">سنُعلمك عند نشر سيارة تطابق هذا البحث</span>
         </p>
         <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant break-words">
           تصلك الإشعارات داخل كارنا، 3 كحد أقصى يومياً.
           {pushBlocked && ' إشعارات المتصفح مغلقة، يمكنك تفعيلها من إعدادات المتصفح.'}
         </p>
-        <Link to="/favorites#saved-searches" className="self-start font-body-sm text-body-sm text-primary dark:text-yellow-400 font-bold hover:underline">
+        <Link to="/favorites#saved-searches" className="self-start font-body-sm text-body-sm text-primary font-bold hover:underline">
           إدارة تنبيهات البحث
         </Link>
       </div>
@@ -71,9 +71,9 @@ export default function SaveSearchButton({ filters }: { filters: ListingFilters 
         onClick={onClick}
         disabled={state === 'saving' || loading}
         data-testid="save-search"
-        className="inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-lg border border-primary-container dark:border-yellow-500 bg-surface-container-lowest dark:bg-surface text-on-surface font-label-lg text-label-lg hover:bg-primary-container/20 transition-colors disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-xs min-h-[44px] px-md rounded-lg border border-primary-container bg-surface-container-lowest dark:bg-surface text-on-surface font-label-lg text-label-lg hover:bg-primary-container/20 transition-colors disabled:opacity-60"
       >
-        <Icon name="notifications_active" className="text-[20px] text-primary dark:text-yellow-400" />
+        <Icon name="notifications_active" className="text-[20px] text-primary" />
         {state === 'saving' ? 'جارٍ الحفظ…' : 'أعلمني بالسيارات الجديدة'}
       </button>
       {state === 'error' && (

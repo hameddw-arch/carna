@@ -292,7 +292,7 @@ export default function WorkshopRegistrationPage() {
                 {photos.map((p, i) => (
                   <div key={p.url} className="aspect-square rounded-lg overflow-hidden relative border border-border-light">
                     <img src={p.url} alt={`صورة ${i + 1}`} className="w-full h-full object-cover" />
-                    {i === 0 && <span className="absolute top-1 right-1 bg-primary text-white text-[10px] px-2 py-0.5 rounded">الغلاف</span>}
+                    {i === 0 && <span className="absolute top-1 right-1 bg-primary-container text-on-primary-container text-[10px] px-2 py-0.5 rounded">الغلاف</span>}
                     <button type="button" onClick={() => removePhoto(i)} aria-label="حذف الصورة" className="absolute top-1 left-1 w-7 h-7 rounded-full bg-error text-white flex items-center justify-center shadow">
                       <Icon name="close" className="text-[16px]" />
                     </button>

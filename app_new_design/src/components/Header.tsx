@@ -2,8 +2,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CarSearchBox from './CarSearchBox';
 import { useAuth } from '../contexts/AuthContext';
 import { useState, useEffect } from 'react';
-import logoDark from '../assets/carna-logo.svg';
-import logoLight from '../assets/carna-logo-white.svg';
+import logoDark from '../assets/carna-logo-horizontal.svg';
+import logoLight from '../assets/carna-logo-horizontal-reversed.svg';
 import NotificationBell from './NotificationBell';
 import Icon from './Icon';
 
@@ -49,54 +49,69 @@ export default function Header() {
     }
   };
 
-  const isActive = (path: string) => {
-    if (path === '/') {
-      return location.pathname === '/';
-    }
-    return location.pathname.startsWith(path);
+  // «السيارات» also covers a single car and the comparison page.
+  const isActive = (to: string) => {
+    const sections = to === '/browse' ? ['/browse', '/car', '/compare'] : [to];
+    return sections.some(p => path === p || path.startsWith(`${p}/`));
   };
 
-  const linkClass = (path: string) =>
-    isActive(path)
-      ? "text-primary dark:text-yellow-400 font-bold border-b-2 border-primary dark:border-yellow-400 pb-1 px-md font-label-lg text-label-lg transition-all whitespace-nowrap flex-shrink-0"
-      : "text-on-surface-variant dark:text-on-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-yellow-400 transition-colors duration-200 pb-1 border-b-2 border-transparent whitespace-nowrap flex-shrink-0 px-md";
+  const linkProps = (to: string) => ({
+    to,
+    'aria-current': isActive(to) ? ('page' as const) : undefined,
+    className: `inline-flex items-center h-16 border-b-[3px] border-t-[3px] border-t-transparent px-1 text-[15px] whitespace-nowrap transition-colors ${
+      isActive(to)
+        ? 'border-b-accent-yellow text-text-primary font-bold'
+        : 'border-b-transparent text-on-surface-variant font-medium hover:text-text-primary'
+    }`,
+  });
 
+  const mobileLinkProps = (to: string) => ({
+    to,
+    onClick: () => setIsMobileMenuOpen(false),
+    'aria-current': isActive(to) ? ('page' as const) : undefined,
+    className: `flex items-center min-h-12 border-s-[3px] ps-sm text-body-md ${
+      isActive(to) ? 'border-accent-yellow text-text-primary font-bold' : 'border-transparent text-on-surface-variant font-medium'
+    }`,
+  });
+
+  const iconBtn = 'relative flex items-center justify-center min-w-11 min-h-11 rounded-lg text-on-surface-variant hover:text-text-primary hover:bg-surface-container transition-colors';
 
   return (
-    <header className="bg-surface-white dark:bg-background border-b border-border-light dark:border-border-light sticky top-0 z-50">
-      <div className="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-16">
-        <div className="flex items-center gap-md">
+    <header className="bg-surface-white dark:bg-background border-b border-border-light sticky top-0 z-50 px-xs md:px-margin-desktop">
+      <div className="flex items-center gap-xs md:gap-md w-full max-w-container-max mx-auto h-16">
+        <div className="flex items-center shrink-0">
           <button
-            className="md:hidden flex items-center justify-center min-w-11 min-h-11 p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95 dark:text-on-surface"
+            className={`lg:hidden ${iconBtn}`}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
             aria-expanded={isMobileMenuOpen}
           >
             <Icon name={isMobileMenuOpen ? 'close' : 'menu'} />
           </button>
-          <Link to="/" className="flex items-center justify-center min-w-11 min-h-11">
-            <img alt="CARNA" className="h-8" src={isDark ? logoLight : logoDark} />
+          <Link to="/" aria-label="كارنا، الصفحة الرئيسية" className="flex items-center min-h-11 shrink-0">
+            {/* Brand guide: the horizontal lockup is never narrower than 112px. */}
+            <img alt="CARNA" width={120} height={50} className="w-[120px] h-auto" src={isDark ? logoLight : logoDark} />
           </Link>
         </div>
-        <nav className="hidden md:flex items-center gap-xl flex-nowrap justify-center flex-1">
-          <Link className={linkClass('/')} to="/">السيارات</Link>
-          <Link className={linkClass('/workshops')} to="/workshops">الورشات</Link>
-          <Link className={linkClass('/rent')} to="/rent">تأجير السيارات</Link>
-          <Link className={linkClass('/about')} to="/about">حول كارنا</Link>
+        <nav aria-label="القائمة الرئيسية" className="hidden lg:flex items-center gap-md xl:gap-lg">
+          <Link {...linkProps('/browse')}>السيارات</Link>
+          <Link {...linkProps('/workshops')}>الورشات</Link>
+          <Link {...linkProps('/rent')}>تأجير السيارات</Link>
+          <Link {...linkProps('/about')}>حول كارنا</Link>
         </nav>
-        <CarSearchBox className="hidden lg:block w-64 xl:w-80" />
-        <div className="flex items-center gap-sm ml-auto">
+        <CarSearchBox className="hidden xl:block flex-1 min-w-0 max-w-xs ms-auto" />
+        <div className="flex items-center gap-1 ms-auto shrink-0 xl:ms-0">
           {/* Dark Mode Toggle */}
           <button
             onClick={toggleDarkMode}
-            className="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center min-w-11 min-h-11 p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95"
+            className={iconBtn}
             title={isDark ? "الوضع الفاتح" : "الوضع الليلي"}
             aria-label={isDark ? "تبديل إلى الوضع الفاتح" : "تبديل إلى الوضع الليلي"}
           >
             <Icon name={isDark ? 'light_mode' : 'dark_mode'} className="text-[24px]" />
           </button>
 
-          <Link to={sellTo} state={sellState} className="hidden md:inline-flex items-center bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-sm py-xs rounded-lg font-label-lg text-label-lg hover:bg-inverse-primary dark:hover:bg-yellow-400 transition-all active:scale-95">
+          <Link to={sellTo} state={sellState} className="hidden md:inline-flex items-center min-h-11 mx-1 px-sm rounded-xl bg-primary-container text-on-primary-container text-[15px] font-bold whitespace-nowrap hover:brightness-95 transition">
             + بيع سيارتك
           </Link>
           {user ? (
@@ -104,7 +119,7 @@ export default function Header() {
               {/* Messages icon */}
               <Link
                 to="/messages"
-                className="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95"
+                className={iconBtn}
                 title="الرسائل"
               >
                 <Icon name="chat" className="text-[24px]" />
@@ -121,12 +136,12 @@ export default function Header() {
                 <Icon name="logout" className="text-[18px]" />
                 <span className="hidden md:inline">خروج</span>
               </button>
-              <Link to="/dashboard" className="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95" title="لوحة التحكم">
+              <Link to="/dashboard" className={iconBtn} title="لوحة التحكم">
                 <Icon name="account_circle" className="text-[28px]" />
               </Link>
             </>
           ) : (
-            <Link to="/login" className="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95" title="تسجيل الدخول / حساب جديد">
+            <Link to="/login" className={iconBtn} title="تسجيل الدخول / حساب جديد">
               <Icon name="account_circle" className="text-[28px]" />
             </Link>
           )}
@@ -135,14 +150,14 @@ export default function Header() {
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div className="md:hidden absolute top-16 left-0 right-0 bg-surface-white dark:bg-background border-b border-border-light dark:border-border-light shadow-lg">
-          <nav className="flex flex-col p-md gap-4">
-            <CarSearchBox onSearch={() => setIsMobileMenuOpen(false)} />
-            <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/')} to="/">السيارات</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/workshops')} to="/workshops">الورشات</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/rent')} to="/rent">تأجير السيارات</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className={linkClass('/about')} to="/about">حول كارنا</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} to={sellTo} state={sellState} className="text-center bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-sm py-xs rounded-lg font-label-lg hover:bg-inverse-primary dark:hover:bg-yellow-400 transition-all">
+        <div className="lg:hidden absolute top-16 left-0 right-0 bg-surface-white dark:bg-surface border-b border-border-light shadow-lg">
+          <nav aria-label="القائمة الرئيسية" className="flex flex-col p-sm gap-1">
+            <CarSearchBox className="mb-xs" onSearch={() => setIsMobileMenuOpen(false)} />
+            <Link {...mobileLinkProps('/browse')}>السيارات</Link>
+            <Link {...mobileLinkProps('/workshops')}>الورشات</Link>
+            <Link {...mobileLinkProps('/rent')}>تأجير السيارات</Link>
+            <Link {...mobileLinkProps('/about')}>حول كارنا</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} to={sellTo} state={sellState} className="flex items-center justify-center min-h-12 mt-xs rounded-xl bg-primary-container text-on-primary-container font-bold hover:brightness-95 transition">
               + بيع سيارتك
             </Link>
             {user && (
@@ -171,7 +186,7 @@ export default function Header() {
           state={sellState}
           aria-label="بيع سيارتك"
           title="بيع سيارتك"
-          className="sell-fab md:hidden fixed end-4 z-40 w-14 h-14 rounded-full bg-[#FDB700] text-black shadow-lg flex items-center justify-center active:scale-95 transition-transform"
+          className="sell-fab md:hidden fixed end-4 z-40 w-14 h-14 rounded-full bg-primary-container text-on-primary-container shadow-lg flex items-center justify-center active:scale-95 transition-transform"
         >
           <Icon name="add" className="text-[32px]" />
         </Link>

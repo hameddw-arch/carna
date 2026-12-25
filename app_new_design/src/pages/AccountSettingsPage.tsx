@@ -206,7 +206,7 @@ export default function AccountSettingsPage() {
                 <button 
                   onClick={handleSave} 
                   disabled={isSaving}
-                  className="bg-primary text-on-primary px-lg py-xs rounded-lg font-label-lg font-bold hover:brightness-110 transition-all disabled:opacity-50"
+                  className="bg-primary-container text-on-primary-container px-lg py-xs rounded-lg font-label-lg font-bold hover:brightness-110 transition-all disabled:opacity-50"
                 >
                   {isSaving ? 'جاري الحفظ...' : 'حفظ التغييرات'}
                 </button>

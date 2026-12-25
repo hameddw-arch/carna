@@ -8,9 +8,10 @@ interface BreadcrumbItem {
 
 interface BreadcrumbProps {
   items: BreadcrumbItem[]
+  className?: string
 }
 
-export default function Breadcrumb({ items }: BreadcrumbProps) {
+export default function Breadcrumb({ items, className = 'mb-lg' }: BreadcrumbProps) {
   const schemaItems = items.map((item, idx) => ({
     '@type': 'ListItem',
     position: idx + 1,
@@ -28,7 +29,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
         })}
       </script>
 
-      <nav aria-label="breadcrumb" className="flex items-center gap-xs text-text-muted font-body-sm text-body-sm mb-lg">
+      <nav aria-label="breadcrumb" className={`flex items-center gap-xs text-text-muted font-body-sm text-body-sm ${className}`}>
         {items.map((item, idx) => (
           <div key={idx} className="flex items-center gap-xs">
             {item.href ? (

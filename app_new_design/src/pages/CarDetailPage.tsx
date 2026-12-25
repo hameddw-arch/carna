@@ -88,7 +88,7 @@ export default function CarDetailPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background text-on-surface gap-4">
         <p>تعذّر تحميل الإعلان. تحقق من الاتصال وحاول مرة أخرى.</p>
-        <button onClick={() => navigate('/browse')} className="bg-primary text-on-primary px-4 py-2 rounded">
+        <button onClick={() => navigate('/browse')} className="bg-primary-container text-on-primary-container px-4 py-2 rounded">
           العودة لتصفح السيارات
         </button>
       </div>

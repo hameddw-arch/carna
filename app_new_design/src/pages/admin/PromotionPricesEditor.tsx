@@ -79,7 +79,7 @@ export function PromotionPricesEditor({ onAddLog }: { onAddLog: (action: string,
                     مفعّل
                   </label>
                   <button onClick={() => save(row)} disabled={savingType === row.type}
-                    className="flex items-center justify-center gap-xs bg-primary text-on-primary px-md py-2 rounded font-bold text-sm min-h-[44px] disabled:opacity-50">
+                    className="flex items-center justify-center gap-xs bg-primary-container text-on-primary-container px-md py-2 rounded font-bold text-sm min-h-[44px] disabled:opacity-50">
                     <Icon name="save" className="text-[18px]" />
                     حفظ
                   </button>

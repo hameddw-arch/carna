@@ -113,7 +113,7 @@ function SocialLinksEditor({ value, onSave }: { value: unknown; onSave: (v: Reco
             className="flex-1 min-w-0 px-3 py-2 rounded border border-border-light bg-surface text-body-sm text-on-surface" />
         </label>
       ))}
-      <button onClick={save} className="self-start flex items-center gap-xs bg-primary text-on-primary px-md py-2 rounded font-bold text-sm min-h-[44px]">
+      <button onClick={save} className="self-start flex items-center gap-xs bg-primary-container text-on-primary-container px-md py-2 rounded font-bold text-sm min-h-[44px]">
         <Icon name="save" className="text-[18px]" /> حفظ الروابط
       </button>
     </div>
@@ -223,7 +223,7 @@ export function SettingsTabContent({
             />
             <button
               onClick={onAddGovernorate}
-              className="bg-primary text-white px-md py-sm rounded hover:bg-primary/90 transition-colors font-bold text-sm"
+              className="bg-primary-container text-on-primary-container px-md py-sm rounded hover:bg-primary/90 transition-colors font-bold text-sm"
             >
               إضافة
             </button>

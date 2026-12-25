@@ -197,7 +197,7 @@ export default function AdvertisePage() {
                     placeholder="ماذا تريد أن تعلن، وفي أي محافظة، ومتى؟" className={`${inputCls} resize-y`} />
                 </label>
                 {error && <p role="alert" className="text-error text-body-sm">{error}</p>}
-                <button type="submit" disabled={sending} className="min-h-[48px] rounded-lg bg-primary text-on-primary font-bold disabled:opacity-60 flex items-center justify-center gap-xs">
+                <button type="submit" disabled={sending} className="min-h-[48px] rounded-lg bg-primary-container text-on-primary-container font-bold disabled:opacity-60 flex items-center justify-center gap-xs">
                   <Icon name="send" className="text-[18px]" /> {sending ? 'جارٍ الإرسال…' : 'أرسل الطلب'}
                 </button>
                 <p className="text-body-sm text-on-surface-variant">لا نستعمل رقمك إلا للتواصل بخصوص هذا الطلب.</p>

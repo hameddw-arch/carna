@@ -20,7 +20,7 @@ export async function emailAdminNewListing(listing: { id: string; title: string;
       <h2 style="color:#0d0d0d">إعلان جديد على كارنا</h2>
       <p><strong>${listing.title}</strong></p>
       <p>المدينة: ${listing.city} &nbsp;|&nbsp; السعر: ${formatPrice(listing.price, listing.price_currency)}</p>
-      <a href="https://carna.online/admin" style="display:inline-block;background:#FDB700;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
+      <a href="https://carna.online/admin" style="display:inline-block;background:#FFB800;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
         راجع الإعلان الآن
       </a>
     </div>`
@@ -35,7 +35,7 @@ export async function emailSellerListingApproved(to: string, listingTitle: strin
       <h2 style="color:#16A34A">إعلانك مقبول ومنشور!</h2>
       <p>تم مراجعة إعلان <strong>${listingTitle}</strong> والموافقة عليه.</p>
       <p>إعلانك الآن ظاهر لجميع المستخدمين على كارنا.</p>
-      <a href="https://carna.online/listing/${listingId}" style="display:inline-block;background:#FDB700;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
+      <a href="https://carna.online/listing/${listingId}" style="display:inline-block;background:#FFB800;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
         شاهد إعلانك
       </a>
     </div>`
@@ -69,7 +69,7 @@ export async function emailAdminTopupRequest(userPhone: string, amount: number, 
       <p>المستخدم: <strong>${userPhone}</strong></p>
       <p>المبلغ: <strong>${formatSyp(amount)}</strong></p>
       <p>الطريقة: ${method}</p>
-      <a href="https://carna.online/admin" style="display:inline-block;background:#FDB700;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
+      <a href="https://carna.online/admin" style="display:inline-block;background:#FFB800;color:#0d0d0d;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:16px">
         تأكيد الشحن من الإدارة
       </a>
     </div>`

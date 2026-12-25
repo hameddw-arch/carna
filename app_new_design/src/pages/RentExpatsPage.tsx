@@ -79,7 +79,7 @@ export default function RentExpatsPage() {
                 <Link to={`/rent/office/${o.slug}`} className="block bg-surface-white border border-border-light rounded-xl p-md hover:border-accent-yellow">
                   <p className="font-bold flex items-center gap-xs mb-xs">
                     {o.name}
-                    {o.verified && <Icon name="verified" className="text-accent-yellow text-[18px]" label="مكتب موثّق" />}
+                    {o.verified && <Icon name="verified" className="text-primary text-[18px]" label="مكتب موثّق" />}
                     <span className="ms-auto font-body-sm text-body-sm font-normal text-text-muted dark:text-on-surface-variant flex items-center gap-0.5">
                       <Icon name="location_on" className="text-[16px]" />{o.governorate}
                     </span>
@@ -87,7 +87,7 @@ export default function RentExpatsPage() {
                   <ul className="space-y-0.5">
                     {o.services.map(s => (
                       <li key={s.service} className="font-body-sm text-body-sm flex items-start gap-xs">
-                        <Icon name="check_circle" className="text-accent-yellow text-[16px] mt-0.5" />
+                        <Icon name="check_circle" className="text-primary text-[16px] mt-0.5" />
                         <span>{SERVICE_LABELS[s.service]}{s.price_note ? ` — ${s.price_note}` : ''}</span>
                       </li>
                     ))}

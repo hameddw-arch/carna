@@ -117,7 +117,7 @@ export function PromotionsReviewTabContent({ onAddLog, onPendingCount }: {
         </div>
         {!creating && (
           <button onClick={() => setCreating(true)} data-testid="campaign-create-open"
-            className="flex items-center gap-xs bg-primary text-on-primary rounded-lg px-md min-h-[44px] font-bold text-body-sm">
+            className="flex items-center gap-xs bg-primary-container text-on-primary-container rounded-lg px-md min-h-[44px] font-bold text-body-sm">
             <Icon name="add" className="text-[18px]" /> إعلان خارجي جديد
           </button>
         )}
@@ -188,7 +188,7 @@ export function PromotionsReviewTabContent({ onAddLog, onPendingCount }: {
                             className="flex-1 flex items-center justify-center gap-xs border border-border-light text-on-surface rounded px-md py-2 text-sm min-h-[44px] disabled:opacity-50">
                             <Icon name="pause" className="text-[18px]" /> إيقاف</button>
                         : <button onClick={() => setStatus(c, 'active')} disabled={busyId === c.id}
-                            className="flex-1 flex items-center justify-center gap-xs bg-primary text-on-primary rounded px-md py-2 font-bold text-sm min-h-[44px] disabled:opacity-50">
+                            className="flex-1 flex items-center justify-center gap-xs bg-primary-container text-on-primary-container rounded px-md py-2 font-bold text-sm min-h-[44px] disabled:opacity-50">
                             <Icon name="play_arrow" className="text-[18px]" /> استئناف</button>}
                       <button onClick={() => setStatus(c, 'ended')} disabled={busyId === c.id}
                         className="flex-1 flex items-center justify-center gap-xs border border-error text-error rounded px-md py-2 text-sm min-h-[44px] disabled:opacity-50">
@@ -212,7 +212,7 @@ export function PromotionsReviewTabContent({ onAddLog, onPendingCount }: {
                     ) : (
                       <div className="flex gap-xs">
                         <button onClick={() => decide(c, true)} disabled={busyId === c.id}
-                          className="flex-1 flex items-center justify-center gap-xs bg-primary text-on-primary rounded px-md py-2 font-bold text-sm min-h-[44px] disabled:opacity-50">
+                          className="flex-1 flex items-center justify-center gap-xs bg-primary-container text-on-primary-container rounded px-md py-2 font-bold text-sm min-h-[44px] disabled:opacity-50">
                           <Icon name="check" className="text-[18px]" /> موافقة
                         </button>
                         <button onClick={() => { setRejectingId(c.id); setReason(''); }} disabled={busyId === c.id}

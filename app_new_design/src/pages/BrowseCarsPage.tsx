@@ -134,11 +134,15 @@ export default function BrowseCarsPage() {
         type="website"
         jsonLd={localBusinessSchema()}
       />
-      <Breadcrumb items={[
-        { label: 'الرئيسية', href: '/' },
-        { label: 'تصفح السيارات' }
-      ]} />
-      <section className="py-lg md:py-xl px-margin-mobile md:px-margin-desktop bg-surface-white dark:bg-surface border-b border-border-light">
+      <div className="px-margin-mobile md:px-margin-desktop pt-xs bg-surface-white dark:bg-surface">
+        <div className="max-w-container-max mx-auto">
+          <Breadcrumb className="mb-0" items={[
+            { label: 'الرئيسية', href: '/' },
+            { label: 'تصفح السيارات' }
+          ]} />
+        </div>
+      </div>
+      <section className="pt-sm pb-lg md:pb-xl px-margin-mobile md:px-margin-desktop bg-surface-white dark:bg-surface border-b border-border-light">
         <div className="max-w-container-max mx-auto flex flex-col gap-lg">
           <CarSearchBox className="w-full max-w-2xl" />
           <div>
@@ -156,7 +160,7 @@ export default function BrowseCarsPage() {
                 {hasFilters ? 'نتائج البحث' : 'جميع السيارات المعروضة'}
               </h1>
               {!loading && !error && (
-                <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant" aria-live="polite">
+                <p className="mt-1 font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant" aria-live="polite">
                   {total === 0 ? 'لا توجد نتائج' : `${formatNumber(total)} سيارة`}
                 </p>
               )}
@@ -167,7 +171,7 @@ export default function BrowseCarsPage() {
               <select
                 value={filters.sort ?? 'newest'}
                 onChange={e => go({ sort: e.target.value as ListingSort, page: 1 })}
-                className="min-h-11 bg-transparent border-none focus:ring-0 font-bold text-primary dark:text-yellow-400"
+                className="min-h-11 bg-transparent border-none focus:ring-0 font-bold text-primary"
               >
                 {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
@@ -190,7 +194,7 @@ export default function BrowseCarsPage() {
                     حاول تغيير خيارات الفلترة أو التوسّع في نطاق البحث لرؤية المزيد من النتائج.
                   </p>
                   {hasFilters && (
-                    <button onClick={() => setSearchParams(new URLSearchParams())} className="bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-lg py-xs rounded-lg font-label-lg">
+                    <button onClick={() => setSearchParams(new URLSearchParams())} className="bg-primary-container text-on-primary-container px-lg py-xs rounded-lg font-label-lg">
                       مسح جميع الفلاتر
                     </button>
                   )}
@@ -221,13 +225,13 @@ export default function BrowseCarsPage() {
                         type="button"
                         onClick={loadMore}
                         disabled={loadingMore}
-                        className="min-h-11 px-xl border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-yellow-500/10 transition-all disabled:opacity-60"
+                        className="min-h-11 px-xl border border-primary text-primary rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-primary-container/10 transition-all disabled:opacity-60"
                       >
                         {loadingMore ? 'جاري التحميل...' : 'مشاهدة المزيد'}
                       </button>
                     )}
                     {page > 1 && (
-                      <button type="button" onClick={() => go({ page: 1 })} className="min-h-11 px-md font-label-lg text-primary dark:text-yellow-400 hover:underline">
+                      <button type="button" onClick={() => go({ page: 1 })} className="min-h-11 px-md font-label-lg text-primary hover:underline">
                         العودة إلى أول النتائج
                       </button>
                     )}

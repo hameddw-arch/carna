@@ -160,7 +160,7 @@ export default function RentalDashboardPage() {
 
   const stat = (label: string, value: string, icon: string) => (
     <div className="bg-surface-white border border-border-light rounded-xl p-md">
-      <Icon name={icon} className="text-accent-yellow" />
+      <Icon name={icon} className="text-primary" />
       <p className="font-headline-md text-headline-md mt-xs">{value}</p>
       <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">{label}</p>
     </div>
@@ -174,7 +174,7 @@ export default function RentalDashboardPage() {
         <div>
           <h1 className="font-headline-lg text-headline-lg flex items-center gap-xs flex-wrap">
             {office.name}
-            {office.verified && <Icon name="verified" className="text-accent-yellow" label="مكتب موثّق" />}
+            {office.verified && <Icon name="verified" className="text-primary" label="مكتب موثّق" />}
           </h1>
           <span className={`inline-block mt-xs px-sm py-0.5 rounded-full font-body-sm text-body-sm font-bold ${STATUS_INFO[office.status].cls}`}>{STATUS_INFO[office.status].label}</span>
         </div>

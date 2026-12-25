@@ -144,9 +144,9 @@ export default function WorkshopDetailsPage() {
       
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-xs py-sm text-label-sm font-label-sm text-on-surface-variant mb-base">
-        <Link className="hover:text-accent-yellow transition-colors" to="/">الرئيسية</Link>
+        <Link className="hover:text-primary transition-colors" to="/">الرئيسية</Link>
         <Icon name="chevron_left" className="text-[14px]" />
-        <Link className="hover:text-accent-yellow transition-colors" to="/workshops">الورش</Link>
+        <Link className="hover:text-primary transition-colors" to="/workshops">الورش</Link>
         <Icon name="chevron_left" className="text-[14px]" />
         <span className="text-text-primary font-bold">{service.name}</span>
       </nav>
@@ -216,7 +216,7 @@ export default function WorkshopDetailsPage() {
           </div>
           <div className="flex items-center gap-md text-on-surface-variant font-body-sm text-body-sm">
             <div className="flex items-center gap-xs">
-              <Icon name="location_on" className="text-[18px] text-accent-yellow" />
+              <Icon name="location_on" className="text-[18px] text-primary" />
               {service.city || 'غير محدد'}
             </div>
             <div className="flex items-center gap-xs">
@@ -266,7 +266,7 @@ export default function WorkshopDetailsPage() {
               <div className="flex flex-wrap gap-sm">
                 {service.specialties.map((spec: string, i: number) => (
                   <div key={i} className="flex items-center gap-xs p-sm border border-border-light rounded-lg hover:border-accent-yellow transition-colors cursor-pointer group">
-                    <Icon name="verified" className="text-accent-yellow" />
+                    <Icon name="verified" className="text-primary" />
                     <span className="text-label-md font-label-md group-hover:text-primary transition-colors">{spec}</span>
                   </div>
                 ))}
@@ -307,7 +307,7 @@ export default function WorkshopDetailsPage() {
               <button 
                 onClick={handleSubmitReview}
                 disabled={isSubmittingReview || !newReview.trim()}
-                className="bg-primary hover:bg-primary-container text-white px-md py-xs rounded font-label-sm font-bold transition-colors disabled:opacity-50"
+                className="bg-primary-container hover:brightness-95 text-on-primary-container px-md py-xs rounded font-label-sm font-bold transition-colors disabled:opacity-50"
               >
                 {isSubmittingReview ? 'جاري الإرسال...' : 'إرسال التقييم'}
               </button>
@@ -353,7 +353,7 @@ export default function WorkshopDetailsPage() {
               )}
               {phone && <a className="flex items-center justify-between p-3 border border-border-light rounded-lg hover:bg-surface-container-low transition-all active:scale-[0.98] hover:opacity-70" href={`tel:${phone}`} onClick={() => logAdContact('service', id!, 'call')}>
                 <div className="flex items-center gap-xs">
-                  <Icon name="call" className="text-accent-yellow" />
+                  <Icon name="call" className="text-primary" />
                   <span className="font-body-md text-body-md" dir="ltr">{phone}</span>
                 </div>
                 <span className="text-label-sm text-on-surface-variant">اتصل الآن</span>
@@ -382,7 +382,7 @@ export default function WorkshopDetailsPage() {
               rel="noreferrer"
               className="flex items-center gap-sm p-3 border border-border-light rounded-lg hover:bg-surface-container-low transition-all active:scale-[0.98]"
             >
-              <Icon name="location_on" className="text-accent-yellow text-[32px]" fill />
+              <Icon name="location_on" className="text-primary text-[32px]" fill />
               <div className="flex-1">
                 <div className="font-bold text-text-primary">{service.city || 'غير محدد'}</div>
                 {service.address && <div className="text-body-sm text-on-surface-variant">{service.address}</div>}

@@ -124,7 +124,7 @@ export function PaymentMethodsEditor({ onAddLog }: { onAddLog: (action: string, 
         <textarea value={draft.instructions} onChange={e => setDraft({ ...draft, instructions: e.target.value })} rows={4} maxLength={1000} className={inputClass} />
       </label>
       <div className="flex gap-sm">
-        <button onClick={saveDraft} disabled={saving} className="flex items-center gap-xs bg-primary text-on-primary px-md py-2 rounded font-bold text-sm min-h-[44px] disabled:opacity-50">
+        <button onClick={saveDraft} disabled={saving} className="flex items-center gap-xs bg-primary-container text-on-primary-container px-md py-2 rounded font-bold text-sm min-h-[44px] disabled:opacity-50">
           <Icon name="save" className="text-[18px]" />
           حفظ
         </button>

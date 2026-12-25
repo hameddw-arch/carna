@@ -89,7 +89,7 @@ export default function ListingContactActions({ listingId, title, isOwner, isLog
       type="button"
       onClick={openWhatsApp}
       disabled={busy}
-      className={`bg-[#25D366] text-white rounded-lg font-bold flex justify-center items-center gap-xs hover:opacity-90 transition-opacity disabled:opacity-60 ${extra}`}
+      className={`bg-[#25D366] text-[#101010] rounded-lg font-bold flex justify-center items-center gap-xs hover:opacity-90 transition-opacity disabled:opacity-60 ${extra}`}
     >
       <WhatsAppIcon />
       تواصل عبر واتساب

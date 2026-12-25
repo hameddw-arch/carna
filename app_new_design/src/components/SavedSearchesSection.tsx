@@ -43,7 +43,7 @@ export default function SavedSearchesSection() {
   return (
     <section id="saved-searches" ref={ref} className="mt-xl scroll-mt-24" aria-labelledby="saved-searches-title">
       <h2 id="saved-searches-title" className="font-headline-sm text-headline-sm font-bold text-on-surface flex items-center gap-xs">
-        <Icon name="notifications_active" className="text-[22px] text-primary dark:text-yellow-400" />
+        <Icon name="notifications_active" className="text-[22px] text-primary" />
         تنبيهات البحث
       </h2>
       <p className="text-body-sm text-text-muted dark:text-on-surface-variant mt-1 mb-md">
@@ -55,7 +55,7 @@ export default function SavedSearchesSection() {
       ) : items.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border-light p-md text-body-md text-text-muted dark:text-on-surface-variant">
           لا توجد تنبيهات بعد. اختر فلاتر في{' '}
-          <Link to="/browse" className="text-primary dark:text-yellow-400 font-bold hover:underline">صفحة التصفح</Link>{' '}
+          <Link to="/browse" className="text-primary font-bold hover:underline">صفحة التصفح</Link>{' '}
           ثم اضغط «أعلمني بالسيارات الجديدة».
         </div>
       ) : (
@@ -74,13 +74,13 @@ export default function SavedSearchesSection() {
                 </div>
                 <div className="flex items-center gap-xs self-end sm:self-auto shrink-0">
                   <Link to={`/browse${qs ? `?${qs}` : ''}`}
-                    className="inline-flex items-center gap-1 min-h-[44px] px-sm rounded-lg text-primary dark:text-yellow-400 font-label-lg hover:bg-surface-container">
+                    className="inline-flex items-center gap-1 min-h-[44px] px-sm rounded-lg text-primary font-label-lg hover:bg-surface-container">
                     <Icon name="search" className="text-[18px]" /> النتائج
                   </Link>
                   <button type="button" onClick={() => toggle(s)} disabled={busy === s.id}
                     aria-pressed={s.active} data-testid="saved-search-toggle"
                     className="inline-flex items-center gap-1 min-h-[44px] px-sm rounded-lg border border-border-light text-on-surface font-label-lg hover:bg-surface-container disabled:opacity-60">
-                    <Icon name={s.active ? 'toggle_on' : 'toggle_off'} className={`text-[22px] ${s.active ? 'text-primary dark:text-yellow-400' : ''}`} />
+                    <Icon name={s.active ? 'toggle_on' : 'toggle_off'} className={`text-[22px] ${s.active ? 'text-primary' : ''}`} />
                     {s.active ? 'إيقاف' : 'تفعيل'}
                   </button>
                 </div>

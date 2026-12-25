@@ -10,7 +10,7 @@ export default function LoadError({ onRetry, className = '' }: { onRetry: () => 
       <button
         type="button"
         onClick={onRetry}
-        className="min-h-11 px-lg border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-yellow-500/10 transition-all"
+        className="min-h-11 px-lg border border-primary text-primary rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-primary-container/10 transition-all"
       >
         إعادة المحاولة
       </button>

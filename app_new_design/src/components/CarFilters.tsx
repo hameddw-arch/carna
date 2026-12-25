@@ -34,8 +34,8 @@ const labelClass = 'font-label-sm text-label-sm text-text-muted dark:text-on-sur
 const chipClass = (active: boolean) =>
   `min-h-11 px-md py-xs border rounded-full font-label-sm transition-colors ${
     active
-      ? 'border-primary dark:border-yellow-400 bg-primary-container dark:bg-yellow-500/20 text-primary dark:text-yellow-400'
-      : 'border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400'
+      ? 'border-primary bg-primary-container dark:bg-primary-container/20 text-on-primary-container dark:text-primary'
+      : 'border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary'
   }`;
 
 const YEARS = yearOptions();
@@ -148,7 +148,7 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={sheetOpen}
-        className="filter-fab md:hidden fixed start-4 end-[5.5rem] z-40 min-h-12 rounded-full bg-on-background dark:bg-surface-container-high text-white dark:text-on-surface border-2 border-[#FDB700] shadow-lg flex items-center justify-center gap-xs font-label-lg"
+        className="filter-fab md:hidden fixed start-4 end-[5.5rem] z-40 min-h-12 rounded-full bg-on-background dark:bg-surface-container-high text-white dark:text-on-surface border-2 border-[#FFB800] shadow-lg flex items-center justify-center gap-xs font-label-lg"
       >
         <Icon name="tune" />
         فلترة وترتيب ({formatNumber(appliedCount)})
@@ -203,16 +203,16 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
         )}
         <div className="flex flex-col gap-xs">
           <span className={labelClass}>حالة السيارة</span>
-          <div className="flex gap-xs">
+          <div className="flex flex-wrap gap-xs">
             {([['', 'الكل'], ...Object.entries(CONDITION_LABELS)] as [string, string][]).map(([code, label]) => (
               <button
                 key={code || 'all'}
                 type="button"
                 onClick={() => set('condition', code as ListingFilters['condition'] | '')}
-                className={`flex-1 min-h-11 py-2 border rounded-lg font-label-lg transition-colors ${
+                className={`flex-auto min-h-11 px-xs py-2 border rounded-lg text-body-sm font-medium transition-colors ${
                   (draft.condition ?? '') === code
-                    ? 'border-primary dark:border-yellow-400 bg-primary-container dark:bg-yellow-500/20 text-primary dark:text-yellow-400'
-                    : 'border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400'
+                    ? 'border-primary bg-primary-container dark:bg-primary-container/20 text-on-primary-container dark:text-primary'
+                    : 'border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary'
                 }`}
               >
                 {label}
@@ -351,19 +351,19 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
 
         {mobileSheet && (
           <div className="md:hidden sticky bottom-0 -mx-md px-md py-sm bg-surface-white dark:bg-surface border-t border-border-light flex gap-xs" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}>
-            <button type="submit" className="flex-1 min-h-12 bg-primary dark:bg-yellow-500 text-on-primary dark:text-black rounded-lg font-label-lg hover:brightness-110 transition-all" aria-live="polite">
+            <button type="submit" className="flex-1 min-h-12 bg-primary-container text-on-primary-container rounded-lg font-label-lg hover:brightness-110 transition-all" aria-live="polite">
               عرض النتائج{liveCount !== null ? ` (${formatNumber(liveCount)})` : ''}
             </button>
-            <button type="button" onClick={clear} className="min-h-12 px-md border border-border-light rounded-lg font-label-lg text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400 transition-colors">
+            <button type="button" onClick={clear} className="min-h-12 px-md border border-border-light rounded-lg font-label-lg text-text-muted dark:text-on-surface-variant hover:border-primary transition-colors">
               مسح الكل
             </button>
           </div>
         )}
         <div className={`${mobileSheet ? 'hidden md:flex' : 'flex'} gap-xs mt-xs`}>
-          <button type="submit" className="flex-1 min-h-11 bg-primary dark:bg-yellow-500 text-on-primary dark:text-black py-sm rounded-lg font-label-lg hover:brightness-110 transition-all">
+          <button type="submit" className="flex-1 min-h-11 bg-primary-container text-on-primary-container py-sm rounded-lg font-label-lg hover:brightness-110 transition-all">
             تطبيق الفلاتر
           </button>
-          <button type="button" onClick={clear} className="min-h-11 px-md py-sm border border-border-light rounded-lg font-label-lg text-text-muted dark:text-on-surface-variant hover:border-primary dark:hover:border-yellow-400 transition-colors">
+          <button type="button" onClick={clear} className="min-h-11 px-md py-sm border border-border-light rounded-lg font-label-lg text-text-muted dark:text-on-surface-variant hover:border-primary transition-colors">
             مسح
           </button>
         </div>

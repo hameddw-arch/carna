@@ -93,7 +93,7 @@ export function RentalOfficesTabContent({ onAddLog }: {
               <li key={r.id} data-testid="admin-rental-office" className="bg-surface-container-lowest border border-border-light rounded-xl p-md flex flex-col gap-sm min-w-0">
                 <div className="flex flex-wrap items-center gap-xs">
                   <span className="font-bold text-on-surface break-words min-w-0">{r.name}</span>
-                  {r.verified && <Icon name="verified" className="text-accent-yellow text-[18px]" label="موثّق" />}
+                  {r.verified && <Icon name="verified" className="text-primary text-[18px]" label="موثّق" />}
                   <span className={`text-label-sm px-2 py-0.5 rounded-full ${STATUS_INFO[r.status].cls}`}>{STATUS_INFO[r.status].label}</span>
                   <span className="text-body-sm text-text-muted ms-auto">{fmtDate(r.created_at)}</span>
                 </div>
@@ -115,7 +115,7 @@ export function RentalOfficesTabContent({ onAddLog }: {
                 </label>
                 <div className="flex flex-wrap gap-xs">
                   {r.status !== 'approved' && (
-                    <button onClick={() => review(r, 'approve')} disabled={busyId === r.id} className="flex-1 min-h-[44px] rounded px-md py-2 text-sm font-bold bg-primary text-on-primary disabled:opacity-50">قبول</button>
+                    <button onClick={() => review(r, 'approve')} disabled={busyId === r.id} className="flex-1 min-h-[44px] rounded px-md py-2 text-sm font-bold bg-primary-container text-on-primary-container disabled:opacity-50">قبول</button>
                   )}
                   {r.status === 'pending' && (
                     <button onClick={() => review(r, 'reject')} disabled={busyId === r.id} className="flex-1 min-h-[44px] rounded px-md py-2 text-sm font-bold border border-border-light text-on-surface disabled:opacity-50">رفض</button>

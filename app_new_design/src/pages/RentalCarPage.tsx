@@ -84,7 +84,7 @@ export default function RentalCarPage() {
         </p>
       )}
 
-      <div className="grid md:grid-cols-[3fr_2fr] gap-lg">
+      <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-lg">
         <section>
           <div className="aspect-[4/3] bg-surface-container rounded-xl overflow-hidden mb-sm">
             <img src={img ? getOptimizedImageUrl(img) : '/placeholder-car.svg'} srcSet={img ? imageSrcSet(img) : undefined}
@@ -106,7 +106,7 @@ export default function RentalCarPage() {
           <h1 className="font-headline-lg text-headline-lg mb-sm">{title}</h1>
           <div className="grid grid-cols-3 gap-xs mb-md">
             {prices.map(([label, v]) => (
-              <div key={label} className={`rounded-xl border p-sm text-center ${label === 'يومي' ? 'border-accent-yellow bg-accent-yellow/10' : 'border-border-light bg-surface-white'}`}>
+              <div key={label} className={`rounded-xl border px-xs py-sm text-center ${label === 'يومي' ? 'border-accent-yellow bg-accent-yellow/10' : 'border-border-light bg-surface-white'}`}>
                 <p className="font-label-md text-label-md text-text-muted dark:text-on-surface-variant">{label}</p>
                 <p className={`font-bold ${label === 'يومي' ? 'text-headline-sm font-headline-sm' : 'text-body-md font-body-md'}`}>{v ? formatSyp(v) : '—'}</p>
               </div>
@@ -181,7 +181,7 @@ export default function RentalCarPage() {
               <div className="min-w-0">
                 <p className="font-bold flex items-center gap-xs">
                   <span className="truncate">{office.name}</span>
-                  {office.verified && <Icon name="verified" className="text-accent-yellow text-[18px]" label="مكتب موثّق" />}
+                  {office.verified && <Icon name="verified" className="text-primary text-[18px]" label="مكتب موثّق" />}
                 </p>
                 <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">{office.governorate}{office.address ? ` — ${office.address}` : ''}</p>
               </div>

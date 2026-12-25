@@ -130,7 +130,7 @@ export default function RentalOfficePage() {
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-sm">
             {services.map(s => (
               <li key={s.service} className="bg-surface-white border border-border-light rounded-xl p-md flex items-start gap-sm">
-                <Icon name="check_circle" className="text-accent-yellow shrink-0" />
+                <Icon name="check_circle" className="text-primary shrink-0" />
                 <div>
                   <p className="font-bold">{SERVICE_LABELS[s.service]}</p>
                   {s.price_note && <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">{s.price_note}</p>}

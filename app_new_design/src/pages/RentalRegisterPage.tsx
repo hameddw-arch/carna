@@ -149,7 +149,7 @@ export default function RentalRegisterPage() {
           <p className="flex items-center gap-sm flex-wrap">
             <span className="font-label-lg text-label-lg">حالة الطلب:</span>
             <span className={`px-sm py-0.5 rounded-full font-body-sm text-body-sm font-bold ${STATUS_INFO[office.status].cls}`}>{STATUS_INFO[office.status].label}</span>
-            {office.verified && <span className="inline-flex items-center gap-0.5 font-body-sm text-body-sm"><Icon name="verified" className="text-accent-yellow text-[18px]" /> موثّق</span>}
+            {office.verified && <span className="inline-flex items-center gap-0.5 font-body-sm text-body-sm"><Icon name="verified" className="text-primary text-[18px]" /> موثّق</span>}
           </p>
           {office.reject_reason && (
             <div role="alert" className="p-sm rounded-lg bg-red-50 text-red-900 dark:bg-red-900/30 dark:text-red-200 font-body-sm text-body-sm">

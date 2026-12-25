@@ -47,7 +47,7 @@ export default function CarSearchBox({ className = '', onSearch }: CarSearchBoxP
       <button
         type="submit"
         aria-label="بحث"
-        className="absolute inset-y-0 end-0 w-11 flex items-center justify-center text-text-muted dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400"
+        className="absolute inset-y-0 end-0 w-11 flex items-center justify-center text-text-muted dark:text-on-surface-variant hover:text-primary"
       >
         <Icon name="search" className="text-[20px]" />
       </button>

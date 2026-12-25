@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'كارنا - سيارات وورشات سوريا',
         short_name: 'كارنا',
         description: 'سيارتك الجاية — هون',
-        theme_color: '#FDB700',
+        theme_color: '#FFB800',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',

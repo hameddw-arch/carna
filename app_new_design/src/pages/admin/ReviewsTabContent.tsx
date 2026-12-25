@@ -26,7 +26,7 @@ export function ReviewsTabContent({ reviews, onDeleteReview }: ReviewsTabContent
                 </div>
                 <div className="flex items-center gap-1">
                   {[...Array(5)].map((_, i) => (
-                    <Icon name="star" className={`text-sm ${i < review.rating ? 'text-yellow-500' : 'text-gray-300'}`} key={i} />
+                    <Icon name="star" className={`text-sm ${i < review.rating ? 'text-accent-yellow' : 'text-gray-300'}`} key={i} />
                   ))}
                 </div>
               </div>

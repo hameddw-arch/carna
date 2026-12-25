@@ -152,7 +152,7 @@ export default function HomePage() {
                 {dbGovernorates.map(gov => <option key={gov} value={gov}>{gov}</option>)}
               </select>
             </div>
-            <button type="submit" className="bg-accent-yellow text-text-primary min-h-11 h-11 rounded-lg font-headline-sm text-headline-sm hover:brightness-95 transition-all">
+            <button type="submit" className="bg-primary-container text-on-primary-container min-h-11 h-11 rounded-lg font-headline-sm text-headline-sm hover:brightness-95 transition-all">
               ابحث
             </button>
           </form>
@@ -163,12 +163,12 @@ export default function HomePage() {
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-end mb-lg">
             <div>
-              <div className="font-label-lg text-label-lg text-primary dark:text-yellow-400 mb-1">ابحث بالماركة</div>
+              <div className="font-label-lg text-label-lg text-primary mb-1">ابحث بالماركة</div>
               <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">كل الماركات، مكان واحد</h2>
             </div>
             <Link
               to="/browse"
-              className="flex items-center min-h-11 gap-1 font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors">
+              className="flex items-center min-h-11 gap-1 font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant hover:text-primary transition-colors">
               كل الماركات <Icon name="chevron_right" className="text-[16px] rtl:rotate-180" />
             </Link>
           </div>
@@ -203,7 +203,7 @@ export default function HomePage() {
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-center mb-lg">
             <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">أحدث السيارات المعروضة</h2>
-            <Link className="inline-flex items-center min-h-11 text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/browse">عرض الكل</Link>
+            <Link className="inline-flex items-center min-h-11 text-on-surface font-label-lg text-label-lg hover:underline" to="/browse">عرض الكل</Link>
           </div>
           <div className="flex flex-col md:flex-row gap-lg">
             <aside className="w-full md:w-1/4 flex flex-col gap-sm">
@@ -224,11 +224,11 @@ export default function HomePage() {
                 <div className="flex flex-col items-center justify-center bg-surface-white dark:bg-surface border border-border-light rounded-lg py-xl px-md h-full">
                   <Icon name="directions_car" className="text-[64px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm" />
                   <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">لا توجد سيارات معروضة بعد</h3>
-                  <Link to="/post-ad" className="bg-primary-container dark:bg-yellow-500 text-on-primary-container dark:text-black px-lg py-xs rounded-lg font-label-lg mt-sm">أضف سيارتك</Link>
+                  <Link to="/post-ad" className="bg-primary-container text-on-primary-container px-lg py-xs rounded-lg font-label-lg mt-sm">أضف سيارتك</Link>
                 </div>
               )}
               <div className="mt-xl flex justify-center">
-                <Link to="/browse" className="px-xl py-sm border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-yellow-500/10 transition-all">مشاهدة المزيد من السيارات</Link>
+                <Link to="/browse" className="px-xl py-sm border border-primary text-primary rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-primary-container/10 transition-all">مشاهدة المزيد من السيارات</Link>
               </div>
             </main>
           </div>
@@ -239,7 +239,7 @@ export default function HomePage() {
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-center mb-lg">
             <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">سيارات... على السريع</h2>
-            <Link className="inline-flex items-center min-h-11 text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/browse">عرض الكل</Link>
+            <Link className="inline-flex items-center min-h-11 text-on-surface font-label-lg text-label-lg hover:underline" to="/browse">عرض الكل</Link>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-sm md:gap-md">
             {urgentCars.map((car, idx) => (
@@ -251,7 +251,7 @@ export default function HomePage() {
 
       <section className="bg-surface-container dark:bg-background py-md">
         <div className="max-w-container-max mx-auto px-margin-desktop">
-          <div className="bg-secondary-container/10 dark:bg-blue-900/30 border border-secondary-container/30 dark:border-blue-800/50 rounded-lg p-sm flex items-center justify-between text-secondary dark:text-blue-400">
+          <div className="bg-secondary-container/10 dark:bg-blue-900/30 border border-secondary-container/30 dark:border-blue-800/50 rounded-lg p-sm flex items-center justify-between text-on-surface">
             <div className="flex items-center gap-sm">
               <Icon name="verified_user" className="text-[24px]" />
               <p className="font-body-md text-body-md font-medium">اطلب فحص أي سيارة في ورشة معتمدة قبل الشراء</p>
@@ -273,7 +273,7 @@ export default function HomePage() {
         <div className="max-w-container-max mx-auto">
           <div className="flex justify-between items-center mb-lg">
             <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">أبرز ورشات الصيانة</h2>
-            <Link className="inline-flex items-center min-h-11 text-secondary dark:text-blue-400 font-label-lg text-label-lg hover:underline" to="/workshops">استكشف الورشات</Link>
+            <Link className="inline-flex items-center min-h-11 text-on-surface font-label-lg text-label-lg hover:underline" to="/workshops">استكشف الورشات</Link>
           </div>
           <div className="flex gap-md overflow-x-auto pb-sm no-scrollbar">
             {topWorkshops.map(w => {
