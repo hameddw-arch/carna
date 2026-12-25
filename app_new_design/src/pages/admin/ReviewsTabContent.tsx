@@ -35,10 +35,10 @@ export function ReviewsTabContent({ reviews, onDeleteReview }: ReviewsTabContent
                 <span>{new Date(review.created_at).toLocaleDateString('ar-SY-u-nu-latn')}</span>
                 <button
                   onClick={() => onDeleteReview(review.id)}
-                  className="p-1 text-tertiary hover:text-error transition-colors"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:text-error transition-colors"
                   title="حذف"
                 >
-                  <Icon name="delete" className="text-sm" />
+                  <Icon name="delete" className="text-[20px]" />
                 </button>
               </div>
             </div>

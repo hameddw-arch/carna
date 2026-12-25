@@ -64,22 +64,23 @@ export function UsersTabContent({
                       <span className="mr-1 px-2 py-1 rounded text-[10px] font-bold text-white bg-red-600">محظور</span>
                     )}
                   </td>
-                  <td className="p-md text-center">
+                  <td className="p-md text-center whitespace-nowrap">
                     <button
                       onClick={() => onToggleUserAdmin(user.id, user.is_admin)}
-                      className="p-1 text-tertiary hover:text-primary transition-colors"
+                      className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:text-primary transition-colors"
                       title={user.is_admin ? 'إزالة صلاحيات مسؤول' : 'جعله مسؤول'}
+                      aria-label={user.is_admin ? 'إزالة صلاحيات مسؤول' : 'جعله مسؤول'}
                     >
-                      <Icon name={user.is_admin ? 'admin_panel_settings' : 'person'} className="text-sm" />
+                      <Icon name={user.is_admin ? 'admin_panel_settings' : 'person'} className="text-[20px]" />
                     </button>
                     {!user.is_admin && (
                       <button
                         onClick={() => onToggleUserBan(user.id, !!user.is_banned)}
-                        className={`p-1 transition-colors ${user.is_banned ? 'text-red-600 hover:text-green-600' : 'text-tertiary hover:text-red-600'}`}
+                        className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg transition-colors ${user.is_banned ? 'text-red-600 dark:text-red-400 hover:text-green-600' : 'text-tertiary hover:text-red-600'}`}
                         title={user.is_banned ? 'رفع الحظر' : 'حظر المستخدم'}
                         aria-label={user.is_banned ? 'رفع الحظر' : 'حظر المستخدم'}
                       >
-                        <Icon name="block" className="text-sm" />
+                        <Icon name="block" className="text-[20px]" />
                       </button>
                     )}
                   </td>

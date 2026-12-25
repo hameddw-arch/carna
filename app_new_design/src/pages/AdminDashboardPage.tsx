@@ -391,7 +391,7 @@ export default function AdminDashboardPage() {
                 <p className="font-label-lg text-label-lg text-on-primary-container text-right">{user.name || user.phone || user.email}</p>
                 <p className="font-label-sm text-label-sm text-on-primary-container/70 text-right">مشرف</p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-primary font-bold overflow-hidden border-2 border-white/50">
+              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-black font-bold overflow-hidden border-2 border-white/50">
                 {user.avatar_url
                   ? <img alt={user.name || 'المشرف'} className="w-full h-full object-cover" src={user.avatar_url} />
                   : <span>{(user.name || '؟').charAt(0)}</span>}
@@ -423,7 +423,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={async () => { await logout(); navigate('/login'); }}
-              className="flex items-center gap-xs px-sm py-3 text-error/80 hover:bg-error/10 transition-all rounded-lg active:scale-95 w-full text-right"
+              className="flex items-center gap-xs px-sm py-3 text-error hover:bg-error/10 transition-all rounded-lg active:scale-95 w-full text-right"
             >
               <Icon name="logout" />
               <span className="font-label-lg text-label-lg">تسجيل الخروج</span>

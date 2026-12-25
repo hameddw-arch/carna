@@ -68,63 +68,63 @@ export function AnalyticsTabContent() {
   return (
     <div className="space-y-6">
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-surface-white p-4 rounded-xl border border-border-light">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-blue-600 font-semibold">المستخدمون</p>
-              <p className="text-3xl font-bold text-blue-900 mt-2">{metrics.totalUsers}</p>
+              <p className="text-sm text-tertiary font-semibold">المستخدمون</p>
+              <p className="text-3xl font-bold text-on-surface mt-2">{metrics.totalUsers}</p>
             </div>
-            <Users className="w-10 h-10 text-blue-400 opacity-50" />
+            <Users className="w-8 h-8 text-tertiary" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
+        <div className="bg-surface-white p-4 rounded-xl border border-border-light">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-green-600 font-semibold">الإعلانات النشطة</p>
-              <p className="text-3xl font-bold text-green-900 mt-2">{metrics.activeListings}</p>
+              <p className="text-sm text-tertiary font-semibold">الإعلانات النشطة</p>
+              <p className="text-3xl font-bold text-on-surface mt-2">{metrics.activeListings}</p>
             </div>
-            <BarChart3 className="w-10 h-10 text-green-400 opacity-50" />
+            <BarChart3 className="w-8 h-8 text-tertiary" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-lg border border-purple-200">
+        <div className="bg-surface-white p-4 rounded-xl border border-border-light">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-purple-600 font-semibold">إجمالي المشاهدات</p>
-              <p className="text-3xl font-bold text-purple-900 mt-2">{metrics.totalViews.toLocaleString()}</p>
+              <p className="text-sm text-tertiary font-semibold">إجمالي المشاهدات</p>
+              <p className="text-3xl font-bold text-on-surface mt-2">{metrics.totalViews.toLocaleString('en-US')}</p>
             </div>
-            <Eye className="w-10 h-10 text-purple-400 opacity-50" />
+            <Eye className="w-8 h-8 text-tertiary" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-4 rounded-lg border border-orange-200">
+        <div className="bg-surface-white p-4 rounded-xl border border-border-light">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-orange-600 font-semibold">متوسط المشاهدات</p>
-              <p className="text-3xl font-bold text-orange-900 mt-2">{metrics.avgViewsPerListing}</p>
+              <p className="text-sm text-tertiary font-semibold">متوسط المشاهدات</p>
+              <p className="text-3xl font-bold text-on-surface mt-2">{metrics.avgViewsPerListing}</p>
             </div>
-            <TrendingUp className="w-10 h-10 text-orange-400 opacity-50" />
+            <TrendingUp className="w-8 h-8 text-tertiary" />
           </div>
         </div>
       </div>
 
       {/* Popular Listings */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-surface-white rounded-xl border border-border-light p-4">
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Eye className="w-5 h-5 text-blue-600" />
+          <Eye className="w-5 h-5 text-tertiary" />
           الإعلانات الأكثر مشاهدة
         </h3>
         {loading ? (
-          <p className="text-gray-500">جاري التحميل...</p>
+          <p className="text-tertiary">جاري التحميل...</p>
         ) : popularListings.length === 0 ? (
-          <p className="text-gray-500">لا توجد بيانات</p>
+          <p className="text-tertiary">لا توجد بيانات</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-gray-50">
+                <tr className="border-b border-border-light bg-surface-container-low text-tertiary">
                   <th className="text-right p-2">الاسم</th>
                   <th className="text-right p-2">الماركة</th>
                   <th className="text-right p-2">السعر</th>
@@ -133,12 +133,12 @@ export function AnalyticsTabContent() {
               </thead>
               <tbody>
                 {popularListings.map(listing => (
-                  <tr key={listing.id} className="border-b hover:bg-gray-50">
+                  <tr key={listing.id} className="border-b border-border-light hover:bg-surface-container-lowest">
                     <td className="p-2 font-medium">{listing.title}</td>
                     <td className="p-2">{listing.make}</td>
                     <td className="p-2" dir="ltr">{formatPrice(listing.price, listing.price_currency)}</td>
                     <td className="p-2 text-center">
-                      <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-semibold">
+                      <span className="bg-surface-container-highest text-on-surface px-2 py-1 rounded text-xs font-semibold">
                         {listing.views}
                       </span>
                     </td>
@@ -152,30 +152,30 @@ export function AnalyticsTabContent() {
 
       {/* Search Analytics */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <div className="bg-surface-white rounded-xl border border-border-light p-4">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <Search className="w-5 h-5 text-green-600" />
+            <Search className="w-5 h-5 text-tertiary" />
             أكثر المصطلحات البحثية
           </h3>
           {loading ? (
-            <p className="text-gray-500">جاري التحميل...</p>
+            <p className="text-tertiary">جاري التحميل...</p>
           ) : searchAnalytics.length === 0 ? (
-            <p className="text-gray-500">لا توجد بيانات</p>
+            <p className="text-tertiary">لا توجد بيانات</p>
           ) : (
             <div className="space-y-2">
               {searchAnalytics.map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                  <span className="text-sm font-medium text-gray-700">{item.search_term}</span>
+                <div key={idx} className="flex items-center justify-between p-2 bg-surface-container-low rounded">
+                  <span className="text-sm font-medium text-on-surface">{item.search_term}</span>
                   <div className="flex items-center gap-2">
-                    <div className="w-24 bg-gray-200 rounded-full h-2">
+                    <div className="w-24 bg-surface-container-highest rounded-full h-2">
                       <div
-                        className="bg-green-500 h-2 rounded-full"
+                        className="bg-primary-container h-2 rounded-full"
                         style={{
                           width: `${Math.min(100, (item.count / Math.max(...searchAnalytics.map(s => s.count), 1)) * 100)}%`
                         }}
                       />
                     </div>
-                    <span className="text-xs font-semibold text-gray-600 w-8 text-right">
+                    <span className="text-xs font-semibold text-on-surface w-8 text-right">
                       {item.count}
                     </span>
                   </div>
@@ -186,33 +186,33 @@ export function AnalyticsTabContent() {
         </div>
 
         {/* Filter Usage Analytics */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <div className="bg-surface-white rounded-xl border border-border-light p-4">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <Sliders className="w-5 h-5 text-orange-600" />
+            <Sliders className="w-5 h-5 text-tertiary" />
             استخدام المرشحات
           </h3>
           {loading ? (
-            <p className="text-gray-500">جاري التحميل...</p>
+            <p className="text-tertiary">جاري التحميل...</p>
           ) : filterAnalytics.length === 0 ? (
-            <p className="text-gray-500">لا توجد بيانات</p>
+            <p className="text-tertiary">لا توجد بيانات</p>
           ) : (
             <div className="space-y-2">
               {filterAnalytics.map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between p-2 bg-gray-50 rounded text-sm">
+                <div key={idx} className="flex items-center justify-between p-2 bg-surface-container-low rounded text-sm">
                   <div className="flex flex-col">
-                    <span className="font-medium text-gray-700">{item.filter_type}</span>
-                    <span className="text-xs text-gray-500">{item.filter_value}</span>
+                    <span className="font-medium text-on-surface">{item.filter_type}</span>
+                    <span className="text-xs text-tertiary">{item.filter_value}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-20 bg-gray-200 rounded-full h-2">
+                    <div className="w-20 bg-surface-container-highest rounded-full h-2">
                       <div
-                        className="bg-orange-500 h-2 rounded-full"
+                        className="bg-primary-container h-2 rounded-full"
                         style={{
                           width: `${Math.min(100, (item.count / Math.max(...filterAnalytics.map(f => f.count), 1)) * 100)}%`
                         }}
                       />
                     </div>
-                    <span className="text-xs font-semibold text-gray-600 w-6 text-right">
+                    <span className="text-xs font-semibold text-on-surface w-6 text-right">
                       {item.count}
                     </span>
                   </div>
@@ -224,9 +224,9 @@ export function AnalyticsTabContent() {
       </div>
 
       {/* Notes */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h4 className="font-semibold text-blue-900 mb-2">ملاحظات التحليلات</h4>
-        <ul className="text-sm text-blue-800 space-y-1">
+      <div className="bg-surface-white border border-border-light rounded-xl p-4">
+        <h4 className="font-semibold text-on-surface mb-2">ملاحظات التحليلات</h4>
+        <ul className="text-sm text-tertiary space-y-1">
           <li>• المشاهدات: تُحدَّث تلقائياً عند زيارة صفحة الإعلان</li>
           <li>• البحث: تُسجَّل جميع عمليات البحث والمصطلحات المستخدمة</li>
           <li>• المرشحات: تُتبع استخدام جميع خيارات التصفية (السعر، الماركة، إلخ)</li>

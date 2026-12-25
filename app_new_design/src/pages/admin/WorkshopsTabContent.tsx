@@ -2,10 +2,10 @@ import { useState } from 'react';
 import Icon from '../../components/Icon';
 
 const STATUS: Record<string, { label: string; color: string }> = {
-  active: { label: 'فعالة', color: 'bg-green-500' },
-  inactive: { label: 'معطلة', color: 'bg-gray-400' },
-  pending: { label: 'بانتظار الموافقة', color: 'bg-orange-500' },
-  rejected: { label: 'مرفوضة', color: 'bg-red-500' },
+  active: { label: 'فعالة', color: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' },
+  inactive: { label: 'معطلة', color: 'bg-surface-container-highest text-on-surface' },
+  pending: { label: 'بانتظار الموافقة', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
+  rejected: { label: 'مرفوضة', color: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300' },
 };
 
 interface WorkshopsTabContentProps {
@@ -63,7 +63,7 @@ export function WorkshopsTabContent({
                   <td className="p-md">{ws.users?.name ?? '—'}</td>
                   <td className="p-md text-tertiary">{ws.created_at ? new Date(ws.created_at).toLocaleDateString('ar-SY-u-nu-latn') : '—'}</td>
                   <td className="p-md text-center">
-                    <span className={`px-2 py-1 rounded text-[10px] font-bold text-white ${(STATUS[ws.status] ?? STATUS.inactive).color}`}>
+                    <span className={`px-2 py-1 rounded text-[12px] font-bold whitespace-nowrap ${(STATUS[ws.status] ?? STATUS.inactive).color}`}>
                       {(STATUS[ws.status] ?? STATUS.inactive).label}
                     </span>
                   </td>
@@ -77,10 +77,10 @@ export function WorkshopsTabContent({
                           className="w-full px-2 py-1 rounded border border-border-light bg-surface text-body-sm text-on-surface" />
                         <div className="flex gap-xs">
                           <button onClick={() => submit(ws.id, !ws.verified)} disabled={saving}
-                            className={`flex-1 rounded px-2 py-1 text-label-sm font-bold min-h-[36px] disabled:opacity-50 ${ws.verified ? 'bg-error text-white' : 'bg-primary-container text-on-primary-container'}`}>
+                            className={`flex-1 rounded px-2 py-1 text-label-sm font-bold min-h-[44px] disabled:opacity-50 ${ws.verified ? 'bg-error text-white' : 'bg-primary-container text-on-primary-container'}`}>
                             {ws.verified ? 'سحب التوثيق' : 'توثيق'}
                           </button>
-                          <button onClick={() => { setEditing(null); setNote(''); }} className="flex-1 rounded border border-border-light px-2 py-1 text-label-sm min-h-[36px]">إلغاء</button>
+                          <button onClick={() => { setEditing(null); setNote(''); }} className="flex-1 rounded border border-border-light px-2 py-1 text-label-sm min-h-[44px]">إلغاء</button>
                         </div>
                       </div>
                     ) : (
@@ -90,7 +90,7 @@ export function WorkshopsTabContent({
                           {ws.verified ? 'موثّقة' : 'غير موثّقة'}
                         </span>
                         {ws.verified_note && <span className="text-label-sm text-text-muted max-w-[12rem] break-words">{ws.verified_note}</span>}
-                        <button onClick={() => { setEditing(ws.id); setNote(''); }} className="text-label-sm text-primary underline min-h-[32px]">
+                        <button onClick={() => { setEditing(ws.id); setNote(''); }} className="text-label-sm text-primary underline min-h-[44px] px-sm">
                           {ws.verified ? 'سحب' : 'منح التوثيق'}
                         </button>
                       </div>
@@ -102,19 +102,20 @@ export function WorkshopsTabContent({
                       {(ws.status === 'active' || ws.status === 'inactive') && (
                         <button
                           onClick={() => onToggleWorkshop(ws.id, ws.status)}
-                          className="p-1 text-tertiary hover:text-primary transition-colors"
+                          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:text-primary transition-colors"
                           title={ws.status === 'active' ? 'تعطيل' : 'تفعيل'}
                           aria-label={ws.status === 'active' ? 'تعطيل' : 'تفعيل'}
                         >
-                          <Icon name={ws.status === 'active' ? 'toggle_on' : 'toggle_off'} className="text-sm" />
+                          <Icon name={ws.status === 'active' ? 'toggle_on' : 'toggle_off'} className="text-[20px]" />
                         </button>
                       )}
                       <button
                         onClick={() => onDeleteWorkshop(ws.id)}
-                        className="p-1 text-tertiary hover:text-error transition-colors"
+                        className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:text-error transition-colors"
                         title="حذف"
+                        aria-label="حذف"
                       >
-                        <Icon name="delete" className="text-sm" />
+                        <Icon name="delete" className="text-[20px]" />
                       </button>
                     </div>
                   </td>

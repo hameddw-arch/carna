@@ -42,14 +42,14 @@ export function WorkshopApprovalsTabContent({
                     <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => onApproveWorkshop(ws.id)}
-                        className="bg-green-500 text-white px-md py-xs rounded hover:bg-green-600 transition-colors font-bold text-xs"
+                        className="bg-green-700 text-white px-md min-h-[44px] rounded-lg hover:bg-green-800 transition-colors font-bold text-xs"
                         title="قبول"
                       >
                         قبول
                       </button>
                       <button
                         onClick={() => onRejectWorkshop(ws.id)}
-                        className="bg-red-500 text-white px-md py-xs rounded hover:bg-red-600 transition-colors font-bold text-xs"
+                        className="bg-red-700 text-white px-md min-h-[44px] rounded-lg hover:bg-red-800 transition-colors font-bold text-xs"
                         title="رفض"
                       >
                         رفض

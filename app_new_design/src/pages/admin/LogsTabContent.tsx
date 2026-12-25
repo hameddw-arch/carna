@@ -1,4 +1,5 @@
 import Icon from '../../components/Icon';
+import { logBadge } from '../../lib/activityLog';
 
 interface LogsTabContentProps {
   activityLogs: any[];
@@ -15,24 +16,21 @@ export function LogsTabContent({ activityLogs }: LogsTabContentProps) {
           <div className="p-md text-center text-tertiary">لا توجد أنشطة مسجلة</div>
         ) : (
           activityLogs.map(log => {
-            const bgColor = log.color === 'blue' ? 'bg-blue-50' : log.color === 'green' ? 'bg-green-50' : 'bg-red-50';
-            const iconColor = log.color === 'blue' ? 'text-blue-500' : log.color === 'green' ? 'text-green-500' : 'text-red-500';
+            const badge = logBadge(log.type, log.action);
+            const iconColor = log.color === 'blue' ? 'text-blue-600 dark:text-blue-400' : log.color === 'green' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400';
 
             return (
-              <div key={log.id} className={`p-md flex gap-md ${bgColor}`}>
+              <div key={log.id} data-testid="activity-log" className="p-md flex items-start gap-md">
                 <div className={`p-2 rounded-lg ${iconColor}`}>
                   <Icon name={log.icon} className="text-lg" />
                 </div>
-                <div className="flex-grow">
+                <div className="flex-grow min-w-0 break-words">
                   <p className="font-label-lg font-bold">{log.action}</p>
                   <p className="text-body-sm text-tertiary">
                     {log.users?.name || 'Admin'} • {new Date(log.created_at).toLocaleDateString('ar-SY-u-nu-latn')}
                   </p>
                 </div>
-                <span className={`px-2 py-1 rounded text-[10px] font-bold text-white
-                  ${log.type === 'create' ? 'bg-green-500' : log.type === 'edit' ? 'bg-blue-500' : 'bg-red-500'}`}>
-                  {log.type === 'create' ? 'إضافة' : log.type === 'edit' ? 'تعديل' : 'حذف'}
-                </span>
+                <span className={`shrink-0 px-2 py-1 rounded text-[12px] font-bold ${badge.cls}`}>{badge.label}</span>
               </div>
             );
           })
