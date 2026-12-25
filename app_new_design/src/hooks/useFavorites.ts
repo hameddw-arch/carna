@@ -1,79 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchFavoritesDb, addFavoriteDb, removeFavoriteDb } from '../lib/queries/index';
+import {
+  getFavorites, loadFavorites, refreshFavorites, removeFavorite, subscribeFavorites, toggleFavorite,
+  type FavoriteItem,
+} from '../lib/favoritesStore';
 
-export interface FavoriteItem {
-  id: string; // listing id
-  title: string;
-  year: number;
-  km?: number | null;
-  /** @deprecated older saved favorites stored km here */
-  mileage?: number;
-  location: string;
-  price: number;
-  currency?: 'USD' | 'SYP';
-  image: string;
-  verified?: boolean;
-}
+export type { FavoriteItem };
 
+/** The signed-in account's favorites (or the guest's), shared by every component that uses this hook. */
 export function useFavorites() {
   const { user } = useAuth();
-  const storageKey = user ? `favorites_${user.id}` : 'favorites_guest';
-  
-  const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
+  const userId = user?.id ?? null;
+  const { items, status } = useSyncExternalStore(subscribeFavorites, () => getFavorites(userId));
 
   useEffect(() => {
-    const loadFavorites = async () => {
-      // First load from local storage
-      const saved = localStorage.getItem(storageKey);
-      let localFavs: FavoriteItem[] = [];
-      if (saved) {
-        try {
-          localFavs = JSON.parse(saved);
-        } catch {
-          localFavs = [];
-        }
-      }
-      setFavorites(localFavs);
+    if (userId) loadFavorites(userId);
+  }, [userId]);
 
-      // Then sync with DB if logged in
-      if (user) {
-        await fetchFavoritesDb(user.id);
-        // Note: we might need to fetch the full listing details for these IDs if they aren't in localFavs
-        // But for simplicity, we assume localFavs has the details, or we just rely on local storage for details and DB for backup
-      }
-    };
-    loadFavorites();
-  }, [storageKey, user]);
-
-  const toggleFavorite = (item: FavoriteItem) => {
-    setFavorites(prev => {
-      const exists = prev.find(fav => fav.id === item.id);
-      let updated;
-      if (exists) {
-        updated = prev.filter(fav => fav.id !== item.id);
-        if (user) removeFavoriteDb(user.id, item.id);
-      } else {
-        updated = [...prev, item];
-        if (user) addFavoriteDb(user.id, item.id);
-      }
-      localStorage.setItem(storageKey, JSON.stringify(updated));
-      return updated;
-    });
+  return {
+    favorites: items,
+    status,
+    isFavorite: (id: string) => items.some(i => i.id === id),
+    toggleFavorite: (item: FavoriteItem) => toggleFavorite(userId, item),
+    removeFavorite: (id: string) => removeFavorite(userId, id),
+    /** Reads the list again, for changes made on another device. */
+    refresh: useCallback(() => { if (userId) void refreshFavorites(userId); }, [userId]),
   };
-
-  const removeFavorite = (id: string) => {
-    setFavorites(prev => {
-      const updated = prev.filter(fav => fav.id !== id);
-      localStorage.setItem(storageKey, JSON.stringify(updated));
-      if (user) removeFavoriteDb(user.id, id);
-      return updated;
-    });
-  };
-
-  const isFavorite = (id: string) => {
-    return favorites.some(fav => fav.id === id);
-  };
-
-  return { favorites, toggleFavorite, removeFavorite, isFavorite };
 }
