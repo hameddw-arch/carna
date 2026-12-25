@@ -8,7 +8,8 @@ import {
   KM_MAX_OPTIONS,
   SORT_OPTIONS,
   TRANSMISSION_OPTIONS,
-  activeFilterEntries,
+  extraFilterCount,
+  filterChips,
   filtersFromParams,
   paramsFromFilters,
   yearOptions,
@@ -30,7 +31,7 @@ interface CarFiltersProps {
 
 const selectClass =
   'min-h-11 border border-border-light dark:border-border-light bg-surface-white dark:bg-surface dark:text-on-surface rounded-lg font-body-md text-body-md w-full focus:ring-accent-yellow focus:border-accent-yellow';
-const labelClass = 'font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant';
+const labelClass = 'text-[14px] leading-5 font-medium text-on-surface-variant';
 const chipClass = (active: boolean) =>
   `min-h-11 px-md py-xs border rounded-full font-label-sm transition-colors ${
     active
@@ -54,14 +55,19 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
   const [makes, setMakes] = useState<string[]>([]);
   const [models, setModels] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
+  const extraCount = extraFilterCount(draft);
+  // Starts open when one of them is already applied, so an active filter is never hidden.
+  const [extraOpen, setExtraOpen] = useState(extraCount > 0);
   const [liveCount, setLiveCount] = useState<number | null>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const appliedCount = paramsKey ? activeFilterEntries(filtersFromParams(new URLSearchParams(paramsKey))).length : 0;
+  const appliedCount = paramsKey ? filterChips(filtersFromParams(new URLSearchParams(paramsKey))).length : 0;
   const sheetOpen = mobileSheet && open;
 
   // Back/forward or a link changed the URL: show what is actually applied.
   useEffect(() => {
-    setDraft(paramsKey ? filtersFromParams(new URLSearchParams(paramsKey)) : { sort: 'newest' });
+    const applied: ListingFilters = paramsKey ? filtersFromParams(new URLSearchParams(paramsKey)) : { sort: 'newest' };
+    setDraft(applied);
+    if (extraFilterCount(applied) > 0) setExtraOpen(true);
   }, [paramsKey]);
 
   useEffect(() => {
@@ -133,7 +139,7 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
   const modelOptions = draft.model && !models.includes(draft.model) ? [draft.model, ...models] : models;
   const govOptions = draft.city && !governorates.includes(draft.city) ? [draft.city, ...governorates] : governorates;
 
-  const card = 'bg-surface-white dark:bg-surface border border-border-light rounded-xl p-md';
+  const card = 'bg-surface-white dark:bg-surface border border-border-light rounded-xl p-md md:p-sm lg:p-md';
   const wrapperClass = !mobileSheet
     ? card
     : sheetOpen
@@ -151,7 +157,7 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
         className="filter-fab md:hidden fixed start-4 end-[5.5rem] z-40 min-h-12 rounded-full bg-on-background dark:bg-surface-container-high text-white dark:text-on-surface border-2 border-[#FFB800] shadow-lg flex items-center justify-center gap-xs font-label-lg"
       >
         <Icon name="tune" />
-        فلترة وترتيب ({formatNumber(appliedCount)})
+        فلترة وترتيب{appliedCount > 0 ? ` (${formatNumber(appliedCount)})` : ''}
       </button>
     )}
     {sheetOpen && (
@@ -202,26 +208,6 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
           </div>
         )}
         <div className="flex flex-col gap-xs">
-          <span className={labelClass}>حالة السيارة</span>
-          <div className="flex flex-wrap gap-xs">
-            {([['', 'الكل'], ...Object.entries(CONDITION_LABELS)] as [string, string][]).map(([code, label]) => (
-              <button
-                key={code || 'all'}
-                type="button"
-                onClick={() => set('condition', code as ListingFilters['condition'] | '')}
-                className={`flex-auto min-h-11 px-xs py-2 border rounded-lg text-body-sm font-medium transition-colors ${
-                  (draft.condition ?? '') === code
-                    ? 'border-primary bg-primary-container dark:bg-primary-container/20 text-on-primary-container dark:text-primary'
-                    : 'border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-xs">
           <label htmlFor="cf-city" className={labelClass}>المحافظة</label>
           <select id="cf-city" value={draft.city ?? ''} onChange={e => set('city', e.target.value)} className={selectClass}>
             <option value="">كل المحافظات</option>
@@ -229,7 +215,7 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
           </select>
         </div>
 
-        <div className="grid grid-cols-2 gap-xs">
+        <div className="grid grid-cols-1 gap-md">
           <div className="flex flex-col gap-xs">
             <label htmlFor="cf-make" className={labelClass}>الماركة</label>
             <select id="cf-make" value={draft.make ?? ''} onChange={e => set('make', e.target.value)} className={selectClass}>
@@ -248,28 +234,6 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
             >
               <option value="">{draft.make ? 'كل الموديلات' : 'اختر الماركة أولاً'}</option>
               {modelOptions.map(m => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-xs">
-          <label htmlFor="cf-body" className={labelClass}>الفئة</label>
-          <select id="cf-body" value={draft.bodyType ?? ''} onChange={e => set('bodyType', e.target.value as ListingFilters['bodyType'] | '')} className={selectClass}>
-            <option value="">جميع الفئات</option>
-            {Object.entries(BODY_TYPE_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-xs">
-          <span className={labelClass}>سنة الصنع</span>
-          <div className="grid grid-cols-2 gap-xs">
-            <select aria-label="سنة الصنع من" value={draft.yearFrom ?? ''} onChange={e => set('yearFrom', num(e.target.value))} className={selectClass}>
-              <option value="">من</option>
-              {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
-            </select>
-            <select aria-label="سنة الصنع إلى" value={draft.yearTo ?? ''} onChange={e => set('yearTo', num(e.target.value))} className={selectClass}>
-              <option value="">إلى</option>
-              {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
         </div>
@@ -303,51 +267,107 @@ export default function CarFilters({ governorates, tagStats, mobileSheet = false
         </div>
 
         <div className="flex flex-col gap-xs">
-          <label htmlFor="cf-km" className={labelClass}>المسافة المقطوعة</label>
-          <select id="cf-km" value={draft.kmMax ?? ''} onChange={e => set('kmMax', num(e.target.value))} className={selectClass}>
-            <option value="">أي مسافة</option>
-            {KM_MAX_OPTIONS.map(km => <option key={km} value={km}>حتى {formatNumber(km)} كم</option>)}
-          </select>
-        </div>
-
-        <div className="grid grid-cols-2 gap-xs">
-          <div className="flex flex-col gap-xs">
-            <label htmlFor="cf-fuel" className={labelClass}>نوع الوقود</label>
-            <select id="cf-fuel" value={draft.fuel ?? ''} onChange={e => set('fuel', e.target.value)} className={selectClass}>
-              <option value="">الكل</option>
-              {FUEL_OPTIONS.map(f => <option key={f} value={f}>{f}</option>)}
+          <span className={labelClass}>سنة الصنع</span>
+          <div className="grid grid-cols-2 gap-xs">
+            <select aria-label="سنة الصنع من" value={draft.yearFrom ?? ''} onChange={e => set('yearFrom', num(e.target.value))} className={selectClass}>
+              <option value="">من</option>
+              {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
-          </div>
-          <div className="flex flex-col gap-xs">
-            <label htmlFor="cf-trans" className={labelClass}>ناقل الحركة</label>
-            <select id="cf-trans" value={draft.transmission ?? ''} onChange={e => set('transmission', e.target.value)} className={selectClass}>
-              <option value="">الكل</option>
-              {TRANSMISSION_OPTIONS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+            <select aria-label="سنة الصنع إلى" value={draft.yearTo ?? ''} onChange={e => set('yearTo', num(e.target.value))} className={selectClass}>
+              <option value="">إلى</option>
+              {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
         </div>
 
-        <div className="flex flex-col gap-xs">
-          <label htmlFor="cf-customs" className={labelClass}>وضع الجمارك</label>
-          <select id="cf-customs" value={draft.customsStatus ?? ''} onChange={e => set('customsStatus', e.target.value as ListingFilters['customsStatus'] | '')} className={selectClass}>
-            <option value="">الكل</option>
-            {Object.entries(CUSTOMS_STATUS_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-          </select>
+        <div className="border-t border-border-light pt-xs">
+          <button
+            type="button"
+            onClick={() => setExtraOpen(o => !o)}
+            aria-expanded={extraOpen}
+            aria-controls="cf-extra"
+            className="w-full min-h-11 flex items-center justify-between font-label-lg text-label-lg font-bold text-on-surface"
+          >
+            <span>فلاتر إضافية{extraCount > 0 ? ` (${formatNumber(extraCount)})` : ''}</span>
+            <Icon name={extraOpen ? 'expand_less' : 'expand_more'} className="text-[20px]" />
+          </button>
         </div>
-
-        {tagStats && tagStats.length > 0 && (
+        <div id="cf-extra" className={extraOpen ? 'flex flex-col gap-md' : 'hidden'}>
           <div className="flex flex-col gap-xs">
-            <span className={labelClass}>الوسوم الشهيرة</span>
+            <span className={labelClass}>حالة السيارة</span>
             <div className="flex flex-wrap gap-xs">
-              <button type="button" onClick={() => set('tag', '')} className={chipClass(!draft.tag)}>الكل</button>
-              {tagStats.slice(0, 12).map(({ tag, count }) => (
-                <button key={tag} type="button" onClick={() => set('tag', tag)} className={chipClass(draft.tag === tag)}>
-                  {tag} <span className="opacity-60">({count})</span>
+              {([['', 'الكل'], ...Object.entries(CONDITION_LABELS)] as [string, string][]).map(([code, label]) => (
+                <button
+                  key={code || 'all'}
+                  type="button"
+                  onClick={() => set('condition', code as ListingFilters['condition'] | '')}
+                  className={`flex-auto min-h-11 px-xs py-2 border rounded-lg text-body-sm font-medium transition-colors ${
+                    (draft.condition ?? '') === code
+                      ? 'border-primary bg-primary-container dark:bg-primary-container/20 text-on-primary-container dark:text-primary'
+                      : 'border-border-light text-text-muted dark:text-on-surface-variant hover:border-primary'
+                  }`}
+                >
+                  {label}
                 </button>
               ))}
             </div>
           </div>
-        )}
+
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="cf-body" className={labelClass}>الفئة</label>
+            <select id="cf-body" value={draft.bodyType ?? ''} onChange={e => set('bodyType', e.target.value as ListingFilters['bodyType'] | '')} className={selectClass}>
+              <option value="">جميع الفئات</option>
+              {Object.entries(BODY_TYPE_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="cf-km" className={labelClass}>المسافة المقطوعة</label>
+            <select id="cf-km" value={draft.kmMax ?? ''} onChange={e => set('kmMax', num(e.target.value))} className={selectClass}>
+              <option value="">أي مسافة</option>
+              {KM_MAX_OPTIONS.map(km => <option key={km} value={km}>حتى {formatNumber(km)} كم</option>)}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-xs">
+            <div className="flex flex-col gap-xs">
+              <label htmlFor="cf-fuel" className={labelClass}>نوع الوقود</label>
+              <select id="cf-fuel" value={draft.fuel ?? ''} onChange={e => set('fuel', e.target.value)} className={selectClass}>
+                <option value="">الكل</option>
+                {FUEL_OPTIONS.map(f => <option key={f} value={f}>{f}</option>)}
+              </select>
+            </div>
+            <div className="flex flex-col gap-xs">
+              <label htmlFor="cf-trans" className={labelClass}>ناقل الحركة</label>
+              <select id="cf-trans" value={draft.transmission ?? ''} onChange={e => set('transmission', e.target.value)} className={selectClass}>
+                <option value="">الكل</option>
+                {TRANSMISSION_OPTIONS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="cf-customs" className={labelClass}>وضع الجمارك</label>
+            <select id="cf-customs" value={draft.customsStatus ?? ''} onChange={e => set('customsStatus', e.target.value as ListingFilters['customsStatus'] | '')} className={selectClass}>
+              <option value="">الكل</option>
+              {Object.entries(CUSTOMS_STATUS_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+            </select>
+          </div>
+
+          {tagStats && tagStats.length > 0 && (
+            <div className="flex flex-col gap-xs">
+              <span className={labelClass}>الوسوم الشهيرة</span>
+              <div className="flex flex-wrap gap-xs">
+                <button type="button" onClick={() => set('tag', '')} className={chipClass(!draft.tag)}>الكل</button>
+                {tagStats.slice(0, 12).map(({ tag, count }) => (
+                  <button key={tag} type="button" onClick={() => set('tag', tag)} className={chipClass(draft.tag === tag)}>
+                    {tag} <span className="opacity-60">({count})</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         {mobileSheet && (
           <div className="md:hidden sticky bottom-0 -mx-md px-md py-sm bg-surface-white dark:bg-surface border-t border-border-light flex gap-xs" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}>

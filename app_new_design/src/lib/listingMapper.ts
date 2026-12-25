@@ -15,6 +15,7 @@ export interface CarCardData {
   year: number | null
   km: number | null
   image: string
+  transmission: string | null
   viewCount?: number
   isNegotiable: boolean
   acceptsSwap: boolean
@@ -45,6 +46,7 @@ export function toCarCard(row: ListingRow): CarCardData {
     year: row.year ?? null,
     km: row.km ?? null,
     image: firstImage(row),
+    transmission: row.transmission ?? null,
     viewCount: row.views ?? undefined,
     isNegotiable: !!row.is_negotiable,
     acceptsSwap: !!row.accepts_swap,

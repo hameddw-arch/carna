@@ -55,6 +55,7 @@ describe('toCarCard', () => {
       year: 2018,
       km: 120000,
       image: 'x-w1200.webp',
+      transmission: null,
       viewCount: 42,
       isNegotiable: true,
       acceptsSwap: false,
