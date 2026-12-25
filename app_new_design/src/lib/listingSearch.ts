@@ -1,6 +1,7 @@
 // The car search lives in the URL (/browse?make=…&yearFrom=…) so results can be shared and the back button works.
 import type { ListingFilters, ListingSort } from './queries/listings';
 import { BODY_TYPE_LABELS, CONDITION_LABELS, CUSTOMS_STATUS_LABELS } from './listingFields';
+import { formatKm, formatNumber } from './format';
 import type { BodyType, CarCondition, CustomsStatus } from '../types';
 
 /** Stored values of listings.fuel (the Post Ad form writes these). */
@@ -85,4 +86,44 @@ export function activeFilterEntries(f: ListingFilters): [string, string][] {
   return Object.entries(f)
     .filter(([k, v]) => k !== 'sort' && k !== 'page' && k !== 'pageSize' && v !== undefined && v !== '')
     .map(([k, v]) => [k, String(v)]);
+}
+
+export interface FilterChip {
+  key: string;
+  label: string;
+  /** Merge into the current filters to remove just this one. */
+  remove: Partial<ListingFilters>;
+}
+
+function rangeLabel(name: string, from: number | undefined, to: number | undefined, fmt: (n: number) => string): string | null {
+  if (from && to) return from === to ? `${name} ${fmt(from)}` : `${name} ${fmt(from)} – ${fmt(to)}`;
+  if (from) return `${name} من ${fmt(from)}`;
+  if (to) return `${name} حتى ${fmt(to)}`;
+  return null;
+}
+
+/** One removable chip per applied filter; a from/to pair is one chip. */
+export function filterChips(f: ListingFilters): FilterChip[] {
+  const chips: [string, string | null | undefined, Partial<ListingFilters>][] = [
+    ['q', f.q && `«${f.q}»`, { q: undefined }],
+    ['city', f.city, { city: undefined }],
+    // A model means nothing without its make.
+    ['make', f.make, { make: undefined, model: undefined }],
+    ['model', f.model, { model: undefined }],
+    ['price', rangeLabel('السعر', f.priceFrom, f.priceTo, n => `${formatNumber(n)} ل.س`), { priceFrom: undefined, priceTo: undefined }],
+    ['year', rangeLabel('سنة', f.yearFrom, f.yearTo, String), { yearFrom: undefined, yearTo: undefined }],
+    ['condition', f.condition && CONDITION_LABELS[f.condition], { condition: undefined }],
+    ['bodyType', f.bodyType && BODY_TYPE_LABELS[f.bodyType], { bodyType: undefined }],
+    ['kmMax', f.kmMax ? `حتى ${formatKm(f.kmMax)}` : null, { kmMax: undefined }],
+    ['fuel', f.fuel, { fuel: undefined }],
+    ['transmission', TRANSMISSION_OPTIONS.find(t => t.value === f.transmission)?.label, { transmission: undefined }],
+    ['customsStatus', f.customsStatus && `الجمارك: ${CUSTOMS_STATUS_LABELS[f.customsStatus]}`, { customsStatus: undefined }],
+    ['tag', f.tag && `#${f.tag}`, { tag: undefined }],
+  ];
+  return chips.flatMap(([key, label, remove]) => (label ? [{ key, label, remove }] : []));
+}
+
+/** The filters kept inside «فلاتر إضافية». */
+export function extraFilterCount(f: ListingFilters): number {
+  return [f.condition, f.bodyType, f.kmMax, f.fuel, f.transmission, f.customsStatus, f.tag].filter(Boolean).length;
 }

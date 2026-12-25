@@ -5,12 +5,11 @@ import { SponsoredCarCard } from '../components/AdSlot';
 import { fetchNativeAds } from '../lib/queries/promotions';
 import CarFilters from '../components/CarFilters';
 import CarSearchBox from '../components/CarSearchBox';
-import BodyTypeGrid from '../components/BodyTypeGrid';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import { fetchListings, fetchGovernorates, fetchTagStats, LISTINGS_PAGE_SIZE } from '../lib/queries/index';
 import SaveSearchButton from '../components/SaveSearchButton';
-import { activeFilterEntries, filtersFromParams, paramsFromFilters, SORT_OPTIONS } from '../lib/listingSearch';
-import type { ListingSort } from '../lib/queries/listings';
+import { activeFilterEntries, filterChips, filtersFromParams, paramsFromFilters, SORT_OPTIONS, type FilterChip } from '../lib/listingSearch';
+import { countListings, type ListingSort } from '../lib/queries/listings';
 import { formatNumber } from '../lib/format';
 import { usePageView, trackFilter, trackSearch } from '../hooks/useAnalytics';
 import SEO from '../components/SEO';
@@ -40,6 +39,8 @@ export default function BrowseCarsPage() {
   const [dbGovernorates, setDbGovernorates] = useState<string[]>([]);
   // P2-02: up to two sponsored listings, shown at grid positions 3 and 10.
   const [nativeAds, setNativeAds] = useState<{ promotionId: string; car: CarCardData }[]>([]);
+  // Nothing found: the one filter whose removal brings back the most cars.
+  const [widen, setWiden] = useState<{ chip: FilterChip; count: number } | null>(null);
   const lastTracked = useRef('');
 
   useEffect(() => {
@@ -122,7 +123,25 @@ export default function BrowseCarsPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const hasFilters = activeFilterEntries(filters).length > 0;
+  const chips = filterChips(filters);
+  const hasFilters = chips.length > 0;
+  const clearAll = () => setSearchParams(paramsFromFilters({ sort: filters.sort }));
+  const nothingFound = !loading && !error && cars.length === 0;
+
+  useEffect(() => {
+    setWiden(null);
+    const tries = filterChips(filters);
+    // With a single filter, «مسح الفلاتر» already does this.
+    if (!nothingFound || tries.length < 2) return;
+    let alive = true;
+    Promise.all(tries.map(chip => countListings({ ...filters, ...chip.remove }).then(count => ({ chip, count }))))
+      .then(found => {
+        const best = found.reduce((a, b) => (b.count > a.count ? b : a));
+        if (alive && best.count > 0) setWiden(best);
+      })
+      .catch(console.warn);
+    return () => { alive = false; };
+  }, [nothingFound, filters]);
 
   return (
     <>
@@ -142,74 +161,94 @@ export default function BrowseCarsPage() {
           ]} />
         </div>
       </div>
-      <section className="pt-sm pb-lg md:pb-xl px-margin-mobile md:px-margin-desktop bg-surface-white dark:bg-surface border-b border-border-light">
-        <div className="max-w-container-max mx-auto flex flex-col gap-lg">
-          <CarSearchBox className="w-full max-w-2xl" />
-          <div>
-            <h2 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-md text-start">تصفح حسب نوع الهيكل</h2>
-            <BodyTypeGrid active={filters.bodyType} />
-          </div>
-        </div>
-      </section>
-
-      <section className="py-lg md:py-xl max-md:pb-24 px-margin-mobile md:px-margin-desktop bg-surface-container-low dark:bg-surface">
+      <section className="min-h-[80vh] pt-sm pb-lg md:pb-xl max-md:pb-24 px-margin-mobile md:px-margin-desktop bg-surface-container-low dark:bg-surface">
         <div className="max-w-container-max mx-auto">
-          <div className="flex flex-wrap gap-sm justify-between items-center mb-lg">
-            <div>
-              <h1 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface">
-                {hasFilters ? 'نتائج البحث' : 'جميع السيارات المعروضة'}
-              </h1>
-              {!loading && !error && (
-                <p className="mt-1 font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant" aria-live="polite">
-                  {total === 0 ? 'لا توجد نتائج' : `${formatNumber(total)} سيارة`}
-                </p>
-              )}
-            </div>
-            {hasFilters && <SaveSearchButton filters={filters} />}
-            <label className="hidden md:flex items-center gap-xs font-label-lg text-label-lg text-text-muted dark:text-on-surface-variant">
-              <span>ترتيب حسب:</span>
-              <select
-                value={filters.sort ?? 'newest'}
-                onChange={e => go({ sort: e.target.value as ListingSort, page: 1 })}
-                className="min-h-11 bg-transparent border-none focus:ring-0 font-bold text-primary"
-              >
-                {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
-            </label>
-          </div>
+          {/* From 1280px the header has this same box. */}
+          <CarSearchBox className="w-full max-w-2xl mb-md xl:hidden" />
+          <h1 className="text-[28px] leading-9 md:text-[32px] md:leading-10 font-bold text-text-primary mb-sm">
+            {hasFilters ? 'نتائج البحث' : 'جميع السيارات المعروضة'}
+          </h1>
           <div className="flex flex-col md:flex-row gap-lg">
-            <aside className="w-full md:w-1/4 flex flex-col gap-sm max-md:contents">
+            <aside className="md:w-60 lg:w-72 md:shrink-0 max-md:contents">
               <CarFilters governorates={dbGovernorates} tagStats={tagStats} mobileSheet />
             </aside>
-            <main className="w-full md:w-3/4">
+            <main className="flex-1 min-w-0">
+              <div className="flex flex-wrap gap-sm justify-between items-center mb-sm min-h-11">
+                <p className="text-[16px] leading-6 font-bold text-on-surface tabular-nums" aria-live="polite">
+                  {loading ? 'جاري التحميل...' : error ? '' : total === 0 ? 'لا توجد نتائج' : `${formatNumber(total)} سيارة`}
+                </p>
+                <label className="hidden md:flex items-center gap-xs text-[14px] text-on-surface-variant">
+                  <span>ترتيب حسب</span>
+                  <select
+                    value={filters.sort ?? 'newest'}
+                    onChange={e => go({ sort: e.target.value as ListingSort, page: 1 })}
+                    className="min-h-11 rounded-lg border-border-light bg-surface-white text-[14px] font-bold text-on-surface focus:ring-accent-yellow focus:border-accent-yellow"
+                  >
+                    {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                </label>
+              </div>
+              {hasFilters && (
+                <div className="flex flex-col gap-sm mb-md">
+                  <ul aria-label="الفلاتر المطبقة" className="flex flex-wrap items-center gap-xs">
+                    {chips.map(chip => (
+                      <li key={chip.key} className="max-w-full">
+                        <button
+                          type="button"
+                          onClick={() => go({ ...chip.remove, page: 1 })}
+                          aria-label={`إزالة الفلتر: ${chip.label}`}
+                          className="max-w-full min-h-11 ps-3 pe-2 inline-flex items-center gap-1 rounded-lg border border-border-light bg-surface-white text-[14px] text-on-surface hover:border-primary transition-colors"
+                        >
+                          <span className="truncate">{chip.label}</span>
+                          <Icon name="close" className="text-[16px] text-on-surface-variant" />
+                        </button>
+                      </li>
+                    ))}
+                    <li>
+                      <button type="button" onClick={clearAll} className="min-h-11 px-xs text-[14px] font-bold text-primary underline underline-offset-4">
+                        مسح الكل
+                      </button>
+                    </li>
+                  </ul>
+                  <div className="md:self-start"><SaveSearchButton filters={filters} /></div>
+                </div>
+              )}
               {loading ? (
-                <SkeletonGrid className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md" />
+                <SkeletonGrid carRow className="grid grid-cols-1 gap-sm" />
               ) : error ? (
                 <LoadError onRetry={() => setRetry(r => r + 1)} />
               ) : cars.length === 0 ? (
-                <div className="flex flex-col items-center justify-center bg-surface-white dark:bg-surface border border-border-light rounded-lg py-xl px-md">
-                  <Icon name="search_off" className="text-[64px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm" />
-                  <h3 className="font-headline-md text-headline-md text-text-primary dark:text-on-surface mb-xs">لا توجد سيارات مطابقة</h3>
-                  <p className="font-body-md text-body-md text-text-muted dark:text-on-surface-variant text-center max-w-[384px] mb-md">
-                    حاول تغيير خيارات الفلترة أو التوسّع في نطاق البحث لرؤية المزيد من النتائج.
+                <div className="bg-surface-white border border-border-light rounded-xl p-md md:p-lg">
+                  <h2 className="text-[22px] leading-8 font-bold text-text-primary mb-xs">لا توجد سيارات مطابقة</h2>
+                  <p className="text-body-md text-on-surface-variant max-w-[52ch]">
+                    {hasFilters
+                      ? 'لا يوجد إعلان يجمع كل الفلاتر التي اخترتها حالياً.'
+                      : 'لا توجد سيارات معروضة حالياً. عد لاحقاً أو انشر إعلانك.'}
                   </p>
                   {hasFilters && (
-                    <button onClick={() => setSearchParams(new URLSearchParams())} className="bg-primary-container text-on-primary-container px-lg py-xs rounded-lg font-label-lg">
-                      مسح جميع الفلاتر
-                    </button>
+                    <div className="mt-md flex flex-wrap gap-sm">
+                      {widen && (
+                        <button type="button" onClick={() => go({ ...widen.chip.remove, page: 1 })} className="min-h-11 px-md py-xs rounded-lg bg-primary-container text-on-primary-container font-bold text-[15px]">
+                          ابحث بدون «{widen.chip.label.replace(/[«»]/g, '')}» ({formatNumber(widen.count)} سيارة)
+                        </button>
+                      )}
+                      <button type="button" onClick={clearAll} className={`min-h-11 px-md py-xs rounded-lg font-bold text-[15px] ${widen ? 'border border-border-light text-on-surface hover:border-primary' : 'bg-primary-container text-on-primary-container'}`}>
+                        مسح الفلاتر
+                      </button>
+                    </div>
                   )}
                 </div>
               ) : (
                 <>
                   <h2 className="sr-only">قائمة السيارات</h2>
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-sm md:gap-md">
+                  <div className="grid grid-cols-1 gap-sm">
                     {cars.map((car, i) => {
                       // A sponsored card goes before real result #3 and #10 (if the list is that long).
                       const ad = i === 2 ? nativeAds[0] : i === 9 ? nativeAds[1] : undefined;
                       return (
                         <Fragment key={car.id}>
-                          {ad && <SponsoredCarCard promotionId={ad.promotionId} car={ad.car} governorate={filters.city} />}
-                          <CarCard car={car} priority={i < 3} />
+                          {ad && <SponsoredCarCard layout="row" promotionId={ad.promotionId} car={ad.car} governorate={filters.city} />}
+                          <CarCard car={car} layout="row" priority={i < 2} />
                         </Fragment>
                       );
                     })}
@@ -225,7 +264,7 @@ export default function BrowseCarsPage() {
                         type="button"
                         onClick={loadMore}
                         disabled={loadingMore}
-                        className="min-h-11 px-xl border border-primary text-primary rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-primary-container/10 transition-all disabled:opacity-60"
+                        className="min-h-11 px-xl border border-primary text-primary rounded-lg font-label-lg hover:bg-primary-container/10 transition-colors disabled:opacity-60"
                       >
                         {loadingMore ? 'جاري التحميل...' : 'مشاهدة المزيد'}
                       </button>

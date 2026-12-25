@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilterEntries, filtersFromParams, paramsFromFilters } from './listingSearch'
+import { activeFilterEntries, extraFilterCount, filterChips, filtersFromParams, paramsFromFilters } from './listingSearch'
 
 describe('filtersFromParams', () => {
   it('reads known keys with valid values', () => {
@@ -50,5 +50,25 @@ describe('paramsFromFilters', () => {
 describe('activeFilterEntries', () => {
   it('lists only filters that narrow the results', () => {
     expect(activeFilterEntries({ make: 'كيا', q: '', sort: 'price_asc', page: 2, pageSize: 24 })).toEqual([['make', 'كيا']])
+  })
+})
+
+describe('filterChips', () => {
+  const apply = (qs: string) => filtersFromParams(new URLSearchParams(qs))
+  it('shows one chip per filter and joins from/to pairs', () => {
+    const chips = filterChips(apply('city=دمشق&yearFrom=2015&yearTo=2020&priceTo=900&customs=cleared&sort=price_asc&page=3'))
+    expect(chips.map(c => c.key)).toEqual(['city', 'price', 'year', 'customsStatus'])
+    expect(chips[2].label).toBe('سنة 2015 – 2020')
+  })
+  it('removing the make also removes its model', () => {
+    const f = apply('make=كيا&model=سيراتو&city=حلب')
+    const make = filterChips(f).find(c => c.key === 'make')!
+    expect(paramsFromFilters({ ...f, ...make.remove }).toString()).toBe(new URLSearchParams({ city: 'حلب' }).toString())
+  })
+  it('is empty when only sort and page are set', () => {
+    expect(filterChips(apply('sort=price_desc&page=2'))).toEqual([])
+  })
+  it('counts only the filters inside the extra section', () => {
+    expect(extraFilterCount(apply('city=حلب&fuel=ديزل&condition=used'))).toBe(2)
   })
 })

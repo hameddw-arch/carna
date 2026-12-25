@@ -147,7 +147,7 @@ export async function fetchListing(id: string) {
   return {
     ...data,
     images: data.listing_images?.length
-      ? data.listing_images.map((i: { url: string }) => i.url)
+      ? [...data.listing_images].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((i: { url: string }) => i.url)
       : [PLACEHOLDER],
     tags: data.listing_tags?.map((t: { tag: string }) => t.tag) ?? [],
     hours: Math.floor((Date.now() - new Date(data.created_at).getTime()) / 3600000),

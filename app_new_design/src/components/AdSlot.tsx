@@ -131,11 +131,11 @@ export default function AdSlot({
 }
 
 /** A sponsored listing inside the results grid (placement results_native). */
-export function SponsoredCarCard({ promotionId, car, governorate }: { promotionId: string; car: CarCardData; governorate?: string | null }) {
+export function SponsoredCarCard({ promotionId, car, governorate, layout }: { promotionId: string; car: CarCardData; layout?: 'grid' | 'row'; governorate?: string | null }) {
   const ref = useImpression(promotionId, 'results_native', governorate);
   return (
     <div ref={ref}>
-      <CarCard car={car} sponsored onOpen={() => clickAd(promotionId, 'results_native', `/car/${car.id}`, governorate)} />
+      <CarCard car={car} layout={layout} sponsored onOpen={() => clickAd(promotionId, 'results_native', `/car/${car.id}`, governorate)} />
     </div>
   );
 }
