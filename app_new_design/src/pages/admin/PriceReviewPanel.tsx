@@ -100,7 +100,7 @@ export function PriceReviewPanel({ onAddLog }: PriceReviewPanelProps) {
                 <button
                   onClick={() => save(row)}
                   disabled={savingId === row.id}
-                  className="bg-primary text-white px-md py-2 rounded font-bold text-sm min-h-[44px] disabled:opacity-50"
+                  className="bg-primary-container text-on-primary-container px-md py-2 rounded font-bold text-sm min-h-[44px] disabled:opacity-50"
                 >
                   {savingId === row.id ? 'جارٍ الحفظ…' : 'حفظ'}
                 </button>

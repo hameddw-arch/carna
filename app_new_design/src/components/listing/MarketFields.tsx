@@ -112,7 +112,7 @@ export default function MarketFields({ initial, governorates }: MarketFieldsProp
                 key={part}
                 className="flex items-center gap-xs border border-border-light rounded-full px-sm py-xs cursor-pointer text-body-sm has-[:checked]:border-accent-yellow has-[:checked]:bg-surface-container min-h-[44px]"
               >
-                <input type="checkbox" name="painted_parts" value={part} defaultChecked={painted.has(part)} className="accent-[#FDB700]" />
+                <input type="checkbox" name="painted_parts" value={part} defaultChecked={painted.has(part)} className="accent-[#FFB800]" />
                 {part}
               </label>
             ))}
@@ -122,11 +122,11 @@ export default function MarketFields({ initial, governorates }: MarketFieldsProp
 
       <div className="flex flex-wrap gap-md">
         <label className="flex items-center gap-xs cursor-pointer min-h-[44px]">
-          <input type="checkbox" name="is_negotiable" defaultChecked={!!initial?.is_negotiable} className="w-5 h-5 accent-[#FDB700]" />
+          <input type="checkbox" name="is_negotiable" defaultChecked={!!initial?.is_negotiable} className="w-5 h-5 accent-[#FFB800]" />
           <span className="font-body-md">السعر قابل للتفاوض</span>
         </label>
         <label className="flex items-center gap-xs cursor-pointer min-h-[44px]">
-          <input type="checkbox" name="accepts_swap" defaultChecked={!!initial?.accepts_swap} className="w-5 h-5 accent-[#FDB700]" />
+          <input type="checkbox" name="accepts_swap" defaultChecked={!!initial?.accepts_swap} className="w-5 h-5 accent-[#FFB800]" />
           <span className="font-body-md">أقبل المقايضة</span>
         </label>
       </div>

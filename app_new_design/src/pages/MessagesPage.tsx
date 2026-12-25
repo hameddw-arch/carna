@@ -181,7 +181,7 @@ export default function MessagesPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <Icon name="search" className="absolute right-4 top-3.5 text-tertiary group-focus-within:text-accent-yellow transition-colors" />
+              <Icon name="search" className="absolute right-4 top-3.5 text-tertiary group-focus-within:text-primary transition-colors" />
             </div>
           </div>
           
@@ -321,7 +321,7 @@ export default function MessagesPage() {
                         <div className={`flex flex-col ${isSent ? 'items-end' : 'items-start'}`}>
                           <div className={`p-3.5 rounded-2xl shadow-sm relative ${
                             isSent 
-                              ? 'bg-primary text-white rounded-br-sm' 
+                              ? 'bg-primary-container text-on-primary-container rounded-br-sm' 
                               : 'bg-surface-white border border-border-light text-on-surface rounded-bl-sm'
                           }`}>
                             <p className="text-body-md whitespace-pre-wrap break-words leading-relaxed">{msg.content}</p>

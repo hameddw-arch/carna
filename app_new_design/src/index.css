@@ -2,70 +2,78 @@
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/container-queries";
 
+/* Brand font (brand package v1.0), served from this site. Subset to Arabic and
+   Latin; licence in src/assets/fonts/OFL.txt. Weights above 700 use Bold. */
+@font-face { font-family: 'Readex Pro'; font-weight: 400; font-display: swap; src: url('./assets/fonts/readex-pro-regular.woff2') format('woff2'); }
+@font-face { font-family: 'Readex Pro'; font-weight: 500; font-display: swap; src: url('./assets/fonts/readex-pro-medium.woff2') format('woff2'); }
+@font-face { font-family: 'Readex Pro'; font-weight: 700; font-display: swap; src: url('./assets/fonts/readex-pro-bold.woff2') format('woff2'); }
+
 /* Follow-up 16: dark: utilities follow the site's theme button (html.dark),
    not the system setting, so the two never mix on one page. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Tajawal', system-ui, sans-serif;
+  --font-sans: 'Readex Pro', system-ui, sans-serif;
 
   /* Colors */
-  --color-background: #f9f9f9;
+  --color-background: #F2F3F5;
   --color-on-tertiary-fixed: #1b1b1b;
-  --color-inverse-primary: #fabd00;
+  --color-inverse-primary: #FFB800;
   --color-tertiary-fixed-dim: #c6c6c6;
-  --color-on-primary-container: #6d5100;
-  --color-on-background: #1a1c1c;
+  --color-on-primary-container: #101010;
+  --color-on-background: #101010;
   --color-on-tertiary: #ffffff;
-  --color-border-light: #E0E0E0;
+  --color-border-light: #DDE0E4;
   --color-on-primary: #ffffff;
-  --color-text-muted: #757575;
+  --color-text-muted: #62666D;
   --color-surface-container-lowest: #ffffff;
-  --color-primary-container: #ffc107;
-  --color-surface-container-highest: #e2e2e2;
+  --color-primary-container: #FFB800;
+  --color-surface-container-highest: #DDE0E4;
   --color-error-container: #ffdad6;
-  --color-on-primary-fixed: #261a00;
-  --color-secondary: #0061a4;
+  --color-on-primary-fixed: #101010;
+  --color-secondary: #0055FF;
   /* Readable on both themes; html.dark overrides them */
-  --color-secondary-bright: #0061a4;
+  --color-secondary-bright: #0055FF;
   --color-success-container: #f0fdf4;
-  --color-on-success-container: #16a34a;
+  --color-on-success-container: #16803D;
   --color-primary-fixed: #ffdf9e;
   --color-tertiary: #5e5e5e;
-  --color-surface-container: #eeeeee;
+  --color-surface-container: #ECEEF1;
   --color-inverse-on-surface: #f1f1f1;
-  --color-primary-fixed-dim: #fabd00;
+  --color-primary-fixed-dim: #FFB800;
   --color-on-secondary-container: #00355c;
   --color-secondary-fixed-dim: #9ecaff;
   --color-on-primary-fixed-variant: #5b4300;
-  --color-surface-variant: #e2e2e2;
+  --color-surface-variant: #DDE0E4;
   --color-secondary-container: #33a0fd;
   --color-tertiary-container: #cbcbcb;
   --color-on-secondary: #ffffff;
-  --color-surface: #f9f9f9;
-  --color-on-surface: #1a1c1c;
+  --color-surface: #F2F3F5;
+  --color-on-surface: #101010;
   --color-on-tertiary-container: #555555;
   --color-verification-blue: #2196F3;
   --color-surface-dim: #dadada;
-  --color-surface-container-low: #f3f3f3;
-  --color-error: #ba1a1a;
+  --color-surface-container-low: #F2F3F5;
+  --color-error: #D92D20;
   --color-on-secondary-fixed-variant: #00497d;
-  --color-primary: #785900;
-  --color-text-primary: #000000;
+  /* Text, icons and outlines. Yellow is only ever a fill in light mode (1.7:1 as
+     text on white); html.dark turns this yellow. Filled buttons use primary-container. */
+  --color-primary: #101010;
+  --color-text-primary: #101010;
   --color-inverse-surface: #2f3131;
-  --color-outline: #827660;
+  --color-outline: #6B7078;
   --color-on-error-container: #93000a;
-  --color-surface-container-high: #e8e8e8;
+  --color-surface-container-high: #E5E7EB;
   --color-on-tertiary-fixed-variant: #474747;
   --color-on-error: #ffffff;
-  --color-accent-yellow: #FFC107;
+  --color-accent-yellow: #FFB800;
   --color-surface-white: #FFFFFF;
   --color-tertiary-fixed: #e2e2e2;
-  --color-surface-bright: #f9f9f9;
-  --color-on-surface-variant: #4f4632;
-  --color-surface-tint: #785900;
+  --color-surface-bright: #F2F3F5;
+  --color-on-surface-variant: #555555;
+  --color-surface-tint: #101010;
   --color-on-secondary-fixed: #001d36;
-  --color-outline-variant: #d4c5ab;
+  --color-outline-variant: #DDE0E4;
   --color-secondary-fixed: #d1e4ff;
 
   /* Spacing */
@@ -80,6 +88,13 @@
   --spacing-container-max: 1280px;
   --spacing-gutter: 16px;
 
+  /* Without these, max-w-md and friends pick up the spacing scale above (24px, not 448px). */
+  --max-width-xs: 20rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
+
   /* Border Radius */
   --radius-DEFAULT: 0.25rem;
   --radius-lg: 0.5rem;
@@ -87,16 +102,16 @@
   --radius-full: 9999px;
 
   /* Font Families */
-  --font-body-sm: 'Tajawal', sans-serif;
-  --font-display-lg: 'Tajawal', sans-serif;
-  --font-body-md: 'Tajawal', sans-serif;
-  --font-label-sm: 'Tajawal', sans-serif;
-  --font-headline-sm: 'Tajawal', sans-serif;
-  --font-headline-lg-mobile: 'Tajawal', sans-serif;
-  --font-body-lg: 'Tajawal', sans-serif;
-  --font-headline-lg: 'Tajawal', sans-serif;
-  --font-headline-md: 'Tajawal', sans-serif;
-  --font-label-lg: 'Tajawal', sans-serif;
+  --font-body-sm: 'Readex Pro', sans-serif;
+  --font-display-lg: 'Readex Pro', sans-serif;
+  --font-body-md: 'Readex Pro', sans-serif;
+  --font-label-sm: 'Readex Pro', sans-serif;
+  --font-headline-sm: 'Readex Pro', sans-serif;
+  --font-headline-lg-mobile: 'Readex Pro', sans-serif;
+  --font-body-lg: 'Readex Pro', sans-serif;
+  --font-headline-lg: 'Readex Pro', sans-serif;
+  --font-headline-md: 'Readex Pro', sans-serif;
+  --font-label-lg: 'Readex Pro', sans-serif;
 
   /* Font Sizes */
   --text-body-sm: 14px;
@@ -148,14 +163,16 @@
     scroll-behavior: smooth;
   }
   html.dark {
+    --color-primary: #FFB800;
+    --color-on-primary: #101010;
     color-scheme: dark;
-    --color-background: #0f0f0f;
+    --color-background: #101010;
     --color-surface: #1a1a1a;
-    --color-surface-white: #2a2a2a;
+    --color-surface-white: #242424;
     /* Surface tones from the design template had no dark values and stayed light */
     --color-surface-bright: #1a1a1a;
-    --color-surface-dim: #0f0f0f;
-    --color-surface-variant: #2a2a2a;
+    --color-surface-dim: #101010;
+    --color-surface-variant: #242424;
     --color-surface-container-lowest: #141414;
     --color-surface-container-low: #1a1a1a;
     --color-surface-container: #1f1f1f;
@@ -164,10 +181,10 @@
     --color-on-surface: #f5f5f5;
     --color-on-surface-variant: #b0b0b0;
     --color-text-primary: #ffffff;
-    --color-text-muted: #999999;
+    --color-text-muted: #A5A5A5;
     /* #5e5e5e failed contrast on dark surfaces (2.2:1); #a3a3a3 passes on all of them */
     --color-tertiary: #a3a3a3;
-    --color-border-light: #404040;
+    --color-border-light: #3A3A3A;
     --color-secondary-bright: #9ecaff;
     --color-success-container: rgb(34 197 94 / 0.15);
     --color-on-success-container: #4ade80;

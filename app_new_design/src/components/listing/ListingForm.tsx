@@ -457,7 +457,7 @@ function ListingFormSteps({
             </p>
           )}
           <label className="flex items-center gap-sm cursor-pointer min-h-[44px]">
-            <input type="checkbox" name="hide_phone" defaultChecked={!!v.hide_phone} className="w-5 h-5 accent-[#FDB700]" />
+            <input type="checkbox" name="hide_phone" defaultChecked={!!v.hide_phone} className="w-5 h-5 accent-[#FFB800]" />
             <span className="text-body-md">إخفاء رقمي في هذا الإعلان (المراسلة عبر كارنا فقط)</span>
           </label>
         </div>

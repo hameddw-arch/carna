@@ -109,7 +109,7 @@ export default function FavoritesPage() {
             </div>
             <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface">لا يوجد سيارات مفضلة</h3>
             <p className="text-body-md text-tertiary mt-2 max-w-[384px]">ابدأ بتصفح المعرض وأضف السيارات التي تعجبك إلى قائمة المفضلة للرجوع إليها لاحقاً.</p>
-            <Link to="/" className="mt-lg bg-primary text-on-primary px-xl py-3 rounded-lg font-label-lg hover:brightness-110 transition-all inline-block">تصفح المعرض الآن</Link>
+            <Link to="/" className="mt-lg bg-primary-container text-on-primary-container px-xl py-3 rounded-lg font-label-lg hover:brightness-110 transition-all inline-block">تصفح المعرض الآن</Link>
           </div>
         )}
 
@@ -122,7 +122,7 @@ export default function FavoritesPage() {
       >
         <div className="bg-on-surface text-white px-lg py-4 rounded-xl shadow-2xl flex items-center justify-between gap-md min-w-[300px] md:min-w-[500px]">
           <div className="flex items-center gap-sm md:gap-md">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-surface font-bold">
+            <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold">
               {compareCount}
             </div>
             <p className="font-label-lg text-label-lg">سيارات مختارة للمقارنة</p>

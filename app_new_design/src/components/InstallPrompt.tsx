@@ -86,7 +86,7 @@ export default function InstallPrompt() {
       maxWidth: 400, margin: '0 auto',
       background: '#1A1C1C', color: '#fff',
       borderRadius: 16, padding: '16px 18px',
-      border: '2px solid #FDB700',
+      border: '2px solid #FFB800',
       boxShadow: '0 8px 32px rgba(0,0,0,.4)',
       display: 'flex', alignItems: 'center', gap: 14,
       zIndex: 999,
@@ -104,7 +104,7 @@ export default function InstallPrompt() {
         )}
       </div>
       {!ios && <button onClick={install} className="hover:opacity-90" style={{
-        background: '#FDB700',
+        background: '#FFB800',
         color: '#000',
         border: 'none',
         borderRadius: 8,

@@ -305,7 +305,7 @@ export default function UserDashboard() {
                   <button 
                     onClick={handleLoadMore}
                     disabled={loadingMore}
-                    className="flex items-center gap-2 px-xl py-sm bg-surface-container text-primary font-bold rounded-full hover:bg-primary-container transition-colors disabled:opacity-50"
+                    className="flex items-center gap-2 px-xl py-sm bg-surface-container text-primary font-bold rounded-full hover:bg-surface-container-highest transition-colors disabled:opacity-50"
                   >
                     {loadingMore ? (
                       <>

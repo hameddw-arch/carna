@@ -21,7 +21,7 @@ export default function InspectionPage() {
         <ol className="flex flex-col gap-md mb-xl">
           {STEPS.map((s, i) => (
             <li key={s.title} className="flex gap-md bg-surface-white dark:bg-surface border border-border-light rounded-xl p-md">
-              <div className="w-12 h-12 rounded-lg bg-accent-yellow/15 text-accent-yellow flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-lg bg-accent-yellow/15 text-primary flex items-center justify-center shrink-0">
                 <Icon name={s.icon} />
               </div>
               <div>

@@ -156,7 +156,7 @@ export default function SubscriptionPlansPage() {
                   </div>
                   <div className="flex flex-wrap gap-sm">
                     <Link to="/wallet" className="px-md py-sm rounded-lg border border-border-light font-label-lg text-label-lg hover:bg-surface-container transition-all">شحن المحفظة</Link>
-                    <Link to="/subscription" className="px-md py-sm rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:brightness-110 transition-all">سجل الاشتراكات</Link>
+                    <Link to="/subscription" className="px-md py-sm rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg hover:brightness-110 transition-all">سجل الاشتراكات</Link>
                   </div>
                 </div>
               </section>
@@ -194,7 +194,7 @@ export default function SubscriptionPlansPage() {
               <div className="mt-lg flex flex-col md:flex-row md:items-center justify-between gap-sm p-sm bg-primary-container/20 rounded-lg">
                 <div className="flex items-center gap-sm">
                   <Icon name="info" className="text-primary" />
-                  <p className="font-body-sm text-body-sm text-on-primary-container">للمزيد من الاستفسارات حول طرق الدفع في المحافظات (حلب، حمص، اللاذقية)، يرجى التواصل مع الدعم الفني.</p>
+                  <p className="font-body-sm text-body-sm text-on-surface">للمزيد من الاستفسارات حول طرق الدفع في المحافظات (حلب، حمص، اللاذقية)، يرجى التواصل مع الدعم الفني.</p>
                 </div>
                 {supportPhone && (
                   <a className="font-label-lg text-label-lg text-primary dark:text-accent-yellow font-bold hover:underline" href={`tel:${supportPhone.replace(/[^\d+]/g, '')}`}>اتصل بنا: <span dir="ltr">{supportPhone}</span></a>

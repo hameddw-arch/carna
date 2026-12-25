@@ -284,7 +284,7 @@ export default function WorkshopsDirectoryPage() {
                 <button
                   type="button"
                   onClick={() => setShown(n => n + WORKSHOPS_PAGE_SIZE)}
-                  className="min-h-11 px-xl border border-primary dark:border-yellow-400 text-primary dark:text-yellow-400 rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-yellow-500/10 transition-all"
+                  className="min-h-11 px-xl border border-primary text-primary rounded-lg font-label-lg hover:bg-primary-container/10 dark:hover:bg-primary-container/10 transition-all"
                 >
                   مشاهدة المزيد
                 </button>

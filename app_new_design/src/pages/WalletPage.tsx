@@ -128,7 +128,7 @@ export default function WalletPage() {
           <h1 className="font-headline-lg text-headline-lg font-black text-on-surface mb-sm">المحفظة الإلكترونية</h1>
           <p className="font-label-md text-label-md text-on-surface-variant mb-xs">رصيدك الحالي</p>
           <div className="flex items-baseline gap-xs" dir="ltr" aria-label={`الرصيد ${formatNumber(balance)} ليرة سورية`}>
-            <span className="font-display-md text-display-md font-black text-accent-yellow leading-none">
+            <span className="font-display-md text-display-md font-black text-primary leading-none">
               {formatNumber(balance)}
             </span>
             <span className="font-label-lg text-label-lg text-on-surface-variant font-bold">ل.س</span>
@@ -228,7 +228,7 @@ export default function WalletPage() {
                           <span className="text-[20px]">{m.icon}</span>
                           <span className={`font-label-md text-label-md ${selectedMethod?.id === m.id ? 'font-bold text-on-surface' : 'text-tertiary'}`}>{m.name}</span>
                         </div>
-                        {selectedMethod?.id === m.id && <Icon name="check_circle" className="text-accent-yellow text-[18px]" />}
+                        {selectedMethod?.id === m.id && <Icon name="check_circle" className="text-primary text-[18px]" />}
                       </button>
                     ))}
                   </div>

@@ -77,7 +77,7 @@ export function WorkshopsTabContent({
                           className="w-full px-2 py-1 rounded border border-border-light bg-surface text-body-sm text-on-surface" />
                         <div className="flex gap-xs">
                           <button onClick={() => submit(ws.id, !ws.verified)} disabled={saving}
-                            className={`flex-1 rounded px-2 py-1 text-label-sm font-bold min-h-[36px] disabled:opacity-50 ${ws.verified ? 'bg-error text-white' : 'bg-primary text-on-primary'}`}>
+                            className={`flex-1 rounded px-2 py-1 text-label-sm font-bold min-h-[36px] disabled:opacity-50 ${ws.verified ? 'bg-error text-white' : 'bg-primary-container text-on-primary-container'}`}>
                             {ws.verified ? 'سحب التوثيق' : 'توثيق'}
                           </button>
                           <button onClick={() => { setEditing(null); setNote(''); }} className="flex-1 rounded border border-border-light px-2 py-1 text-label-sm min-h-[36px]">إلغاء</button>

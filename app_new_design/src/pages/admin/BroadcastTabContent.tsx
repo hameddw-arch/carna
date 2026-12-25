@@ -60,7 +60,7 @@ export function BroadcastTabContent({ onAddLog }: { onAddLog: (action: string, t
         <legend className="text-body-sm text-text-muted mb-xs">إلى من؟</legend>
         {AUDIENCES.map(a => (
           <label key={a.v} className={`flex items-start gap-sm p-sm rounded-xl border cursor-pointer min-h-[44px] ${audience === a.v ? 'border-primary bg-primary-container/20' : 'border-border-light'}`}>
-            <input type="radio" name="audience" value={a.v} checked={audience === a.v} onChange={() => setAudience(a.v)} className="mt-1 accent-[#FDB700]" />
+            <input type="radio" name="audience" value={a.v} checked={audience === a.v} onChange={() => setAudience(a.v)} className="mt-1 accent-[#FFB800]" />
             <span>
               <span className="block font-bold text-on-surface text-body-md">{a.l}</span>
               <span className="block text-body-sm text-text-muted">{a.hint}</span>

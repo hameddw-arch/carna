@@ -15,7 +15,7 @@ function pushHintText(): string | null {
   return null
 }
 
-const DEFAULT_BUTTON = 'text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 hover:bg-surface-container dark:hover:bg-surface'
+const DEFAULT_BUTTON = 'text-on-surface-variant hover:text-primary hover:bg-surface-container dark:hover:bg-surface'
 
 /** `buttonClassName` replaces the button colours, for bars that are not a theme surface (the yellow admin bar). */
 export default function NotificationBell({ buttonClassName = DEFAULT_BUTTON }: { buttonClassName?: string }) {

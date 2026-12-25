@@ -304,7 +304,7 @@ export default function WorkshopDashboardPage() {
 
           {service.status === 'pending' && (
             <div className="mb-lg flex items-start gap-sm p-md rounded-xl border border-accent-yellow bg-accent-yellow/10">
-              <Icon name="hourglass_top" className="text-accent-yellow" />
+              <Icon name="hourglass_top" className="text-primary" />
               <p className="font-body-md text-body-md text-on-surface">طلبك قيد المراجعة. لن تظهر الورشة في الدليل قبل موافقة فريق كارنا، ويمكنك إكمال البيانات والصور الآن.</p>
             </div>
           )}
@@ -410,7 +410,7 @@ export default function WorkshopDashboardPage() {
                             </button>
                           </div>
                           {index === 0 && (
-                            <div className="absolute top-1 right-1 bg-primary text-white text-[10px] px-2 py-0.5 rounded shadow">
+                            <div className="absolute top-1 right-1 bg-primary-container text-on-primary-container text-[10px] px-2 py-0.5 rounded shadow">
                               الرئيسية
                             </div>
                           )}
@@ -487,7 +487,7 @@ export default function WorkshopDashboardPage() {
                 <h2 className="font-headline-sm text-headline-sm mb-md">إجراءات سريعة</h2>
                 <div className="grid grid-cols-1 gap-sm">
                   <button onClick={() => alert('هذه الميزة قيد التطوير وقريباً سيتم إطلاقها')} className="flex items-center gap-sm p-sm rounded-lg hover:bg-surface-container-low border border-border-light transition-colors group active:scale-95 text-right w-full">
-                    <span className="p-2 rounded bg-surface-container text-primary group-hover:bg-primary group-hover:text-white transition-colors inline-flex"><Icon name="campaign" /></span>
+                    <span className="p-2 rounded bg-surface-container text-primary group-hover:bg-primary-container group-hover:text-on-primary-container transition-colors inline-flex"><Icon name="campaign" /></span>
                     <div>
                       <p className="font-label-lg text-label-lg font-bold">إنشاء إعلان ترويجي</p>
                       <p className="font-body-sm text-body-sm text-tertiary">زيادة ظهور ورشتك (قريباً)</p>
@@ -607,7 +607,7 @@ export default function WorkshopDashboardPage() {
                           <button 
                             onClick={() => handleSendReply(review.id)}
                             disabled={!replyText[review.id]?.trim()}
-                            className="bg-primary text-white px-md py-2 rounded-lg font-bold font-label-sm active:scale-95 transition-all disabled:opacity-50"
+                            className="bg-primary-container text-on-primary-container px-md py-2 rounded-lg font-bold font-label-sm active:scale-95 transition-all disabled:opacity-50"
                           >
                             إضافة رد
                           </button>

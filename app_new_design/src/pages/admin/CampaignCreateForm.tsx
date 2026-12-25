@@ -138,7 +138,7 @@ export function CampaignCreateForm({ onCreated, onCancel }: { onCreated: (name: 
         <div className="flex flex-wrap gap-xs mt-xs">
           {PAGES[type].map(o => (
             <label key={o.v} className="flex items-center gap-xs rounded-lg border border-border-light px-sm min-h-[44px] text-body-sm text-on-surface cursor-pointer">
-              <input type="checkbox" checked={pages.includes(o.v)} onChange={() => toggle(pages, o.v, setPages)} className="accent-[#FDB700] w-4 h-4" />
+              <input type="checkbox" checked={pages.includes(o.v)} onChange={() => toggle(pages, o.v, setPages)} className="accent-[#FFB800] w-4 h-4" />
               {o.l}
             </label>
           ))}
@@ -209,7 +209,7 @@ export function CampaignCreateForm({ onCreated, onCancel }: { onCreated: (name: 
 
       <div className="flex gap-xs">
         <button type="submit" disabled={saving || uploading}
-          className="flex-1 bg-primary text-on-primary rounded-lg px-md py-2 font-bold min-h-[44px] disabled:opacity-50">
+          className="flex-1 bg-primary-container text-on-primary-container rounded-lg px-md py-2 font-bold min-h-[44px] disabled:opacity-50">
           {saving ? 'جارٍ النشر…' : 'نشر الإعلان'}
         </button>
         <button type="button" onClick={onCancel} className="flex-1 border border-border-light rounded-lg px-md py-2 min-h-[44px] text-on-surface">إلغاء</button>

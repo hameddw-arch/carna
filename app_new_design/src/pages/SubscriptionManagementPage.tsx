@@ -90,7 +90,7 @@ export default function SubscriptionManagementPage() {
                 <div className="bg-surface-white dark:bg-surface border border-border-light rounded-xl p-md">
                   <h2 className="font-headline-sm text-headline-sm text-text-primary dark:text-on-surface mb-xs">لا يوجد اشتراك مدفوع حالياً</h2>
                   <p className="font-body-sm text-text-muted dark:text-on-surface-variant mb-md">أنت على الباقة المجانية. يمكنك الترقية في أي وقت من صفحة الباقات، ويُخصم السعر من رصيد محفظتك.</p>
-                  <Link to="/plans" className="inline-block bg-primary text-on-primary px-lg py-sm rounded-lg font-label-lg hover:brightness-110">عرض الباقات</Link>
+                  <Link to="/plans" className="inline-block bg-primary-container text-on-primary-container px-lg py-sm rounded-lg font-label-lg hover:brightness-110">عرض الباقات</Link>
                 </div>
               ) : live.map(s => {
                 const left = daysUntil(s.ends_at);
@@ -123,7 +123,7 @@ export default function SubscriptionManagementPage() {
                       </div>
                     </div>
                     {s.target_type === 'workshop' && (
-                      <Link to="/plans" className="block text-center bg-primary text-on-primary py-sm rounded-lg font-label-lg hover:brightness-110">تجديد أو تغيير الباقة</Link>
+                      <Link to="/plans" className="block text-center bg-primary-container text-on-primary-container py-sm rounded-lg font-label-lg hover:brightness-110">تجديد أو تغيير الباقة</Link>
                     )}
                   </div>
                 );

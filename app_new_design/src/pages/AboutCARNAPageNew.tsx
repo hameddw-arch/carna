@@ -79,7 +79,7 @@ export default function AboutCARNAPageNew() {
           <h1 className="text-white font-bold text-4xl md:text-5xl leading-tight mb-4">
             كارنا... سوق السيارات والورش الأول في سوريا
           </h1>
-          <p className="text-yellow-400 font-bold text-lg md:text-xl tracking-widest mb-8">
+          <p className="text-accent-yellow font-bold text-lg md:text-xl tracking-widest mb-8">
             كارنا... والكار كارنا
           </p>
           <div className="flex flex-col sm:flex-row gap-6 justify-center">
@@ -97,7 +97,7 @@ export default function AboutCARNAPageNew() {
       <section className="py-12 md:py-24 px-4 md:px-8 max-w-6xl mx-auto">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div className="md:order-2">
-            <h2 className="text-3xl md:text-4xl font-bold text-primary dark:text-yellow-400 mb-6">قصتنا</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-6">قصتنا</h2>
             <p className="text-on-surface-variant dark:text-on-surface-variant text-lg leading-relaxed mb-4">
               انطلقت منصة كارنا من قلب السوق السوري لتكون المرجع الأول والشامل لكل ما يخص عالم السيارات. نحن نؤمن بأن عملية بيع وشراء السيارات والبحث عن خدمات الصيانة يجب أن تكون تجربة سهلة، سريعة، وموثوقة.
             </p>
@@ -118,24 +118,24 @@ export default function AboutCARNAPageNew() {
       {/* Our Mission Section */}
       <section className="bg-surface-container dark:bg-surface py-12 md:py-24 px-4 md:px-8">
         <div className="max-w-6xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-primary dark:text-yellow-400 mb-12">مهمتنا</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-primary mb-12">مهمتنا</h2>
           <div className="grid md:grid-cols-3 gap-8">
             <div className="bg-surface-white dark:bg-surface-white p-8 rounded-xl border border-border-light dark:border-border-light hover:shadow-lg dark:hover:shadow-xl transition-all">
-              <Icon name="verified" className="text-5xl text-verification-blue dark:text-yellow-400 mx-auto block mb-4" />
+              <Icon name="verified" className="text-5xl text-primary mx-auto block mb-4" />
               <h3 className="font-bold text-lg dark:text-white mb-3">الشفافية</h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant">
                 نسعى لترسيخ الصدق في التعامل من خلال أنظمة فحص وتوثيق دقيقة تضمن حقوق الجميع.
               </p>
             </div>
             <div className="bg-surface-white dark:bg-surface-white p-8 rounded-xl border border-border-light dark:border-border-light hover:shadow-lg dark:hover:shadow-xl transition-all">
-              <Icon name="bolt" className="text-5xl text-accent-yellow dark:text-yellow-400 mx-auto block mb-4" />
+              <Icon name="bolt" className="text-5xl text-primary mx-auto block mb-4" />
               <h3 className="font-bold text-lg dark:text-white mb-3">السرعة</h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant">
                 منصة تقنية متطورة تتيح لك الوصول إلى ما تحتاجه في ثوانٍ معدودة، سواء كان سيارة أحلامك أو ورشة صيانة.
               </p>
             </div>
             <div className="bg-surface-white dark:bg-surface-white p-8 rounded-xl border border-border-light dark:border-border-light hover:shadow-lg dark:hover:shadow-xl transition-all">
-              <Icon name="handshake" className="text-5xl text-primary dark:text-yellow-400 mx-auto block mb-4" />
+              <Icon name="handshake" className="text-5xl text-primary mx-auto block mb-4" />
               <h3 className="font-bold text-lg dark:text-white mb-3">الثقة</h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant">
                 بناء مجتمع آمن يجمع بين أفضل التجار والورشات الموثوقة في جميع أنحاء سوريا.
@@ -147,7 +147,7 @@ export default function AboutCARNAPageNew() {
 
       {/* Core Services Section */}
       <section className="py-12 md:py-24 px-4 md:px-8 max-w-6xl mx-auto">
-        <h2 className="text-3xl md:text-4xl font-bold text-primary dark:text-yellow-400 mb-12 text-center">خدماتنا الأساسية</h2>
+        <h2 className="text-3xl md:text-4xl font-bold text-primary mb-12 text-center">خدماتنا الأساسية</h2>
         <div className="space-y-8">
           {/* Service 1 */}
           <div className="flex flex-col md:flex-row gap-8 items-center bg-surface-white dark:bg-surface border border-border-light dark:border-border-light p-8 rounded-xl">
@@ -160,7 +160,7 @@ export default function AboutCARNAPageNew() {
             </div>
             <div className="flex-1">
               <h3 className="text-2xl font-bold dark:text-white mb-4 flex items-center gap-2">
-                <Icon name="directions_car" className="text-accent-yellow dark:text-yellow-400" />
+                <Icon name="directions_car" className="text-primary" />
                 سوق السيارات
               </h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant text-lg">
@@ -180,7 +180,7 @@ export default function AboutCARNAPageNew() {
             </div>
             <div className="flex-1">
               <h3 className="text-2xl font-bold dark:text-white mb-4 flex items-center gap-2">
-                <Icon name="handyman" className="text-accent-yellow dark:text-yellow-400" />
+                <Icon name="handyman" className="text-primary" />
                 دليل الورشات
               </h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant text-lg">
@@ -200,7 +200,7 @@ export default function AboutCARNAPageNew() {
             </div>
             <div className="flex-1">
               <h3 className="text-2xl font-bold dark:text-white mb-4 flex items-center gap-2">
-                <Icon name="description" className="text-accent-yellow dark:text-yellow-400" />
+                <Icon name="description" className="text-primary" />
                 الشفافية والتوثيق
               </h3>
               <p className="text-on-surface-variant dark:text-on-surface-variant text-lg">
@@ -218,7 +218,7 @@ export default function AboutCARNAPageNew() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
             {stats.map((stat, idx) => (
               <div key={idx}>
-                <div className="text-5xl font-bold text-yellow-400 mb-4">+{stat.value.toLocaleString()}</div>
+                <div className="text-5xl font-bold text-accent-yellow mb-4">+{stat.value.toLocaleString()}</div>
                 <div className="text-lg dark:text-on-surface-variant">{stat.label}</div>
               </div>
             ))}
@@ -229,18 +229,18 @@ export default function AboutCARNAPageNew() {
 
       {/* CTA Section */}
       <section className="py-12 md:py-24 px-4 md:px-8">
-        <div className="bg-primary-container dark:bg-yellow-600 p-8 md:p-12 rounded-2xl max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-on-primary-container dark:text-white mb-4">
+        <div className="bg-primary-container p-8 md:p-12 rounded-2xl max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-bold text-on-primary-container mb-4">
             كن جزءاً من عالم كارنا اليوم
           </h2>
-          <p className="text-on-primary-container dark:text-on-surface text-lg mb-8">
+          <p className="text-on-primary-container text-lg mb-8">
             سواء كنت بائعاً، مشترياً، أو صاحب ورشة صيانة، كارنا هي وجهتك الأفضل للنمو والنجاح.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button className="bg-on-background dark:bg-surface text-white dark:text-white px-8 py-3 rounded-lg font-bold hover:opacity-90 transition-opacity">
               أضف إعلانك الآن
             </button>
-            <button className="bg-surface-white dark:bg-surface-white text-on-background dark:text-on-background border border-on-background dark:border-border-light px-8 py-3 rounded-lg font-bold hover:bg-surface dark:hover:bg-surface transition-colors">
+            <button className="bg-surface-white text-on-surface border border-on-background dark:border-border-light px-8 py-3 rounded-lg font-bold hover:bg-surface dark:hover:bg-surface transition-colors">
               انضم كصاحب ورشة
             </button>
           </div>

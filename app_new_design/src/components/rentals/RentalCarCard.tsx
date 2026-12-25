@@ -38,7 +38,7 @@ export default function RentalCarCard({ car, query = '', showOffice = true, spon
           <p className="flex items-center gap-xs font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">
             <Icon name="storefront" className="text-[18px]" />
             <span className="truncate">{car.office.name}</span>
-            {car.office.verified && <Icon name="verified" className="text-[18px] text-accent-yellow" label="مكتب موثّق" />}
+            {car.office.verified && <Icon name="verified" className="text-[18px] text-primary" label="مكتب موثّق" />}
             <span className="ms-auto flex items-center gap-0.5"><Icon name="location_on" className="text-[16px]" />{car.office.governorate}</span>
           </p>
         )}

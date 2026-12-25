@@ -55,6 +55,8 @@ async function checkView(page: Page, name: string, errors: string[]) {
 }
 
 test('signed-in home, user dashboard, wallet and account settings', async ({ browser }) => {
+  // Eight page loads on staging; the default 90s runs out when its network is slow.
+  test.setTimeout(180_000)
   const { context, page } = await contextFor(browser, 'seller')
   const errors = watchErrors(page)
   await fakeImages(page)

@@ -119,7 +119,7 @@ export function AdInquiriesTabContent({ onAddLog, onNewCount }: {
                     {(['new', 'contacted', 'closed'] as AdInquiryStatus[]).map(s => (
                       <button key={s} onClick={() => setStatus(r, s)} disabled={busyId === r.id}
                         aria-pressed={r.status === s}
-                        className={`flex-1 min-h-[44px] rounded px-md py-2 text-sm font-bold disabled:opacity-50 ${r.status === s ? 'bg-primary text-on-primary' : 'border border-border-light text-on-surface'}`}>
+                        className={`flex-1 min-h-[44px] rounded px-md py-2 text-sm font-bold disabled:opacity-50 ${r.status === s ? 'bg-primary-container text-on-primary-container' : 'border border-border-light text-on-surface'}`}>
                         {r.status === s ? STATUS[s].label : s === 'new' ? 'إعادة إلى جديد' : s === 'contacted' ? 'تم التواصل' : 'إغلاق'}
                       </button>
                     ))}
