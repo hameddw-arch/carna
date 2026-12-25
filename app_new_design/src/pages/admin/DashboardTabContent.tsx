@@ -46,7 +46,7 @@ export function DashboardTabContent({
             <p className="text-tertiary font-label-lg text-label-lg mb-1">إجمالي الإعلانات</p>
             <p className="font-headline-md text-headline-md text-on-surface">{stats?.listingsCount || 0}</p>
           </div>
-          <div className="bg-green-50 p-2 rounded-lg text-green-600">
+          <div className="bg-green-50 dark:bg-green-900/40 p-2 rounded-lg text-green-600 dark:text-green-300">
             <Icon name="trending_up" />
           </div>
         </div>
@@ -55,7 +55,7 @@ export function DashboardTabContent({
             <p className="text-tertiary font-label-lg text-label-lg mb-1">المستخدمون</p>
             <p className="font-headline-md text-headline-md text-on-surface">{stats?.usersCount || 0}</p>
           </div>
-          <div className="bg-green-50 p-2 rounded-lg text-green-600">
+          <div className="bg-green-50 dark:bg-green-900/40 p-2 rounded-lg text-green-600 dark:text-green-300">
             <Icon name="trending_up" />
           </div>
         </div>
@@ -102,13 +102,13 @@ export function DashboardTabContent({
                   <td className="p-md">{l.body_type || 'سيدان'}</td>
                   <td className="p-md text-center">
                     {l.status === 'active' ? (
-                      <span className="bg-green-500 text-white px-3 py-0.5 rounded text-[11px] font-bold">فعال</span>
+                      <span className="bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 px-3 py-0.5 rounded text-[12px] font-bold whitespace-nowrap">فعال</span>
                     ) : l.status === 'pending' ? (
-                      <span className="bg-orange-500 text-white px-3 py-0.5 rounded text-[11px] font-bold">بانتظار الموافقة</span>
+                      <span className="bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 px-3 py-0.5 rounded text-[12px] font-bold whitespace-nowrap">بانتظار الموافقة</span>
                     ) : l.status === 'rejected' ? (
-                      <span className="bg-red-500 text-white px-3 py-0.5 rounded text-[11px] font-bold" title={l.reject_reason || undefined}>مرفوض</span>
+                      <span className="bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300 px-3 py-0.5 rounded text-[12px] font-bold whitespace-nowrap" title={l.reject_reason || undefined}>مرفوض</span>
                     ) : (
-                      <span className="bg-gray-400 text-white px-3 py-0.5 rounded text-[11px] font-bold">غير فعال</span>
+                      <span className="bg-surface-container-highest text-on-surface px-3 py-0.5 rounded text-[12px] font-bold whitespace-nowrap">غير فعال</span>
                     )}
                   </td>
                   <td className="p-md text-center">
@@ -127,16 +127,16 @@ export function DashboardTabContent({
                   <td className="p-md text-center">
                     <div className="flex items-center justify-center gap-2">
                       {l.status === 'pending' ? (
-                        <button onClick={() => onToggleListing(l.id, l.status)} className="bg-green-500 text-white px-2 py-1 rounded text-[10px] hover:bg-green-600 transition-colors" title="قبول الإعلان">
+                        <button onClick={() => onToggleListing(l.id, l.status)} className="bg-green-700 text-white px-sm min-h-[44px] rounded-lg text-label-sm font-bold hover:bg-green-800 transition-colors" title="قبول الإعلان">
                           قبول
                         </button>
                       ) : (
-                        <button onClick={() => onToggleListing(l.id, l.status)} className="p-1 text-tertiary hover:text-primary transition-colors" title="تغيير الحالة">
-                          <Icon name={l.status === 'active' ? 'block' : 'check_circle'} className="text-sm" />
+                        <button onClick={() => onToggleListing(l.id, l.status)} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:text-primary transition-colors" title="تغيير الحالة" aria-label="تغيير الحالة">
+                          <Icon name={l.status === 'active' ? 'block' : 'check_circle'} className="text-[20px]" />
                         </button>
                       )}
-                      <button onClick={() => onDeleteListing(l.id)} className="p-1 text-tertiary hover:text-error transition-colors" title="حذف">
-                        <Icon name="delete" className="text-sm" />
+                      <button onClick={() => onDeleteListing(l.id)} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:text-error transition-colors" title="حذف" aria-label="حذف">
+                        <Icon name="delete" className="text-[20px]" />
                       </button>
                     </div>
                   </td>
@@ -184,7 +184,7 @@ export function DashboardTabContent({
                   <tr key={tx.id} data-overdue={late || undefined}
                     className={late ? 'bg-amber-50 dark:bg-amber-900/20 border-s-4 border-amber-500' : 'hover:bg-surface-container-lowest transition-colors'}>
                     <td className="p-md font-bold">{tx.users?.name || 'مستخدم غير معروف'} <br/><span className="text-[11px] text-tertiary">{tx.users?.phone}</span></td>
-                    <td className="p-md text-orange-500 font-bold">{formatSyp(Number(tx.amount))}</td>
+                    <td className="p-md text-orange-700 dark:text-orange-300 font-bold">{formatSyp(Number(tx.amount))}</td>
                     <td className="p-md">{methodName(tx.method)}</td>
                     <td className="p-md text-tertiary">
                       {new Date(tx.created_at).toLocaleDateString('ar-SY-u-nu-latn')}
@@ -194,11 +194,11 @@ export function DashboardTabContent({
                       {tx.receipt_key ? <ReceiptButton receiptKey={tx.receipt_key} className="text-xs font-bold" /> : <span className="text-tertiary text-xs">بدون إيصال</span>}
                     </td>
                     <td className="p-md text-center">
-                      <button onClick={() => onApproveTransaction(tx.id, tx.user_id, tx.amount)} className="bg-green-500 text-white px-md py-xs rounded hover:bg-green-600 transition-colors font-bold text-xs shadow-sm">
+                      <button onClick={() => onApproveTransaction(tx.id, tx.user_id, tx.amount)} className="bg-green-700 text-white px-md min-h-[44px] rounded-lg hover:bg-green-800 transition-colors font-bold text-xs shadow-sm">
                         تأكيد الشحن
                       </button>
                       {onRejectTransaction && (
-                        <button onClick={() => onRejectTransaction(tx.id)} className="ms-xs bg-red-500 text-white px-md py-xs rounded hover:bg-red-600 transition-colors font-bold text-xs shadow-sm">
+                        <button onClick={() => onRejectTransaction(tx.id)} className="ms-xs bg-red-700 text-white px-md min-h-[44px] rounded-lg hover:bg-red-800 transition-colors font-bold text-xs shadow-sm">
                           رفض
                         </button>
                       )}

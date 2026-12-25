@@ -236,17 +236,19 @@ export function SettingsTabContent({
                 <div className="flex gap-2">
                   <button
                     onClick={() => onToggleGovStatus(gov.id, gov.is_active, gov.name)}
-                    className="p-1 text-tertiary hover:text-primary transition-colors"
+                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:text-primary transition-colors"
                     title={gov.is_active ? 'تعطيل' : 'تفعيل'}
+                    aria-label={gov.is_active ? 'تعطيل' : 'تفعيل'}
                   >
-                    <Icon name={gov.is_active ? 'check_circle' : 'block'} className="text-sm" />
+                    <Icon name={gov.is_active ? 'check_circle' : 'block'} className="text-[20px]" />
                   </button>
                   <button
                     onClick={() => onDeleteGov(gov.id, gov.name)}
-                    className="p-1 text-tertiary hover:text-error transition-colors"
+                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:text-error transition-colors"
                     title="حذف"
+                    aria-label="حذف"
                   >
-                    <Icon name="delete" className="text-sm" />
+                    <Icon name="delete" className="text-[20px]" />
                   </button>
                 </div>
               </div>
