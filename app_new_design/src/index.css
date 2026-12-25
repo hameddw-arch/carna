@@ -232,7 +232,7 @@ body.has-install-prompt .sell-fab { bottom: calc(7rem + env(safe-area-inset-bott
 .filter-fab { bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
 body.has-install-prompt .filter-fab { bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px)); }
 body.filter-sheet-open .sell-fab { display: none; }
-/* The sell button steps aside while the visitor scrolls down the home page. */
+/* Home page: hidden on the first screen and while the visitor scrolls down (Header.tsx). */
 .sell-fab { transition: transform .2s ease, opacity .2s ease, visibility .2s; }
 .sell-fab-away { transform: translateY(5rem); opacity: 0; visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .sell-fab { transition: none; } }

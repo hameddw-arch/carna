@@ -18,6 +18,37 @@ test('the sell button floats on the home and browse pages only', async ({ browse
   await context.close()
 })
 
+test('the floating sell button covers nothing on the first screen of the home page', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: PHONE })
+  await guardContext(context)
+  const page = await context.newPage()
+  const float = page.locator('.sell-fab')
+  const inPage = page.locator('main').getByRole('link', { name: 'بيع سيارتك' }).first()
+  for (const size of [{ width: 360, height: 640 }, { width: 375, height: 667 }, PHONE, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size)
+    await page.goto('/')
+    await expect(inPage).toBeInViewport({ ratio: 1 })
+    await expect(float).toBeHidden()
+    await page.screenshot({ path: test.info().outputPath(`home-${size.height}.png`) })
+  }
+  // It comes back further down, once the visitor scrolls up again, and leaves at the top.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(2400)
+  // Resolves after the page has handled the scroll event, so two jumps are never seen as one.
+  const scrollTo = (y: number) => page.evaluate(top => new Promise<number>(done => {
+    window.scrollTo({ top, behavior: 'instant' })
+    requestAnimationFrame(() => requestAnimationFrame(() => done(window.scrollY)))
+  }), y)
+  expect(await scrollTo(1400)).toBe(1400)
+  await expect(float).toBeHidden()
+  await scrollTo(1200)
+  await expect(float).toBeVisible()
+  await scrollTo(0)
+  await expect(float).toBeHidden()
+  await inPage.click()
+  await expect(page).toHaveURL(/\/login/)
+  await context.close()
+})
+
 test('account pages fit the phone and show the open section in the bar', async ({ browser }) => {
   const { context } = await contextFor(browser, 'seller')
   const page = await context.newPage()

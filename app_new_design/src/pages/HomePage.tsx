@@ -139,6 +139,10 @@ export default function HomePage() {
               <p className="text-[16px] leading-6 md:text-[18px] md:leading-7 font-medium mb-1">كارنا... والكار كارنا</p>
               <h1 className="text-[27px] leading-10 sm:text-[32px] sm:leading-[44px] md:text-[36px] md:leading-[50px] font-bold">سيارات وورش في سوريا</h1>
               <p className="mt-1 text-[15px] leading-6 md:text-[17px] md:leading-7 max-w-md">سيارات للبيع والإيجار، وورش صيانة وفحص، في مكان واحد.</p>
+              <Link to="/post-ad" className="md:hidden mt-sm inline-flex items-center gap-1 min-h-11 px-sm rounded-lg bg-white text-black text-[15px] font-bold">
+                <Icon name="add" className="text-[20px]" />
+                بيع سيارتك
+              </Link>
             </div>
           </div>
         </div>
