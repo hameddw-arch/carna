@@ -29,14 +29,13 @@ function HouseAd({ compact, rent }: { compact?: boolean; rent?: boolean }) {
   return (
     <Link
       to={ADVERTISE_PATH}
-      className={`w-full ${compact ? 'min-h-24 py-sm' : 'h-32 md:h-48'} bg-surface-container-highest dark:bg-surface rounded-xl flex items-center justify-between gap-sm px-lg overflow-hidden relative border border-border-light shadow-sm hover:border-accent-yellow transition-colors`}
+      className={`w-full ${compact ? 'min-h-24 py-sm' : 'min-h-32 py-sm'} bg-surface-container-high dark:bg-surface rounded-xl flex items-center justify-between gap-sm px-sm md:px-lg border border-border-light hover:border-outline transition-colors`}
     >
-      <div className="z-10 text-start">
-        <p className={`${compact ? 'font-headline-sm text-headline-sm' : 'font-headline-md text-headline-md'} text-text-primary dark:text-on-surface mb-xs`}>{rent ? 'أعلن هنا لمن يبحث عن سيارة للإيجار' : 'أعلن هنا لمن يبحث عن سيارة أو ورشة'}</p>
-        <p className="font-body-md text-body-md text-tertiary dark:text-on-surface-variant">{rent ? 'اعرض مكتب التأجير الخاص بك أمام الزوار والمغتربين.' : 'روّج لورشتك أو قطع غيارك بأقل التكاليف.'}</p>
+      <div className="text-start">
+        <p className={`${compact ? 'font-headline-sm text-headline-sm' : 'text-[18px] leading-7 md:text-headline-md font-bold'} text-text-primary dark:text-on-surface mb-1`}>{rent ? 'أعلن هنا لمن يبحث عن سيارة للإيجار' : 'أعلن هنا لمن يبحث عن سيارة أو ورشة'}</p>
+        <p className="text-body-sm md:text-body-md text-on-surface-variant">{rent ? 'اعرض مكتب التأجير الخاص بك أمام الزوار والمغتربين.' : 'روّج لورشتك أو قطع غيارك بأقل التكاليف.'}</p>
       </div>
-      <span className={`${compact ? 'flex' : 'hidden md:flex'} z-10 shrink-0 items-center bg-accent-yellow text-black font-bold rounded-lg px-md min-h-11`}>أعلن هنا</span>
-      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent"></div>
+      <span className={`flex shrink-0 items-center bg-accent-yellow text-black font-bold rounded-lg px-md min-h-11`}>أعلن هنا</span>
     </Link>
   );
 }
@@ -122,7 +121,7 @@ export default function AdSlot({
   return (
     <div className={className} aria-label="إعلان">
       {ad === undefined
-        ? <div className={`w-full ${compact ? 'min-h-24' : 'h-32 md:h-48'} rounded-xl bg-surface-container-highest dark:bg-surface animate-pulse`} />
+        ? <div className={`w-full ${compact ? 'min-h-24' : 'h-32'} rounded-xl bg-surface-container-high dark:bg-surface animate-pulse`} />
         : ad
           ? <Banner ad={ad} placement={placement} governorate={governorate} compact={compact} />
           : <HouseAd compact={compact} rent={placement === 'rent_home_banner'} />}
