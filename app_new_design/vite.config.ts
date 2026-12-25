@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -30,9 +31,23 @@ export default defineConfig({
       // P1-13: offline.html is precached and served when a page navigation
       // fails. Navigations go to the network first, so /car/:id and
       // /workshop/:id keep their Pages Function HTML.
-      includeAssets: ['icons/*.png'],
+      // icon-192 is the push notification icon; the browser fetches the other
+      // manifest icons itself when the app is installed.
+      includeAssets: ['icons/icon-192.png'],
+      includeManifestIcons: false,
       workbox: {
         navigateFallback: null,
+        // First visit: precache only what the home page needs (the files
+        // index.html loads, plus the service worker client). Every other page is
+        // cached when it is first opened, by the /assets/ rule below.
+        manifestTransforms: [
+          async (entries) => {
+            const html = await readFile(new URL('./dist/index.html', import.meta.url), 'utf8')
+            const manifest = entries.filter(({ url }) =>
+              !url.startsWith('assets/') || html.includes(`/${url}`) || url.startsWith('assets/workbox-window'))
+            return { manifest, warnings: [] }
+          },
+        ],
         // P2-08: push and notificationclick handlers for Web Push (public/push-sw.js).
         importScripts: ['push-sw.js'],
         runtimeCaching: [
@@ -40,6 +55,23 @@ export default defineConfig({
             urlPattern: ({ request }) => request.mode === 'navigate',
             handler: 'NetworkOnly',
             options: { precacheFallback: { fallbackURL: 'offline.html' } },
+          },
+          {
+            // Hashed file names never change content, so the cache is always right.
+            // The host answers a missing file with index.html and status 200:
+            // never store that as a script.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'app-assets',
+              expiration: { maxEntries: 120, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              plugins: [
+                {
+                  cacheWillUpdate: async ({ response }) =>
+                    response.status === 200 && !(response.headers.get('content-type') || '').includes('text/html') ? response : null,
+                },
+              ],
+            },
           },
           {
             urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
