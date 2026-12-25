@@ -15,7 +15,10 @@ function pushHintText(): string | null {
   return null
 }
 
-export default function NotificationBell() {
+const DEFAULT_BUTTON = 'text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 hover:bg-surface-container dark:hover:bg-surface'
+
+/** `buttonClassName` replaces the button colours, for bars that are not a theme surface (the yellow admin bar). */
+export default function NotificationBell({ buttonClassName = DEFAULT_BUTTON }: { buttonClassName?: string }) {
   const { user }  = useAuth()
   const navigate  = useNavigate()
   const [open,    setOpen]    = useState(false)
@@ -79,7 +82,7 @@ export default function NotificationBell() {
       {/* Same look as the messages icon beside it. The old inline colours used CSS
           variables the theme no longer defines, so the bell was drawn invisible. */}
       <button onClick={toggle} aria-label="الإشعارات" data-testid="notif-bell"
-        className="relative text-on-surface-variant hover:text-primary dark:hover:text-yellow-400 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-container dark:hover:bg-surface active:scale-95">
+        className={`relative transition-colors flex items-center justify-center p-2 rounded-full active:scale-95 ${buttonClassName}`}>
         <Bell size={24} aria-hidden="true" />
         {unread > 0 && (
           <span className="absolute -top-0.5 -left-0.5 bg-error text-white border-2 border-surface-white dark:border-background rounded-full flex items-center justify-center" style={{

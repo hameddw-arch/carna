@@ -49,6 +49,7 @@ import { RentalOfficesTabContent } from './admin/RentalOfficesTabContent';
 import { countNewAdInquiries } from '../lib/queries/adInquiries';
 import { ListingReportsTabContent } from './admin/ListingReportsTabContent';
 import { countOpenListingReports } from '../lib/queries/listingReports';
+import NotificationBell from '../components/NotificationBell';
 import Icon from '../components/Icon';
 import { AdminListingsTabContent } from './admin/AdminListingsTabContent';
 import { BroadcastTabContent } from './admin/BroadcastTabContent';
@@ -382,14 +383,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
           <div className="flex items-center gap-sm">
-            <div className="hidden md:flex items-center bg-white/20 px-sm py-1.5 rounded-lg border border-white/30 w-64 focus-within:border-white focus-within:ring-2 focus-within:ring-white/30 transition-all">
-              <Icon name="search" className="text-on-primary-container" />
-              <input className="bg-transparent border-none outline-none focus:ring-0 text-body-sm w-full px-xs placeholder-on-primary-container/70 text-on-primary-container" placeholder="البحث..." type="text" />
-            </div>
-            <button className="relative p-2 text-on-primary-container hover:bg-white/10 transition-colors rounded-full active:scale-95">
-              <Icon name="notifications" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border border-primary-container"></span>
-            </button>
+            <NotificationBell buttonClassName="text-on-primary-container hover:bg-white/10" />
             <div className="h-8 w-px bg-on-primary-container/20 mx-xs"></div>
             <div className="flex items-center gap-xs cursor-pointer group">
               <div className="text-left hidden md:block">
