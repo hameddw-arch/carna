@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { BODY_TYPE_LABELS } from '../lib/listingFields';
 import type { BodyType } from '../types';
+import CarBodyIcon from './CarBodyIcon';
 
 /** "تصفح حسب نوع الهيكل": each tile opens /browse filtered by that body type. */
 export default function BodyTypeGrid({ active }: { active?: BodyType }) {
@@ -15,13 +16,9 @@ export default function BodyTypeGrid({ active }: { active?: BodyType }) {
             active === code ? 'border-accent-yellow' : 'border-border-light hover:border-accent-yellow'
           }`}
         >
-          <img
-            alt=""
-            src={`/body-types/${code}.svg`}
-            width={96}
-            height={48}
-            loading="lazy"
-            className="w-16 h-8 md:w-20 md:h-10 object-contain group-hover:scale-110 transition-transform"
+          <CarBodyIcon
+            type={code}
+            className="w-[72px] h-[30px] md:w-24 md:h-10 text-text-primary dark:text-on-surface"
           />
           <span className="font-label-lg text-label-lg text-text-primary dark:text-on-surface text-center">{label}</span>
         </Link>
