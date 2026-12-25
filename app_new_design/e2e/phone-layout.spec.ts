@@ -82,3 +82,21 @@ test('cars picked in favourites reach the comparison page', async ({ browser }) 
   for (const l of saved) await expect(page.locator(`a[href="/car/${l.id}"]`).first()).toBeVisible()
   await context.close()
 })
+
+test('two compared cars are both on screen on a phone', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 } })
+  const page = await context.newPage()
+  await page.goto('/browse')
+  const pick = page.getByRole('button', { name: /^مقارنة / })
+  await pick.nth(0).click()
+  await pick.nth(1).click()
+  await page.getByText('قارن الآن').first().click()
+  const heads = page.getByRole('table').getByRole('columnheader')
+  await expect(heads).toHaveCount(2)
+  for (const i of [0, 1]) {
+    const box = (await heads.nth(i).boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(360)
+  }
+  await context.close()
+})
