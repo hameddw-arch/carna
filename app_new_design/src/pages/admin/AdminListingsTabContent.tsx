@@ -28,7 +28,7 @@ const QUICK_REASONS = [
   'مخالف لشروط الاستخدام',
 ];
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ar-SY', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ar-SY-u-nu-latn', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', year: 'numeric' });
 const titleOf = (l: AdminListingRow) => l.title || [l.make, l.model, l.year].filter(Boolean).join(' ') || 'إعلان';
 
 /** All listings, searched and filtered on the server, 20 per page (migration 46 for approve/reject). */

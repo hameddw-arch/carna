@@ -18,7 +18,7 @@ const LISTING_STATUS: Record<string, string> = {
   active: 'معروض', pending: 'بانتظار المراجعة', expired: 'مخفي', sold: 'مباع', rejected: 'مرفوض',
 };
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleString('ar-SY', {
+const fmtDate = (iso: string) => new Date(iso).toLocaleString('ar-SY-u-nu-latn', {
   timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
 });
 

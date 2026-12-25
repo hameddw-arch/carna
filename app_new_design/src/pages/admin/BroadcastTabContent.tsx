@@ -15,7 +15,7 @@ const ERRORS: Record<string, string> = {
   INVALID_TEXT: 'النص بين 5 و300 حرف.',
 };
 
-const fmt = (iso: string) => new Date(iso).toLocaleString('ar-SY', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const fmt = (iso: string) => new Date(iso).toLocaleString('ar-SY-u-nu-latn', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /** One notification (bell + push for subscribers) to every user of an audience (migration 46). */
 export function BroadcastTabContent({ onAddLog }: { onAddLog: (action: string, type: string, color: string, icon: string) => void }) {

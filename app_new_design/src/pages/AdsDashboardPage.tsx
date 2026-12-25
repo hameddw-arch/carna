@@ -60,14 +60,14 @@ const STATUS_UI: Record<Effective, { label: string; icon: string; cls: string }>
 function timeLeft(endsAt: string, now: number) {
   const ms = new Date(endsAt).getTime() - now;
   const days = Math.floor(ms / 86400000);
-  if (days >= 1) return `متبقٍ ${days.toLocaleString('ar-EG')} ${days === 1 ? 'يوم' : days === 2 ? 'يومان' : days <= 10 ? 'أيام' : 'يوماً'}`;
+  if (days >= 1) return `متبقٍ ${days.toLocaleString('ar-SY-u-nu-latn')} ${days === 1 ? 'يوم' : days === 2 ? 'يومان' : days <= 10 ? 'أيام' : 'يوماً'}`;
   const hours = Math.max(1, Math.floor(ms / 3600000));
-  return `متبقٍ ${hours.toLocaleString('ar-EG')} ساعة`;
+  return `متبقٍ ${hours.toLocaleString('ar-SY-u-nu-latn')} ساعة`;
 }
 
 function Stat({ icon, label, value }: { icon: string; label: string; value: string }) {
   return (
-    <div className="bg-surface-container-low dark:bg-gray-800/60 rounded-lg p-sm">
+    <div className="bg-surface-container-low rounded-lg p-sm">
       <div className="flex items-center gap-1 text-label-sm text-on-surface-variant"><Icon name={icon} className="text-base" />{label}</div>
       <div className="font-bold text-on-surface text-body-lg mt-0.5">{value}</div>
     </div>
@@ -98,7 +98,7 @@ function CampaignCard({ c, stats, price, now, onRenewed }: {
   const totals = stats.reduce((a, d) => ({
     impressions: a.impressions + d.impressions, clicks: a.clicks + d.clicks, calls: a.calls + d.calls, whatsapp: a.whatsapp + d.whatsapp,
   }), { impressions: 0, clicks: 0, calls: 0, whatsapp: 0 });
-  const ctr = totals.impressions ? `${((totals.clicks / totals.impressions) * 100).toLocaleString('ar-EG', { maximumFractionDigits: 1 })}٪` : '—';
+  const ctr = totals.impressions ? `${((totals.clicks / totals.impressions) * 100).toLocaleString('ar-SY-u-nu-latn', { maximumFractionDigits: 1 })}٪` : '—';
   const days = useMemo(() => {
     const byDay = new Map(stats.map(d => [d.day, d]));
     return last30Days().map(day => {
@@ -124,10 +124,10 @@ function CampaignCard({ c, stats, price, now, onRenewed }: {
     } finally { setBusy(false); }
   };
 
-  const n = (v: number) => v.toLocaleString('ar-EG');
+  const n = (v: number) => v.toLocaleString('ar-SY-u-nu-latn');
 
   return (
-    <article className="min-w-0 bg-surface-white dark:bg-gray-900 border border-border-light dark:border-gray-700 rounded-xl p-md" data-testid="campaign-card">
+    <article className="min-w-0 bg-surface-white border border-border-light rounded-xl p-md" data-testid="campaign-card">
       <header className="flex items-start justify-between gap-sm">
         <div className="min-w-0">
           <div className="flex items-center gap-1 font-bold text-on-surface"><Icon name={info.icon} className="text-primary" />{info.label}</div>
@@ -144,13 +144,13 @@ function CampaignCard({ c, stats, price, now, onRenewed }: {
         {status === 'active' || status === 'paused' ? `${timeLeft(c.ends_at, now)} · حتى ${arDate(c.ends_at)}`
           : status === 'scheduled' ? `تبدأ ${arDate(c.starts_at)} · حتى ${arDate(c.ends_at)}`
           : status === 'ended' ? `انتهت في ${arDate(c.ends_at)}`
-          : status === 'pending_review' ? 'سيراجعها فريق كرنا قبل النشر.'
+          : status === 'pending_review' ? 'سيراجعها فريق كارنا قبل النشر.'
           : `سبب الرفض: ${c.reject_reason || 'لم يُذكر'}`}
         {' · '}المدفوع {formatSyp(c.price_syp)}
       </p>
 
       {badge ? (
-        <div className="mt-sm rounded-lg bg-surface-container-low dark:bg-gray-800/60 p-sm text-body-sm text-on-surface-variant">
+        <div className="mt-sm rounded-lg bg-surface-container-low p-sm text-body-sm text-on-surface-variant">
           <p>تظهر الشارة على إعلانك نفسه في نتائج البحث، لذا لا نسجّل لها مرات ظهور أو نقرات منفصلة.</p>
           {c.listing?.views != null && (
             <p className="mt-1">مشاهدات صفحة الإعلان منذ نشره: <span className="font-bold text-on-surface">{n(c.listing.views)}</span></p>
@@ -170,9 +170,9 @@ function CampaignCard({ c, stats, price, now, onRenewed }: {
             <div className="flex gap-1 mb-xs" role="tablist" aria-label="المقياس">
               {(Object.keys(METRIC_LABEL) as Metric[]).map(m => (
                 <button key={m} type="button" role="tab" aria-selected={metric === m} onClick={() => setMetric(m)}
-                  className={`px-2 py-1 rounded-full text-label-sm font-bold border ${metric === m
+                  className={`px-3 min-h-11 rounded-lg text-label-sm font-bold border ${metric === m
                     ? 'bg-primary-container text-on-primary-container border-transparent'
-                    : 'border-border-light dark:border-gray-700 text-on-surface-variant'}`}>
+                    : 'border-border-light text-on-surface-variant'}`}>
                   {METRIC_LABEL[m]}
                 </button>
               ))}
@@ -265,7 +265,7 @@ export default function AdsDashboardPage() {
             <p className="text-tertiary font-body-md">أداء ترويج إعلاناتك وبانراتك، وتجديدها من رصيد المحفظة</p>
           </div>
           {balance != null && (
-            <Link to="/wallet" className="flex items-center gap-xs border border-border-light dark:border-gray-700 rounded-lg px-md py-xs text-on-surface">
+            <Link to="/wallet" className="flex items-center gap-xs border border-border-light rounded-lg px-md py-xs text-on-surface">
               <Icon name="account_balance_wallet" className="text-primary" />
               <span className="text-label-md text-on-surface-variant">الرصيد</span>
               <span className="font-bold" data-testid="ads-balance">{formatSyp(balance)}</span>
@@ -275,7 +275,7 @@ export default function AdsDashboardPage() {
 
         {loading ? (
           <div className="space-y-md" aria-busy="true">
-            {[0, 1].map(i => <div key={i} className="h-56 rounded-xl bg-surface-container-low dark:bg-gray-800 animate-pulse" />)}
+            {[0, 1].map(i => <div key={i} className="h-56 rounded-xl bg-surface-container-low animate-pulse" />)}
           </div>
         ) : failed ? (
           <div className="text-center py-xl">
@@ -283,20 +283,20 @@ export default function AdsDashboardPage() {
             <button type="button" onClick={() => { setLoading(true); load(); }} className="font-bold text-primary underline">حاول مرة أخرى</button>
           </div>
         ) : campaigns.length === 0 ? (
-          <div className="text-center py-xl border border-dashed border-border-light dark:border-gray-700 rounded-xl px-md">
+          <div className="text-center py-xl border border-dashed border-border-light rounded-xl px-md">
             <Icon name="campaign" className="text-4xl text-primary" />
             <p className="font-bold text-on-surface mt-sm">لا حملات بعد</p>
             <p className="text-on-surface-variant text-body-md mt-1">روّج أحد إعلاناتك من لوحة التحكم بزر «ترويج»، أو تواصل معنا لحجز بانر.</p>
             <div className="flex flex-wrap justify-center gap-sm mt-md">
               <Link to="/dashboard" className="bg-primary-container text-on-primary-container px-md py-xs rounded-lg font-bold">إعلاناتي</Link>
-              <Link to="/advertise" className="border border-border-light dark:border-gray-700 px-md py-xs rounded-lg font-bold text-on-surface">أعلن معنا</Link>
+              <Link to="/advertise" className="border border-border-light px-md py-xs rounded-lg font-bold text-on-surface">أعلن معنا</Link>
             </div>
           </div>
         ) : (
           <>
             {live.length > 0 && (
               <section className="mb-xl">
-                <h2 className="font-bold text-on-surface text-title-md mb-sm">الجارية ({live.length.toLocaleString('ar-EG')})</h2>
+                <h2 className="font-bold text-on-surface text-title-md mb-sm">الجارية ({live.length.toLocaleString('ar-SY-u-nu-latn')})</h2>
                 <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
                   {live.map(c => <CampaignCard key={c.id} c={c} stats={statsOf.get(c.id) ?? []} price={priceOf.get(c.type)} now={now}
                     onRenewed={b => { setBalance(b); load(); }} />)}
@@ -305,7 +305,7 @@ export default function AdsDashboardPage() {
             )}
             {past.length > 0 && (
               <section>
-                <h2 className="font-bold text-on-surface text-title-md mb-sm">السابقة ({past.length.toLocaleString('ar-EG')})</h2>
+                <h2 className="font-bold text-on-surface text-title-md mb-sm">السابقة ({past.length.toLocaleString('ar-SY-u-nu-latn')})</h2>
                 <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
                   {past.map(c => <CampaignCard key={c.id} c={c} stats={statsOf.get(c.id) ?? []} price={priceOf.get(c.type)} now={now}
                     onRenewed={b => { setBalance(b); load(); }} />)}

@@ -318,7 +318,7 @@ export default function RentalDashboardPage() {
         <section aria-label="الباقة">
           <p className="mb-md font-body-md text-body-md">
             باقتك الحالية: <strong>{data.planName ?? 'مجانية'}</strong>
-            {data.planEnds && <> · تنتهي في {new Date(data.planEnds).toLocaleDateString('ar-SY')}</>}
+            {data.planEnds && <> · تنتهي في {new Date(data.planEnds).toLocaleDateString('ar-SY-u-nu-latn')}</>}
           </p>
           {office.status !== 'approved' && <p className="mb-md font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">الاشتراك متاح بعد موافقة فريق كارنا على المكتب.</p>}
           <PlansTable audience="rental_office" onSelect={buy} currentPlanId={data.planId} busy={buying} />

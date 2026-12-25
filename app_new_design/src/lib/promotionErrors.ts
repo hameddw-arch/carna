@@ -4,10 +4,10 @@ import { PromotionPurchaseError } from './queries/promotions';
 // Arabic texts for promotion purchase/renewal errors (P2-03, P2-04).
 
 export function arDateTime(iso: string) {
-  return new Date(iso).toLocaleString('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  return new Date(iso).toLocaleString('ar-SY-u-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
 }
 export function arDate(iso: string) {
-  return new Date(iso).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+  return new Date(iso).toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'long' });
 }
 
 export function promotionErrorText(err: unknown): { text: string; toWallet?: boolean } {

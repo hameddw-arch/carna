@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { checkWorkshopStatus } from '../lib/queries/index';
@@ -13,6 +13,17 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const [workshop, setWorkshop] = useState<{ id: string; name: string } | null>(null);
+
+  const mobileNav = useRef<HTMLElement>(null);
+  // Keep the open section visible in the sideways-scrolling bar. Only the bar
+  // scrolls, never the page.
+  useEffect(() => {
+    const nav = mobileNav.current;
+    const item = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !item) return;
+    const n = nav.getBoundingClientRect(), i = item.getBoundingClientRect();
+    nav.scrollLeft += i.left + i.width / 2 - (n.left + n.width / 2);
+  }, [location.pathname, workshop]);
 
   useEffect(() => {
     if (!user) return;
@@ -97,17 +108,18 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       {/* Mobile Navigation Bar */}
-      <nav className="md:hidden flex overflow-x-auto gap-2 py-4 px-4 bg-surface-white border-b border-border-light mb-4 sticky top-[60px] z-[50] hide-scrollbar shadow-sm" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+      <nav ref={mobileNav} aria-label="أقسام الحساب" className="md:hidden flex overflow-x-auto gap-2 py-2 px-4 bg-surface-white border-b border-border-light sticky top-16 z-30 hide-scrollbar" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
         <style>{`.hide-scrollbar::-webkit-scrollbar { display: none; }`}</style>
         {navItems.map((item) => {
           const active = isActive(item.activePaths);
           return (
             <Link 
               key={item.path} 
+              aria-current={active ? 'page' : undefined}
               to={item.path} 
-              className={`whitespace-nowrap flex items-center gap-1 font-bold px-4 py-2 rounded-full border transition-colors ${
+              className={`whitespace-nowrap flex items-center gap-1 font-bold px-3 min-h-11 rounded-lg border transition-colors ${
                 active 
-                  ? 'text-primary bg-primary-container/10 border-primary/20' 
+                  ? 'text-text-primary bg-primary-container/20 border-accent-yellow' 
                   : 'text-tertiary hover:bg-surface-container border-transparent'
               }`}
             >
@@ -119,7 +131,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <button
           type="button"
           onClick={handleLogout}
-          className="whitespace-nowrap flex items-center gap-1 text-error font-bold hover:bg-error-container/20 px-4 py-2 rounded-full border border-transparent transition-colors"
+          className="whitespace-nowrap flex items-center gap-1 text-error font-bold hover:bg-error-container/20 px-3 min-h-11 rounded-lg border border-transparent transition-colors"
         >
           <Icon name="logout" className="text-[18px]" />
           خروج

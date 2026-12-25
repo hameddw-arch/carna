@@ -117,7 +117,7 @@ export function DashboardTabContent({
                       data-testid="toggle-inspected"
                       aria-pressed={!!l.inspected_at}
                       onClick={() => onToggleInspected(l.id, !l.inspected_at)}
-                      title={l.inspected_at ? `فُحصت في ${new Date(l.inspected_at).toLocaleDateString('ar-EG')}، اضغط لإلغاء الشارة` : 'تأكدتَ من فحص السيارة؟ اضغط لإضافة شارة «مفحوصة»'}
+                      title={l.inspected_at ? `فُحصت في ${new Date(l.inspected_at).toLocaleDateString('ar-SY-u-nu-latn')}، اضغط لإلغاء الشارة` : 'تأكدتَ من فحص السيارة؟ اضغط لإضافة شارة «مفحوصة»'}
                       className={`inline-flex items-center gap-1 min-h-[44px] px-sm rounded-lg text-label-sm font-bold whitespace-nowrap border transition-colors ${l.inspected_at ? 'bg-secondary-container text-on-secondary-container border-transparent' : 'border-border-light text-text-muted hover:text-on-surface'}`}
                     >
                       <Icon name="verified" className="text-[16px]" fill={!!l.inspected_at} />
@@ -140,7 +140,7 @@ export function DashboardTabContent({
                       </button>
                     </div>
                   </td>
-                  <td className="p-md text-tertiary">{new Date(l.created_at).toLocaleDateString('ar-EG')}</td>
+                  <td className="p-md text-tertiary">{new Date(l.created_at).toLocaleDateString('ar-SY-u-nu-latn')}</td>
                 </tr>
               ))}
             </tbody>
@@ -187,7 +187,7 @@ export function DashboardTabContent({
                     <td className="p-md text-orange-500 font-bold">{formatSyp(Number(tx.amount))}</td>
                     <td className="p-md">{methodName(tx.method)}</td>
                     <td className="p-md text-tertiary">
-                      {new Date(tx.created_at).toLocaleDateString('ar-EG')}
+                      {new Date(tx.created_at).toLocaleDateString('ar-SY-u-nu-latn')}
                       {late && <span className="block text-[11px] font-bold text-amber-800 dark:text-amber-200">بانتظار منذ {days} {days <= 10 ? 'أيام' : 'يوماً'}</span>}
                     </td>
                     <td className="p-md">

@@ -3,8 +3,10 @@ import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { updateUserProfile, uploadAvatar, deactivateMyAccount, setMyPhone, toLocalPhone } from '../lib/queries/index';
 import { supabase } from '../lib/supabase';
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Icon from '../components/Icon';
+import PageLoading from '../components/ui/PageLoading';
+import { BTN_OUTLINE, BTN_PRIMARY, CARD, FIELD, FIELD_LABEL, H1, H2, LEAD } from '../components/ui/styles';
 
 export default function AccountSettingsPage() {
   const { user, setUser, loading, logout } = useAuth();
@@ -13,8 +15,6 @@ export default function AccountSettingsPage() {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [smsNotifications, setSmsNotifications] = useState(false);
   
   const [formData, setFormData] = useState({
     name: '',
@@ -36,9 +36,6 @@ export default function AccountSettingsPage() {
         name: user.name || '',
         phone: toLocalPhone(user.phone),
       });
-      // Try to load notifications if they exist on the user object, else default
-      if (user.email_notifications !== undefined) setEmailNotifications(user.email_notifications);
-      if (user.sms_notifications !== undefined) setSmsNotifications(user.sms_notifications);
     }
   }, [user]);
 
@@ -107,14 +104,6 @@ export default function AccountSettingsPage() {
     }
   };
 
-  const handleSocialLink = async (provider: 'google' | 'facebook') => {
-    try {
-      await supabase.auth.signInWithOAuth({ provider });
-    } catch (error: any) {
-      alert('تعذر الاتصال بـ ' + provider);
-    }
-  };
-
   const handleDeleteAccount = async () => {
     if (!user) return;
     try {
@@ -127,263 +116,114 @@ export default function AccountSettingsPage() {
     }
   };
 
-  if (loading) return <div className="p-xl text-center">جاري التحميل...</div>;
+  if (loading) return <PageLoading />;
   if (!user) return <div className="p-xl text-center">الرجاء تسجيل الدخول</div>;
+
+  const failed = (text: string) => !text.includes('نجاح');
 
   return (
     <DashboardLayout>
-      {/* Main Content Canvas */}
-      <main className="flex-grow px-margin-mobile md:px-margin-desktop py-lg max-w-4xl w-full">
-          <header className="mb-lg">
-            <h1 className="font-headline-lg text-headline-lg mb-xs">إعدادات الحساب</h1>
-            <p className="font-body-md text-body-md text-text-muted">قم بإدارة معلوماتك الشخصية والأمان وتفضيلات التنبيهات.</p>
-          </header>
+      <main className="flex-grow px-margin-mobile md:px-margin-desktop py-md md:py-lg max-w-4xl w-full">
+        <h1 className={H1}>إعدادات الحساب</h1>
+        <p className={`${LEAD} mb-lg`}>بياناتك وكلمة المرور وإغلاق الحساب.</p>
 
-          <div className="space-y-lg">
-            {/* 1. Profile Section */}
-            <section className="bg-surface-white border border-border-light rounded-xl p-md">
-              <div className="flex items-center gap-md mb-lg">
-                <Icon name="account_circle" className="text-primary text-3xl" />
-                <h2 className="font-headline-sm text-headline-sm">الملف الشخصي</h2>
-              </div>
-              <div className="flex flex-col md:flex-row gap-lg">
-                <div className="relative group w-32 h-32 flex-shrink-0 cursor-pointer">
-                  {user?.avatar_url ? (
-                    <img alt="صورة الملف الشخصي" className={`w-full h-full object-cover rounded-full border-2 border-border-light transition-opacity ${isUploadingAvatar ? 'opacity-50' : 'group-hover:opacity-75'}`} src={user.avatar_url} />
+        <div className="space-y-lg">
+          <section className={`${CARD} p-md`}>
+            <h2 className={`${H2} mb-md`}>الملف الشخصي</h2>
+            <div className="flex flex-col md:flex-row gap-lg">
+              <label className="relative flex flex-col items-center gap-xs w-28 shrink-0 cursor-pointer self-start focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent-yellow rounded-lg">
+                <span className="relative block w-24 h-24 rounded-full overflow-hidden border border-border-light bg-surface-container">
+                  {user.avatar_url ? (
+                    <img alt="صورة الملف الشخصي" className="w-full h-full object-cover" src={user.avatar_url} />
                   ) : (
-                    <div className={`w-full h-full bg-surface-container rounded-full border-2 border-border-light flex items-center justify-center text-primary transition-opacity ${isUploadingAvatar ? 'opacity-50' : 'group-hover:opacity-75'}`}>
-                      <Icon name="person" className="text-[64px]" />
-                    </div>
+                    <span className="w-full h-full flex items-center justify-center text-on-surface-variant">
+                      <Icon name="person" className="text-[48px]" />
+                    </span>
                   )}
-                  {isUploadingAvatar ? (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full">
+                  {isUploadingAvatar && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/50">
                       <Icon name="progress_activity" className="text-white animate-spin" />
-                    </div>
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 rounded-full">
-                      <Icon name="edit" className="text-white" />
-                    </div>
+                    </span>
                   )}
-                  <input 
-                    type="file" 
-                    accept="image/*"
-                    onChange={handleAvatarUpload}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    disabled={isUploadingAvatar}
-                  />
+                </span>
+                <span className="text-label-lg text-text-primary underline underline-offset-4 decoration-outline">
+                  {isUploadingAvatar ? 'جاري الرفع' : 'تغيير الصورة'}
+                </span>
+                <input type="file" accept="image/*" onChange={handleAvatarUpload} disabled={isUploadingAvatar} className="sr-only" />
+              </label>
+              <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-md">
+                <div>
+                  <label htmlFor="acc-name" className={FIELD_LABEL}>الاسم الكامل</label>
+                  <input id="acc-name" className={FIELD} type="text" autoComplete="name" value={formData.name}
+                    onChange={e => setFormData({ ...formData, name: e.target.value })} />
                 </div>
-                <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-md">
-                  <div className="flex flex-col gap-xs group">
-                    <label className="font-label-lg text-label-lg text-text-muted">الاسم الكامل</label>
-                    <input 
-                      className="border border-border-light rounded-lg px-sm py-xs font-body-md transition-transform duration-200 focus-within:scale-[1.01]" 
-                      type="text" 
-                      value={formData.name}
-                      onChange={e => setFormData({ ...formData, name: e.target.value })}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-xs group">
-                    <label className="font-label-lg text-label-lg text-text-muted">البريد الإلكتروني</label>
-                    <div className="relative transition-transform duration-200 focus-within:scale-[1.01]">
-                      <input className="w-full border border-border-light bg-surface-container-low rounded-lg px-sm py-xs font-body-md text-text-muted cursor-not-allowed" disabled type="email" value={user.email || ''} />
-                      <Icon name="verified" className="absolute left-3 top-2.5 text-verification-blue text-sm" fill />
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-xs group">
-                    <label className="font-label-lg text-label-lg text-text-muted">رقم الهاتف</label>
-                    <input 
-                      className="border border-border-light rounded-lg px-sm py-xs font-body-md transition-transform duration-200 focus-within:scale-[1.01]" 
-                      dir="ltr" 
-                      type="tel" 
-                      value={formData.phone}
-                      onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                    />
-                  </div>
+                <div>
+                  <label htmlFor="acc-phone" className={FIELD_LABEL}>رقم الهاتف</label>
+                  <input id="acc-phone" className={FIELD} dir="ltr" type="tel" autoComplete="tel" value={formData.phone}
+                    onChange={e => setFormData({ ...formData, phone: e.target.value })} />
+                </div>
+                <div className="md:col-span-2">
+                  <label htmlFor="acc-email" className={FIELD_LABEL}>البريد الإلكتروني (لا يمكن تغييره)</label>
+                  <input id="acc-email" className={FIELD} dir="ltr" disabled type="email" value={user.email || ''} />
                 </div>
               </div>
-              <div className="mt-md flex items-center justify-between">
-                <span className={`font-label-sm ${message.includes('خطأ') ? 'text-error' : 'text-green-600'}`}>{message}</span>
-                <button 
-                  onClick={handleSave} 
-                  disabled={isSaving}
-                  className="bg-primary-container text-on-primary-container px-lg py-xs rounded-lg font-label-lg font-bold hover:brightness-110 transition-all disabled:opacity-50"
-                >
-                  {isSaving ? 'جاري الحفظ...' : 'حفظ التغييرات'}
-                </button>
-              </div>
-            </section>
-
-            {/* 2. Security Section */}
-            <section className="bg-surface-white border border-border-light rounded-xl p-md">
-              <div className="flex items-center gap-md mb-lg">
-                <Icon name="security" className="text-primary text-3xl" />
-                <h2 className="font-headline-sm text-headline-sm">الأمان وكلمة المرور</h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-                <div className="flex flex-col gap-xs group">
-                  <label className="font-label-lg text-label-lg text-text-muted">كلمة المرور الجديدة</label>
-                  <input 
-                    className="border border-border-light rounded-lg px-sm py-xs font-body-md transition-transform duration-200 focus-within:scale-[1.01]" 
-                    placeholder="••••••••" 
-                    type="password" 
-                    value={passwordData.new}
-                    onChange={e => setPasswordData({...passwordData, new: e.target.value})}
-                  />
-                </div>
-                <div className="flex flex-col gap-xs group">
-                  <label className="font-label-lg text-label-lg text-text-muted">تأكيد كلمة المرور</label>
-                  <input 
-                    className="border border-border-light rounded-lg px-sm py-xs font-body-md transition-transform duration-200 focus-within:scale-[1.01]" 
-                    placeholder="••••••••" 
-                    type="password" 
-                    value={passwordData.confirm}
-                    onChange={e => setPasswordData({...passwordData, confirm: e.target.value})}
-                  />
-                </div>
-              </div>
-              <div className="mt-md flex items-center justify-between">
-                <span className={`font-label-sm ${passwordMessage.includes('نجاح') ? 'text-green-600' : 'text-error'}`}>{passwordMessage}</span>
-                <button 
-                  onClick={handleUpdatePassword}
-                  disabled={isSavingPassword || !passwordData.new || !passwordData.confirm}
-                  className="bg-accent-yellow text-on-primary-fixed px-lg py-xs rounded-lg font-label-lg font-bold hover:brightness-95 transition-all disabled:opacity-50"
-                >
-                  {isSavingPassword ? 'جاري التحديث...' : 'تحديث كلمة المرور'}
-                </button>
-              </div>
-            </section>
-
-            {/* 3. Notifications Section */}
-            <section className="bg-surface-white border border-border-light rounded-xl p-md">
-              <div className="flex items-center gap-md mb-lg">
-                <Icon name="notifications_active" className="text-primary text-3xl" />
-                <h2 className="font-headline-sm text-headline-sm">التنبيهات</h2>
-              </div>
-              <div className="divide-y divide-border-light">
-                <div className="py-md flex items-center justify-between">
-                  <div>
-                    <h4 className="font-label-lg text-label-lg font-bold">تنبيهات البريد الإلكتروني</h4>
-                    <p className="font-body-sm text-body-sm text-text-muted">استلام ملخصات أسبوعية وعروض حصرية</p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      checked={emailNotifications} 
-                      onChange={(e) => setEmailNotifications(e.target.checked)} 
-                      className="sr-only peer custom-toggle" 
-                      type="checkbox" 
-                    />
-                    <div className="w-11 h-6 bg-surface-container rounded-full peer peer-checked:after:translate-x-[-100%] after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-yellow toggle-dot"></div>
-                  </label>
-                </div>
-                <div className="py-md flex items-center justify-between">
-                  <div>
-                    <h4 className="font-label-lg text-label-lg font-bold">رسائل SMS</h4>
-                    <p className="font-body-sm text-body-sm text-text-muted">تنبيهات فورية عند وصول رسالة جديدة أو تحديث لإعلانك</p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      checked={smsNotifications} 
-                      onChange={(e) => setSmsNotifications(e.target.checked)} 
-                      className="sr-only peer custom-toggle" 
-                      type="checkbox" 
-                    />
-                    <div className="w-11 h-6 bg-surface-container rounded-full peer peer-checked:after:translate-x-[-100%] after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-yellow toggle-dot"></div>
-                  </label>
-                </div>
-              </div>
-            </section>
-
-            {/* 4. Social Accounts */}
-            <section className="bg-surface-white border border-border-light rounded-xl p-md">
-              <div className="flex items-center gap-md mb-lg">
-                <Icon name="share" className="text-primary text-3xl" />
-                <h2 className="font-headline-sm text-headline-sm">الحسابات المرتبطة</h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-                <div className="flex items-center justify-between p-sm border border-border-light rounded-lg">
-                  <div className="flex items-center gap-sm">
-                    <div className="w-10 h-10 bg-blue-50 flex items-center justify-center rounded-lg">
-                      <Icon name="social_leaderboard" className="text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="font-label-lg text-label-lg font-bold">فيسبوك</p>
-                      <p className="font-label-sm text-label-sm text-verification-blue">متصل</p>
-                    </div>
-                  </div>
-                  <button onClick={() => handleSocialLink('facebook')} className="text-secondary font-label-sm hover:underline">ربط الحساب</button>
-                </div>
-                <div className="flex items-center justify-between p-sm border border-border-light rounded-lg">
-                  <div className="flex items-center gap-sm">
-                    <div className="w-10 h-10 bg-red-50 flex items-center justify-center rounded-lg">
-                      <Icon name="mail" className="text-red-600" />
-                    </div>
-                    <div>
-                      <p className="font-label-lg text-label-lg font-bold">جوجل</p>
-                      <p className="font-label-sm text-label-sm text-text-muted">غير متصل</p>
-                    </div>
-                  </div>
-                  <button onClick={() => handleSocialLink('google')} className="text-secondary font-label-sm hover:underline">ربط الحساب</button>
-                </div>
-              </div>
-            </section>
-
-            {/* 5. Account Management */}
-            <section className="bg-surface-white border border-error/20 rounded-xl p-md">
-              <div className="flex items-center gap-md mb-lg">
-                <Icon name="no_accounts" className="text-error text-3xl" />
-                <h2 className="font-headline-sm text-headline-sm text-error">إدارة الحساب</h2>
-              </div>
-              <div className="bg-error-container/20 p-md rounded-lg mb-md">
-                <p className="font-body-md text-body-md text-on-error-container">
-                  تنبيه: حذف الحساب سيؤدي إلى مسح جميع إعلاناتك وبياناتك بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-md">
-                <button onClick={() => setShowDeleteConfirm(true)} className="border border-error text-error px-md py-xs rounded-lg font-label-lg hover:bg-error hover:text-white transition-all">تعطيل الحساب مؤقتاً</button>
-                <button onClick={() => setShowDeleteConfirm(true)} className="bg-error text-white px-md py-xs rounded-lg font-label-lg hover:brightness-90 transition-all">حذف الحساب نهائياً</button>
-              </div>
-            </section>
-
-            <div className="flex justify-start pt-md gap-4 items-center">
-              <button 
-                onClick={handleSave} 
-                disabled={isSaving}
-                className="bg-on-background text-white px-xl py-md rounded-lg font-label-lg font-bold shadow-sm hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
-              >
-                {isSaving ? 'جاري الحفظ...' : 'حفظ جميع التغييرات'}
+            </div>
+            <div className="mt-md flex flex-wrap items-center gap-md">
+              <button type="button" onClick={handleSave} disabled={isSaving} className={BTN_PRIMARY}>
+                {isSaving ? 'جاري الحفظ' : 'حفظ التغييرات'}
               </button>
-              {message && <span className="text-primary font-bold">{message}</span>}
+              <p role="status" className={`text-body-md ${failed(message) ? 'text-error' : 'text-on-success-container'}`}>{message}</p>
             </div>
-          </div>
-        </main>
+          </section>
 
-        {showDeleteConfirm && (
-          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-md">
-            <div className="bg-surface-white rounded-2xl p-xl max-w-sm w-full">
-              <div className="w-16 h-16 bg-error-container/20 text-error rounded-full flex items-center justify-center mx-auto mb-md">
-                <Icon name="warning" className="text-[32px]" />
+          <section className={`${CARD} p-md`}>
+            <h2 className={`${H2} mb-md`}>كلمة المرور</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
+              <div>
+                <label htmlFor="acc-pass" className={FIELD_LABEL}>كلمة المرور الجديدة</label>
+                <input id="acc-pass" className={FIELD} type="password" autoComplete="new-password" value={passwordData.new}
+                  onChange={e => setPasswordData({ ...passwordData, new: e.target.value })} />
               </div>
-              <h3 className="font-headline-sm text-headline-sm font-bold text-center mb-sm">تأكيد إغلاق الحساب</h3>
-              <p className="text-body-md text-tertiary text-center mb-lg">
-                هل أنت متأكد من رغبتك في إغلاق حسابك؟ لن تتمكن من الوصول إلى إعلاناتك أو رصيدك بعد هذا الإجراء.
-              </p>
-              <div className="flex gap-md">
-                <button 
-                  onClick={() => setShowDeleteConfirm(false)}
-                  className="flex-1 px-md py-3 border border-border-light rounded-lg font-bold text-tertiary hover:bg-surface-container transition-all"
-                >
-                  تراجع
-                </button>
-                <button 
-                  onClick={handleDeleteAccount}
-                  className="flex-1 px-md py-3 bg-error text-white rounded-lg font-bold hover:brightness-90 transition-all"
-                >
-                  نعم، أغلق الحساب
-                </button>
+              <div>
+                <label htmlFor="acc-pass2" className={FIELD_LABEL}>تأكيد كلمة المرور</label>
+                <input id="acc-pass2" className={FIELD} type="password" autoComplete="new-password" value={passwordData.confirm}
+                  onChange={e => setPasswordData({ ...passwordData, confirm: e.target.value })} />
               </div>
             </div>
+            <div className="mt-md flex flex-wrap items-center gap-md">
+              <button type="button" onClick={handleUpdatePassword}
+                disabled={isSavingPassword || !passwordData.new || !passwordData.confirm} className={BTN_OUTLINE}>
+                {isSavingPassword ? 'جاري التحديث' : 'تحديث كلمة المرور'}
+              </button>
+              <p role="status" className={`text-body-md ${failed(passwordMessage) ? 'text-error' : 'text-on-success-container'}`}>{passwordMessage}</p>
+            </div>
+          </section>
+
+          <section className={`${CARD} p-md`}>
+            <h2 className={`${H2} mb-xs`}>إغلاق الحساب</h2>
+            <p className={`${LEAD} mb-md`}>
+              تتوقف إعلاناتك النشطة فور إغلاق الحساب. لحذف بياناتك نهائياً <Link to="/contact" className="text-text-primary underline underline-offset-4">تواصل مع فريق كارنا</Link>.
+            </p>
+            <button type="button" onClick={() => setShowDeleteConfirm(true)}
+              className="inline-flex items-center justify-center min-h-12 px-lg rounded-lg border border-error text-error font-bold text-label-lg hover:bg-error/10">
+              إغلاق الحساب
+            </button>
+          </section>
+        </div>
+      </main>
+
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 bg-black/60 z-[1000] flex items-center justify-center p-md">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="close-acc-title" className={`${CARD} p-lg max-w-sm w-full`}>
+            <h2 id="close-acc-title" className={`${H2} mb-xs`}>إغلاق حسابك؟</h2>
+            <p className="text-body-md text-on-surface-variant mb-lg">تتوقف إعلاناتك النشطة ويُسجَّل خروجك من الموقع.</p>
+            <div className="flex gap-sm">
+              <button type="button" autoFocus onClick={() => setShowDeleteConfirm(false)} className={`${BTN_OUTLINE} flex-1`}>تراجع</button>
+              <button type="button" onClick={handleDeleteAccount} className="flex-1 min-h-12 rounded-lg bg-error text-white font-bold text-label-lg hover:opacity-90">إغلاق الحساب</button>
+            </div>
           </div>
-        )}
+        </div>
+      )}
     </DashboardLayout>
   );
 }

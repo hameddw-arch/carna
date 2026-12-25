@@ -36,7 +36,7 @@ export function WorkshopApprovalsTabContent({
                 <tr key={ws.id} className="hover:bg-surface-container-lowest transition-colors">
                   <td className="p-md font-bold">{ws.title}</td>
                   <td className="p-md">{ws.instructor_name}</td>
-                  <td className="p-md text-tertiary">{new Date(ws.date).toLocaleDateString('ar-EG')}</td>
+                  <td className="p-md text-tertiary">{new Date(ws.date).toLocaleDateString('ar-SY-u-nu-latn')}</td>
                   <td className="p-md truncate max-w-xs">{ws.description}</td>
                   <td className="p-md text-center">
                     <div className="flex items-center justify-center gap-2">

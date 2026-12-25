@@ -32,7 +32,7 @@ export function ReviewsTabContent({ reviews, onDeleteReview }: ReviewsTabContent
               </div>
               <p className="text-body-sm text-on-surface mb-2">{review.comment}</p>
               <div className="flex justify-between items-center text-tertiary text-body-sm">
-                <span>{new Date(review.created_at).toLocaleDateString('ar-EG')}</span>
+                <span>{new Date(review.created_at).toLocaleDateString('ar-SY-u-nu-latn')}</span>
                 <button
                   onClick={() => onDeleteReview(review.id)}
                   className="p-1 text-tertiary hover:text-error transition-colors"

@@ -4,8 +4,8 @@ import Icon from '../Icon';
 // never looks like "no results".
 export default function LoadError({ onRetry, className = '' }: { onRetry: () => void; className?: string }) {
   return (
-    <div role="alert" className={`flex flex-col items-center justify-center text-center bg-surface-white dark:bg-surface border border-border-light rounded-lg py-xl px-md ${className}`}>
-      <Icon name="cloud_off" className="text-[48px] text-text-muted dark:text-on-surface-variant opacity-50 mb-sm" />
+    <div role="alert" className={`flex flex-col items-center justify-center text-center bg-surface-white dark:bg-surface border border-border-light rounded-xl py-xl px-md ${className}`}>
+      <Icon name="cloud_off" className="text-[48px] text-text-muted dark:text-on-surface-variant mb-sm" />
       <p className="font-body-md text-body-md text-text-primary dark:text-on-surface mb-md">تعذّر التحميل، تحقق من اتصالك</p>
       <button
         type="button"

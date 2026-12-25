@@ -18,7 +18,7 @@ const AUDIENCE_LABEL: Record<MySubscription['target_type'], string> = {
 };
 
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('ar-SY', { year: 'numeric', month: 'long', day: 'numeric' });
+  new Date(iso).toLocaleDateString('ar-SY-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
 
 type Debit = Awaited<ReturnType<typeof fetchMyWalletDebits>>[number];
 
@@ -69,7 +69,7 @@ export default function SubscriptionManagementPage() {
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop space-y-md">
         <div className="flex flex-wrap items-center justify-between gap-sm">
           <h1 className="font-headline-lg text-headline-lg text-text-primary dark:text-on-surface">إدارة الاشتراك</h1>
-          <Link to="/plans" className="text-secondary dark:text-blue-400 font-label-lg hover:underline">عرض الباقات</Link>
+          <Link to="/plans" className="min-h-11 inline-flex items-center text-primary underline underline-offset-4 font-label-lg">عرض الباقات</Link>
         </div>
 
         {error ? (

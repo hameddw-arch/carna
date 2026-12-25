@@ -5,6 +5,7 @@ import { fetchListing, fetchListingStatus, updateListing, uploadListingImages, f
 import ListingForm, { type ListingFormResult } from '../components/listing/ListingForm';
 import type { ListingRow } from '../types';
 import Icon from '../components/Icon';
+import PageLoading from '../components/ui/PageLoading';
 
 export default function EditAdPage() {
   const { id } = useParams<{ id: string }>();
@@ -71,7 +72,7 @@ export default function EditAdPage() {
   const wasActive = listing?.status === 'active';
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>;
+    return <PageLoading />;
   }
 
   if (showSuccess) {

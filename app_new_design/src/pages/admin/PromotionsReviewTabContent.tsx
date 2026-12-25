@@ -18,7 +18,7 @@ const STATUS_LABELS: Record<AdminCampaign['status'], { label: string; cls: strin
   rejected: { label: 'مرفوضة', cls: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300' },
 };
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ar-SY', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short' });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ar-SY-u-nu-latn', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short' });
 const fmtSyp = (n: number) => `${n.toLocaleString('en-US')} ل.س`;
 const isHttps = (u: string | null): u is string => !!u && /^https:\/\//.test(u);
 

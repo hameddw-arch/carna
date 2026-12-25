@@ -55,6 +55,8 @@
   --color-surface-dim: #dadada;
   --color-surface-container-low: #F2F3F5;
   --color-error: #D92D20;
+  /* text-error only: html.dark lightens it without touching bg-error buttons. */
+  --text-color-error: #D92D20;
   --color-on-secondary-fixed-variant: #00497d;
   /* Text, icons and outlines. Yellow is only ever a fill in light mode (1.7:1 as
      text on white); html.dark turns this yellow. Filled buttons use primary-container. */
@@ -188,6 +190,9 @@
     --color-secondary-bright: #9ecaff;
     --color-success-container: rgb(34 197 94 / 0.15);
     --color-on-success-container: #4ade80;
+    --text-color-error: #f87171;
+    --color-error-container: #4c1512;
+    --color-on-error-container: #fecaca;
   }
   /* The forms plugin paints fields white; in dark mode they kept light text on white. */
   html.dark :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
@@ -227,3 +232,9 @@ body.has-install-prompt .sell-fab { bottom: calc(7rem + env(safe-area-inset-bott
 .filter-fab { bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
 body.has-install-prompt .filter-fab { bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px)); }
 body.filter-sheet-open .sell-fab { display: none; }
+/* The sell button steps aside while the visitor scrolls down the home page. */
+.sell-fab { transition: transform .2s ease, opacity .2s ease, visibility .2s; }
+.sell-fab-away { transform: translateY(5rem); opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .sell-fab { transition: none; } }
+/* The forms plugin draws the select arrow on the right, over Arabic text. */
+[dir="rtl"] select:not([multiple], [size]) { background-position: left .5rem center; padding-inline: .75rem 2.25rem; }

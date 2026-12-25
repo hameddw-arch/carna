@@ -80,8 +80,8 @@ export function AdminStatsPanel({ sypPerUsd }: { sypPerUsd: number | null }) {
   if (error) return <p className="text-error text-body-sm">تعذّر تحميل الإحصاءات.</p>;
   if (!daily || !monthly) return <p className="text-text-muted text-body-sm">جارٍ تحميل الإحصاءات…</p>;
 
-  const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('ar-SY', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const monthLabel = (m: string) => new Date(`${m}T12:00:00Z`).toLocaleDateString('ar-SY', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+  const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const monthLabel = (m: string) => new Date(`${m}T12:00:00Z`).toLocaleDateString('ar-SY-u-nu-latn', { month: 'short', year: '2-digit', timeZone: 'UTC' });
   const usd = (syp: number) => (sypPerUsd && sypPerUsd > 0 ? ` ≈ $${Math.round(syp / sypPerUsd).toLocaleString('en-US')}` : '');
 
   const thisMonth = monthly[monthly.length - 1]?.revenue_syp ?? 0;

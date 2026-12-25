@@ -16,7 +16,7 @@ const FILTERS: { v: WalletTxType | ''; l: string }[] = [
   { v: '', l: 'الكل' }, { v: 'credit', l: 'المقبولة' }, { v: 'rejected', l: 'المرفوضة' }, { v: 'pending', l: 'المعلقة' }, { v: 'debit', l: 'الخصومات' },
 ];
 
-const fmt = (iso: string) => new Date(iso).toLocaleString('ar-SY', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+const fmt = (iso: string) => new Date(iso).toLocaleString('ar-SY-u-nu-latn', { timeZone: 'Asia/Damascus', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 /** Every wallet movement, newest first. Read-only: approving and rejecting stay on the dashboard. */
 export function WalletHistoryTabContent() {

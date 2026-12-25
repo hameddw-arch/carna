@@ -16,7 +16,7 @@ import { toLocalPhone, whatsappLink } from '../lib/phone';
 
 interface Data { office: RentalOffice; cars: RentalCar[]; services: OfficeServiceRow[]; reviews: RentalReview[] }
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ar-SY', { timeZone: 'Asia/Damascus', year: 'numeric', month: 'long' });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ar-SY-u-nu-latn', { timeZone: 'Asia/Damascus', year: 'numeric', month: 'long' });
 
 export default function RentalOfficePage() {
   const { slug = '' } = useParams();

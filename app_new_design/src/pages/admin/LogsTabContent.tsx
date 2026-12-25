@@ -26,7 +26,7 @@ export function LogsTabContent({ activityLogs }: LogsTabContentProps) {
                 <div className="flex-grow">
                   <p className="font-label-lg font-bold">{log.action}</p>
                   <p className="text-body-sm text-tertiary">
-                    {log.users?.name || 'Admin'} • {new Date(log.created_at).toLocaleDateString('ar-EG')}
+                    {log.users?.name || 'Admin'} • {new Date(log.created_at).toLocaleDateString('ar-SY-u-nu-latn')}
                   </p>
                 </div>
                 <span className={`px-2 py-1 rounded text-[10px] font-bold text-white

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import Icon from '../components/Icon';
+import PageLoading from '../components/ui/PageLoading';
+import LoadError from '../components/ui/LoadError';
 import { supabase } from '../lib/supabase';
 import { getCompare, removeFromCompare } from '../lib/compare';
 import { listingTitle, firstImage } from '../lib/listingMapper';
@@ -50,6 +52,7 @@ export default function CarComparisonPage() {
   const [cars, setCars] = useState<ListingRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [removed, setRemoved] = useState<string[]>([]);
 
   useEffect(() => {
@@ -72,7 +75,7 @@ export default function CarComparisonPage() {
         setLoading(false);
       });
     return () => { alive = false; };
-  }, [ids]);
+  }, [ids, attempt]);
 
   const shown = cars.filter(c => !removed.includes(c.id));
 
@@ -109,9 +112,9 @@ export default function CarComparisonPage() {
         </div>
 
         {loading ? (
-          <p className="text-center text-tertiary py-xl">جاري التحميل...</p>
+          <PageLoading className="py-xl" />
         ) : error ? (
-          <p role="alert" className="text-center text-error py-xl">تعذّر تحميل السيارات. حاول مرة أخرى.</p>
+          <LoadError onRetry={() => setAttempt(a => a + 1)} />
         ) : shown.length === 0 ? (
           <div className="text-center py-xl bg-surface-white border border-border-light rounded-xl px-md">
             <Icon name="directions_car" className="text-[48px] text-tertiary" />

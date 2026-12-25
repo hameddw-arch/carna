@@ -37,8 +37,24 @@ export default function Header() {
   const sellTo = user ? '/post-ad' : '/login';
   const sellState = user ? undefined : { from: '/post-ad' };
   const path = location.pathname;
-  const showSellFab = !['/post-ad', '/edit-ad', '/car/', '/login', '/register', '/forgot-password', '/reset-password']
-    .some(p => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`));
+  // Only where people look at cars: elsewhere the button covered text and other buttons.
+  const showSellFab = path === '/' || path === '/browse';
+  // On the home page it steps aside while scrolling down. /browse keeps it beside the filter button.
+  const [scrollingDown, setScrollingDown] = useState(false);
+
+  useEffect(() => {
+    setScrollingDown(false);
+    if (path !== '/') return;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setScrollingDown(y > last && y > 80);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [path]);
 
   const handleLogout = async () => {
     try {
@@ -100,7 +116,7 @@ export default function Header() {
           <Link {...linkProps('/about')}>حول كارنا</Link>
         </nav>
         <CarSearchBox className="hidden xl:block flex-1 min-w-0 max-w-xs ms-auto" />
-        <div className="flex items-center gap-1 ms-auto shrink-0 xl:ms-0">
+        <div className="flex items-center sm:gap-1 ms-auto shrink-0 xl:ms-0">
           {/* Dark Mode Toggle */}
           <button
             onClick={toggleDarkMode}
@@ -186,7 +202,7 @@ export default function Header() {
           state={sellState}
           aria-label="بيع سيارتك"
           title="بيع سيارتك"
-          className="sell-fab md:hidden fixed end-4 z-40 w-14 h-14 rounded-full bg-primary-container text-on-primary-container shadow-lg flex items-center justify-center active:scale-95 transition-transform"
+          className={`sell-fab ${scrollingDown ? 'sell-fab-away' : ''} md:hidden fixed end-4 z-40 w-14 h-14 rounded-full bg-primary-container text-on-primary-container shadow-lg flex items-center justify-center`}
         >
           <Icon name="add" className="text-[32px]" />
         </Link>

@@ -51,6 +51,7 @@ import { ListingReportsTabContent } from './admin/ListingReportsTabContent';
 import { countOpenListingReports } from '../lib/queries/listingReports';
 import NotificationBell from '../components/NotificationBell';
 import Icon from '../components/Icon';
+import PageLoading from '../components/ui/PageLoading';
 import { AdminListingsTabContent } from './admin/AdminListingsTabContent';
 import { BroadcastTabContent } from './admin/BroadcastTabContent';
 import { WalletHistoryTabContent } from './admin/WalletHistoryTabContent';
@@ -363,7 +364,7 @@ export default function AdminDashboardPage() {
     return Number.isFinite(v) && v > 0 ? v : null;
   })();
 
-  if (authLoading || loading) return <div className="p-xl text-center">جاري التحميل...</div>;
+  if (authLoading || loading) return <PageLoading />;
   if (!user || !user.is_admin) return <div className="p-xl text-center">غير مصرح لك بالدخول</div>;
 
   return (
