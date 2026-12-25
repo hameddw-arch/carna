@@ -14,7 +14,7 @@ import {
   fetchMyRentalOffice, fetchOfficeCars, fetchOfficeServices, fetchOfficeRequests, fetchOfficeSubscription, fetchOfficeMaxCars,
   updateRentalCar, setRentalRequestStatus, rentalErrorMessage, type RentalOffice, type RentalCar, type OfficeServiceRow, type RentalRequestRow,
 } from '../lib/queries/rentals';
-import { formatNumber, formatSyp } from '../lib/format';
+import { formatNumber, formatSyp, COUNT, formatCount } from '../lib/format';
 import { getOptimizedImageUrl } from '../lib/imageUrl';
 import { toLocalPhone, whatsappLink } from '../lib/phone';
 
@@ -248,7 +248,7 @@ export default function RentalDashboardPage() {
                       <div className="flex-1 min-w-0">
                         <p className="font-bold truncate">{car.make} {car.model} {car.year ?? ''}</p>
                         <p className="font-body-sm text-body-sm">{formatSyp(car.price_day)} / يوم</p>
-                        <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">{car.is_active ? 'معروضة' : 'متوقفة'} · {formatNumber(car.images.length)} صور</p>
+                        <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">{car.is_active ? 'معروضة' : 'متوقفة'} · {formatCount(car.images.length, COUNT.photo)}</p>
                         <div className="flex flex-wrap gap-xs mt-xs">
                           <button onClick={() => setEditing(car)} className="min-h-11 px-sm inline-flex items-center gap-0.5 rounded-lg border border-border-light font-body-sm text-body-sm font-bold"><Icon name="edit" className="text-[18px]" /> تعديل</button>
                           <button onClick={() => toggleActive(car)} disabled={busyId === car.id} aria-pressed={car.is_active}

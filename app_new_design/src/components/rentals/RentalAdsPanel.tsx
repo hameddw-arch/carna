@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../Icon';
-import { formatNumber, formatSyp } from '../../lib/format';
+import { formatSyp, COUNT, formatCount } from '../../lib/format';
 import { arDate, promotionErrorText } from '../../lib/promotionErrors';
 import {
   fetchMyLiveRentalCampaigns, fetchRentalPromotionPrices, isBuyable, purchaseRentalPromotion,
@@ -50,7 +50,7 @@ export default function RentalAdsPanel({ userId, approved, cars }: { userId: str
     const running = type === 'native' ? carLive(selectedCar) : officeLive;
     const what = type === 'native' ? `ترويج ${carName(selectedCar)}` : 'إبراز مكتبك';
     // Price shown for confirmation only; the server charges the price stored in promotion_prices.
-    if (!window.confirm(`خصم ${formatSyp(p.price_syp)} من محفظتك مقابل ${what} لمدة ${formatNumber(p.duration_days)} يوماً${running ? ' تضاف إلى المدة الحالية' : ''}؟`)) return;
+    if (!window.confirm(`خصم ${formatSyp(p.price_syp)} من محفظتك مقابل ${what} لمدة ${formatCount(p.duration_days, COUNT.day, true)}${running ? ' تضاف إلى المدة الحالية' : ''}؟`)) return;
     setBusy(type);
     setError(null);
     setDone(null);
@@ -75,7 +75,7 @@ export default function RentalAdsPanel({ userId, approved, cars }: { userId: str
   if (prices === null) return <div className="h-48 bg-surface-container rounded-xl animate-pulse" aria-busy="true" />;
 
   const priceLine = (p: PromotionPrice | undefined) => isBuyable(p)
-    ? <p className="font-bold">{formatSyp(p.price_syp)} <span className="font-normal text-text-muted dark:text-on-surface-variant">/ {formatNumber(p.duration_days)} يوماً</span></p>
+    ? <p className="font-bold">{formatSyp(p.price_syp)} <span className="font-normal text-text-muted dark:text-on-surface-variant">/ {formatCount(p.duration_days, COUNT.day)}</span></p>
     : <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant">غير متاح الآن. لم يحدّد فريق كارنا سعر هذا الإعلان بعد.</p>;
 
   const buyBtn = (type: RentalPromotionType, disabled: boolean) => {

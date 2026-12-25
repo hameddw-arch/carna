@@ -82,7 +82,7 @@ export function PriceReviewPanel({ onAddLog }: PriceReviewPanelProps) {
                 <p className="font-bold truncate">{row.title || [row.make, row.model, row.year].filter(Boolean).join(' ') || 'إعلان'}</p>
                 <p className="text-body-sm text-tertiary">
                   السعر القديم: <span dir="ltr">{formatNumber(row.price_legacy_old_syp)}</span> ل.س قديمة
-                  {' — '}بعد التحويل: <span dir="ltr">{formatPrice(row.price, row.price_currency)}</span>
+                  {' — '}بعد التحويل: {formatPrice(row.price, row.price_currency)}
                 </p>
               </div>
               <div className="flex gap-sm items-center">

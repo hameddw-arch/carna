@@ -4,6 +4,7 @@
 
 import type { ListingRow } from '../types'
 import type { Currency } from './format'
+import { BODY_TYPE_LABELS, PAINT_STATUS_LABELS } from './listingFields'
 import { PLACEHOLDER } from './queries/utils'
 
 export interface CarCardData {
@@ -16,6 +17,10 @@ export interface CarCardData {
   km: number | null
   image: string
   transmission: string | null
+  fuel: string | null
+  /** Arabic labels, ready to show. */
+  bodyType: string | null
+  paint: string | null
   viewCount?: number
   isNegotiable: boolean
   acceptsSwap: boolean
@@ -47,6 +52,9 @@ export function toCarCard(row: ListingRow): CarCardData {
     km: row.km ?? null,
     image: firstImage(row),
     transmission: row.transmission ?? null,
+    fuel: row.fuel ?? null,
+    bodyType: row.body_type ? BODY_TYPE_LABELS[row.body_type] ?? null : null,
+    paint: row.paint_status ? PAINT_STATUS_LABELS[row.paint_status] ?? null : null,
     viewCount: row.views ?? undefined,
     isNegotiable: !!row.is_negotiable,
     acceptsSwap: !!row.accepts_swap,

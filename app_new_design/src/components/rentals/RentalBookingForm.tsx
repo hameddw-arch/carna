@@ -7,7 +7,7 @@ import {
   estimateRental, createRentalRequest, rentalErrorMessage, bookingWhatsAppText,
   type RentalCar, type RentalEstimate, type CreatedRentalRequest,
 } from '../../lib/queries/rentals';
-import { formatSyp } from '../../lib/format';
+import { formatSyp, COUNT, formatCount } from '../../lib/format';
 import { toLocalPhone, whatsappLink } from '../../lib/phone';
 
 // P3-03: request form on /rent/car/:id. No payment: the estimate is computed on the
@@ -30,9 +30,9 @@ function plusDays(iso: string, n: number): string {
 function breakdown(e: RentalEstimate): string {
   if (!e.months && !e.weeks) return '';
   const parts = [
-    e.months ? `${e.months} شهر` : '',
-    e.weeks ? `${e.weeks} أسبوع` : '',
-    e.days ? `${e.days} يوم` : '',
+    e.months ? formatCount(e.months, COUNT.month) : '',
+    e.weeks ? formatCount(e.weeks, COUNT.week) : '',
+    e.days ? formatCount(e.days, COUNT.day) : '',
   ].filter(Boolean);
   return `: ${parts.join(' + ')}`;
 }

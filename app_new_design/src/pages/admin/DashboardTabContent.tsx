@@ -2,7 +2,7 @@ import { PriceReviewPanel } from './PriceReviewPanel';
 import Icon from '../../components/Icon';
 import ReceiptButton from '../../components/ReceiptButton';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
-import { formatSyp } from '../../lib/format';
+import { formatSyp, COUNT, formatCount } from '../../lib/format';
 
 // P2-05: a top-up request still pending after this many days is overdue.
 const OVERDUE_DAYS = 7;
@@ -188,7 +188,7 @@ export function DashboardTabContent({
                     <td className="p-md">{methodName(tx.method)}</td>
                     <td className="p-md text-tertiary">
                       {new Date(tx.created_at).toLocaleDateString('ar-SY-u-nu-latn')}
-                      {late && <span className="block text-[11px] font-bold text-amber-800 dark:text-amber-200">بانتظار منذ {days} {days <= 10 ? 'أيام' : 'يوماً'}</span>}
+                      {late && <span className="block text-[11px] font-bold text-amber-800 dark:text-amber-200">بانتظار منذ {formatCount(days, COUNT.day, true)}</span>}
                     </td>
                     <td className="p-md">
                       {tx.receipt_key ? <ReceiptButton receiptKey={tx.receipt_key} className="text-xs font-bold" /> : <span className="text-tertiary text-xs">بدون إيصال</span>}

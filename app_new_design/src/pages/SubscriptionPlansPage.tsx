@@ -10,7 +10,7 @@ import SEO from '../components/SEO';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 import { BTN_OUTLINE, CARD, H1, H2, LEAD, PAGE, TEXT_LINK } from '../components/ui/styles';
 import LoadError from '../components/ui/LoadError';
-import { formatSyp } from '../lib/format';
+import { formatSyp, COUNT, formatCount } from '../lib/format';
 
 export default function SubscriptionPlansPage() {
   const settings = useSiteSettings();
@@ -143,10 +143,10 @@ export default function SubscriptionPlansPage() {
               </h2>
               {subscription?.ends_at && daysLeft !== null && (
                 <p className="text-body-sm text-on-surface-variant">
-                  تنتهي في {new Date(subscription.ends_at).toLocaleDateString('ar-SY-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })} (متبقٍ {daysLeft} يوماً)
+                  تنتهي في {new Date(subscription.ends_at).toLocaleDateString('ar-SY-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })} (متبقٍ {formatCount(daysLeft, COUNT.day)})
                 </p>
               )}
-              <p className="text-body-sm text-on-surface-variant">الرصيد المتاح: <span className="text-text-primary font-bold" dir="ltr">{formatSyp(balance)}</span></p>
+              <p className="text-body-sm text-on-surface-variant">الرصيد المتاح: <span className="text-text-primary font-bold">{formatSyp(balance)}</span></p>
             </div>
             <div className="flex flex-wrap items-center gap-x-md gap-y-xs">
               <Link to="/wallet" className={BTN_OUTLINE}>شحن المحفظة</Link>

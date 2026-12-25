@@ -9,6 +9,7 @@ import Breadcrumb from '../components/Breadcrumb';
 import CarGallery from '../components/listing/CarGallery';
 import FeaturedLabel from '../components/FeaturedLabel';
 import { BTN_OUTLINE, BTN_PRIMARY, CARD, FIELD_LABEL, H1, H2, PAGE, TEXT_LINK } from '../components/ui/styles';
+import { COUNT, formatCount } from '../lib/format';
 import NotFound from './NotFound';
 import { isMissingRowError } from '../lib/notFound';
 import { logAdContact } from '../lib/queries/promotions';
@@ -22,7 +23,7 @@ export default function WorkshopDetailsPage() {
   const [missing, setMissing] = useState(false);
 
   const [newReview, setNewReview] = useState('');
-  const [newRating, setNewRating] = useState(5);
+  const [newRating, setNewRating] = useState(0);
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function WorkshopDetailsPage() {
       alert("يرجى تسجيل الدخول لإضافة تقييم");
       return;
     }
-    if (!newReview.trim()) return;
+    if (!newReview.trim() || !newRating) return;
     if (service?.user_id === user.id) {
       alert('لا يمكنك تقييم ورشتك.');
       return;
@@ -71,7 +72,7 @@ export default function WorkshopDetailsPage() {
       };
       setReviews([reviewWithUser, ...reviews]);
       setNewReview('');
-      setNewRating(5);
+      setNewRating(0);
       alert('تم إضافة التقييم بنجاح');
     } catch (error: any) {
       console.error(error);
@@ -117,7 +118,7 @@ export default function WorkshopDetailsPage() {
     "@type": "LocalBusiness",
     "name": service.name,
     "description": service.description || `ورشة متخصصة في ${service.specialties?.join(', ') || 'خدمات السيارات'}`,
-    "image": service.image || '/placeholder-car.svg',
+    "image": service.image || undefined,
     "url": `https://carna.online/workshop/${id}`,
     "telephone": service.phone || undefined,
     "address": {
@@ -159,7 +160,7 @@ export default function WorkshopDetailsPage() {
       <SEO
         title={service.name}
         description={description}
-        image={service.image || '/placeholder-car.svg'}
+        image={service.image || undefined}
         url={`/workshop/${id}`}
         type="article"
         jsonLd={workshopSchema}
@@ -183,7 +184,7 @@ export default function WorkshopDetailsPage() {
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_360px] gap-md lg:gap-lg items-start">
           <div className="contents md:flex md:flex-col md:gap-lg min-w-0">
             <div className="order-1 min-w-0">
-              <CarGallery key={id} images={gallery} title={service.name} label="صور الورشة" emptyText="لم تضف الورشة صوراً" />
+              <CarGallery key={id} images={gallery} title={service.name} kind="workshop" label="صور الورشة" emptyText="لم تضف الورشة صوراً" />
             </div>
 
             <div className="order-3 min-w-0 flex flex-col gap-lg">
@@ -235,10 +236,15 @@ export default function WorkshopDetailsPage() {
                 </ul>
               )}
 
-              {!isPending && service.user_id !== user?.id && (
+              {!isPending && !user && (
+                <p className="text-body-md text-on-surface-variant mt-md">
+                  <Link to="/login" state={{ from: `/workshop/${id}` }} className={TEXT_LINK}>سجّل الدخول</Link> لتقييم هذه الورشة.
+                </p>
+              )}
+              {!isPending && user && service.user_id !== user.id && (
                 <div className={`${CARD} p-md mt-md`}>
                   <h3 className="text-[17px] leading-7 font-bold text-text-primary">أضف تقييمك</h3>
-                  <div className="flex items-center -ms-2.5 mb-xs">
+                  <div role="group" aria-label="عدد النجوم" className="flex flex-wrap items-center -ms-2.5 mb-xs">
                     {[1, 2, 3, 4, 5].map(star => (
                       <button
                         type="button"
@@ -251,6 +257,7 @@ export default function WorkshopDetailsPage() {
                         <Icon name="star" fill={star <= newRating} />
                       </button>
                     ))}
+                    {!newRating && <span className="text-body-sm text-on-surface-variant ms-xs">اختر عدد النجوم</span>}
                   </div>
                   <label htmlFor="workshop-review" className={FIELD_LABEL}>تجربتك مع الورشة</label>
                   <textarea
@@ -263,7 +270,7 @@ export default function WorkshopDetailsPage() {
                   <button
                     type="button"
                     onClick={handleSubmitReview}
-                    disabled={isSubmittingReview || !newReview.trim()}
+                    disabled={isSubmittingReview || !newRating || !newReview.trim()}
                     className={`${BTN_PRIMARY} w-full sm:w-auto`}
                   >
                     {isSubmittingReview ? 'جاري الإرسال...' : 'إرسال التقييم'}
@@ -282,7 +289,7 @@ export default function WorkshopDetailsPage() {
                   <span className="inline-flex items-center gap-1">
                     <Icon name="star" className="text-[18px] text-accent-yellow" fill />
                     <span className="font-bold text-text-primary">{rating.value}</span>
-                    <span>({rating.count} تقييم)</span>
+                    <span>({formatCount(rating.count, COUNT.review)})</span>
                   </span>
                 ) : (
                   <span>{NEW_WORKSHOP_LABEL}</span>

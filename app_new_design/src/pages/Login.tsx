@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { safePath } from '../lib/safePath'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { Mail, Loader2, ShieldCheck, User, Car, Heart, MessageCircle } from 'lucide-react'
@@ -27,11 +28,6 @@ type Step = (typeof STEPS)[number]
 // Google sign-in stays off until a Google OAuth client is set up in Supabase.
 // Turn it on with VITE_ENABLE_GOOGLE_LOGIN=true (Cloudflare Pages env) and rebuild.
 const GOOGLE_ENABLED = import.meta.env.VITE_ENABLE_GOOGLE_LOGIN === 'true'
-
-// Only same-site paths: `next` can come from the URL.
-function safePath(raw: unknown): string {
-  return typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/'
-}
 
 function GoogleIcon() {
   return (
@@ -196,7 +192,7 @@ export default function Login({ mode = 'login' }: { mode?: 'login' | 'profile' }
   }
 
   return (
-    <main className="min-h-[80vh] flex items-center justify-center p-md bg-surface-container-low">
+    <div className="min-h-screen flex items-center justify-center p-md bg-surface-container-low">
       {mode === 'profile' ? (
         <Helmet>
           <title>إنشاء حساب | كارنا — CARNA</title>
@@ -217,7 +213,7 @@ export default function Login({ mode = 'login' }: { mode?: 'login' | 'profile' }
           <ul className="flex flex-col gap-[6px] text-[15px] font-bold">
             <li className="flex items-center gap-xs"><Car size={18} className="shrink-0" /> انشر إعلان سيارتك</li>
             <li className="flex items-center gap-xs"><Heart size={18} className="shrink-0" /> احفظ السيارات المفضلة</li>
-            <li className="flex items-center gap-xs"><MessageCircle size={18} className="shrink-0" /> تواصل عبر كارنا دون كشف رقمك</li>
+            <li className="flex items-center gap-xs"><MessageCircle size={18} className="shrink-0" /> تواصل عبر واتساب أو الاتصال أو الرسائل</li>
           </ul>
           <img src={logoDark} alt="CARNA" className="h-[56px] shrink-0 brightness-0" />
         </div>
@@ -387,10 +383,10 @@ export default function Login({ mode = 'login' }: { mode?: 'login' | 'profile' }
 
           <p className="text-center text-[12px] text-text-muted mt-lg flex items-center justify-center gap-[4px]">
             <ShieldCheck size={14} />
-            بياناتك محمية ولا تظهر للزوار — التواصل يتم عبر كارنا
+            لا يظهر رقمك إلا لمن يضغط زر التواصل في إعلانك، ويمكنك إخفاؤه عند النشر
           </p>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

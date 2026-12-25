@@ -1,6 +1,8 @@
 // Max 3 cars to compare
 const KEY = 'carna_compare'
-const MAX = 3
+export const MAX_COMPARE = 3
+/** Sent when a car is refused because the list is full; CompareBar tells the visitor. */
+export const COMPARE_FULL_EVENT = 'compare-full'
 
 export function getCompare(): string[] {
   try { return JSON.parse(localStorage.getItem(KEY) ?? '[]') } catch { return [] }
@@ -9,7 +11,10 @@ export function getCompare(): string[] {
 export function addToCompare(id: string): boolean {
   const list = getCompare()
   if (list.includes(id)) return true
-  if (list.length >= MAX) return false
+  if (list.length >= MAX_COMPARE) {
+    window.dispatchEvent(new Event(COMPARE_FULL_EVENT))
+    return false
+  }
   localStorage.setItem(KEY, JSON.stringify([...list, id]))
   window.dispatchEvent(new Event('compare-change'))
   return true

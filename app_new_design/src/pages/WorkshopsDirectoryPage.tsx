@@ -8,7 +8,7 @@ import WorkshopCard from '../components/WorkshopCard';
 import Icon from '../components/Icon';
 import { SkeletonGrid } from '../components/ui/Skeletons';
 import LoadError from '../components/ui/LoadError';
-import { formatNumber } from '../lib/format';
+import { formatNumber, COUNT, formatCount } from '../lib/format';
 import { paidFirst } from '../lib/workshopTier';
 import AdSlot from '../components/AdSlot';
 import { BTN_OUTLINE, FIELD, FIELD_LABEL, H1, H2, LEAD, PAGE, TEXT_LINK } from '../components/ui/styles';
@@ -146,8 +146,8 @@ export default function WorkshopsDirectoryPage() {
             {categories.length > 0 && (
               <fieldset className="mt-sm min-w-0">
                 <legend className={FIELD_LABEL}>نوع الورشة</legend>
-                {/* One scrolling row on phones, a list beside the results from 768px */}
-                <div className="flex md:flex-col gap-xs md:gap-0 overflow-x-auto scrollbar-hide -mx-margin-mobile px-margin-mobile md:mx-0 md:px-0">
+                {/* Wrapped chips on phones, a list beside the results from 768px */}
+                <div className="flex flex-wrap md:flex-col md:flex-nowrap gap-xs md:gap-0">
                   {categories.map(name => (
                     <label key={name} className="shrink-0 flex items-center gap-xs min-h-11 px-sm md:px-0 border md:border-0 border-border-light rounded-lg bg-surface-white cursor-pointer has-[:checked]:border-primary">
                       <input
@@ -169,7 +169,7 @@ export default function WorkshopsDirectoryPage() {
         <section className="flex-1 min-w-0" aria-label="الورشات">
           <div className="flex justify-between items-center gap-sm min-h-11 mb-xs">
             <p aria-live="polite" className="text-[16px] leading-6 font-bold text-on-surface tabular-nums">
-              {!loading && !error && `${formatNumber(filtered.length)} ورشة`}
+              {!loading && !error && formatCount(filtered.length, COUNT.workshop)}
             </p>
             {hasFilters && <button type="button" onClick={clearFilters} className={TEXT_LINK}>مسح الفلاتر</button>}
           </div>

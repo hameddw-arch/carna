@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  ArrowDown, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpDown, ArrowUp, ArrowUpRight, Award, BadgeCheck, BadgeDollarSign, Ban,
+  ArrowDown, ArrowDownLeft, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUpDown, ArrowUp, ArrowUpRight, Award, BadgeCheck, BadgeDollarSign, Ban,
   Banknote, Bell, BellRing, Building2, Calendar, Camera, Car, ChartColumn, Check, CheckCheck, ChevronDown,
   ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleHelp, CirclePlus, CircleUser, CircleX, ClipboardCheck,
   ClipboardList, Clock, CloudOff, CloudUpload, Construction, Copy, ExternalLink, Eye, EyeOff, FilePen, FileText,
@@ -21,7 +21,7 @@ const ICONS: Record<string, LucideIcon> = {
   calendar_today: Calendar, call: Phone, call_made: ArrowUpRight, call_received: ArrowDownLeft,
   autorenew: RefreshCw, campaign: Megaphone, schedule: Clock, cancel: CircleX, car_repair: Wrench, chat: MessageCircle, chat_bubble: MessageSquare,
   check: Check, check_circle: CircleCheck, chevron_left: ChevronLeft, chevron_right: ChevronRight, close: X,
-  cloud_off: CloudOff, cloud_upload: CloudUpload, construction: Construction, content_copy: Copy,
+  compare: ArrowLeftRight, cloud_off: CloudOff, cloud_upload: CloudUpload, construction: Construction, content_copy: Copy,
   dark_mode: Moon, dashboard: LayoutDashboard, delete: Trash2, description: FileText, directions_car: Car,
   done: Check, done_all: CheckCheck, draft: FilePen, edit: Pencil, expand_less: ChevronUp,
   expand_more: ChevronDown, fact_check: ClipboardCheck, favorite: Heart, favorite_border: Heart,

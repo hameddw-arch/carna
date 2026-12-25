@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../Icon';
+import CarBodyIcon from '../CarBodyIcon';
 import { getOptimizedImageUrl, imageSrcSet } from '../../lib/imageUrl';
 import { PLACEHOLDER } from '../../lib/queries/utils';
 
@@ -10,7 +11,7 @@ const SWIPE = 40;
  * Car photos: the whole photo (never cropped), previous/next, a counter, and every photo as a
  * thumbnail. Right-to-left: the next photo is to the left. Give it a `key` per listing.
  */
-export default function CarGallery({ images, title, label = 'صور السيارة', emptyText = 'لم يضف البائع صوراً' }: { images: string[]; title: string; label?: string; emptyText?: string }) {
+export default function CarGallery({ images, title, label = 'صور السيارة', emptyText = 'لم يضف البائع صوراً', kind = 'car' }: { images: string[]; title: string; kind?: 'car' | 'workshop'; label?: string; emptyText?: string }) {
   const [index, setIndex] = useState(0);
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const touchX = useRef<number | null>(null);
@@ -49,12 +50,10 @@ export default function CarGallery({ images, title, label = 'صور السيار
         }}
       >
         {showPlaceholder ? (
-          <>
-            <img src={PLACEHOLDER} alt="" className="w-full h-full object-contain" />
-            <p className="absolute bottom-3 inset-x-0 text-center text-[14px] text-black/70">
-              {noPhotos ? emptyText : 'تعذّر تحميل هذه الصورة'}
-            </p>
-          </>
+          <div className="w-full h-full flex flex-col items-center justify-center gap-sm px-md text-center text-on-surface-variant">
+            {kind === 'workshop' ? <Icon name="home_repair_service" className="text-[72px]" /> : <CarBodyIcon type="sedan" className="w-40 md:w-56" />}
+            <p className="text-body-md">{noPhotos ? emptyText : 'تعذّر تحميل هذه الصورة'}</p>
+          </div>
         ) : (
           <img
             key={current}

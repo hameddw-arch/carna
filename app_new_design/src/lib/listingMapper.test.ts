@@ -41,6 +41,9 @@ describe('toCarCard', () => {
       year: 2018,
       km: 120000,
       views: 42,
+      fuel: 'بنزين',
+      body_type: 'sedan',
+      paint_status: 'partial',
       is_negotiable: true,
       accepts_swap: false,
       listing_images: [{ url: 'x-w1200.webp', order: 0 }] as ListingRow['listing_images'],
@@ -56,6 +59,9 @@ describe('toCarCard', () => {
       km: 120000,
       image: 'x-w1200.webp',
       transmission: null,
+      fuel: 'بنزين',
+      bodyType: 'سيدان',
+      paint: 'مدهونة جزئياً',
       viewCount: 42,
       isNegotiable: true,
       acceptsSwap: false,
@@ -75,6 +81,9 @@ describe('toCarCard', () => {
     expect(card.price).toBeNull()
     expect(card.year).toBeNull()
     expect(card.km).toBeNull()
+    expect(card.fuel).toBeNull()
+    expect(card.bodyType).toBeNull()
+    expect(card.paint).toBeNull()
     expect(card.location).toBe('')
     expect(card.viewCount).toBeUndefined()
     expect(card.image).toBe(PLACEHOLDER)

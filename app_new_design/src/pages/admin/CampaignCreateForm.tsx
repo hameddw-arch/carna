@@ -1,3 +1,4 @@
+import { COUNT, formatCount } from '../../lib/format';
 import { useEffect, useState } from 'react';
 import { adminCreateCampaign, fetchGovernorates, type NewAdminCampaign } from '../../lib/queries/index';
 import { uploadImage, validateImage } from '../../lib/imageUpload';
@@ -81,7 +82,7 @@ export function CampaignCreateForm({ onCreated, onCancel }: { onCreated: (name: 
     if (price.trim() === '' || !Number.isInteger(p) || p < 0) { setError(ERRORS.INVALID_PRICE); return; }
     const targeted = type === 'targeted_banner';
     const makeList = targeted ? makes.split(/[,،]/).map(m => m.trim()).filter(Boolean) : [];
-    if (!window.confirm(`نشر إعلان «${name.trim()}» لمدة ${d} يوماً الآن؟`)) return;
+    if (!window.confirm(`نشر إعلان «${name.trim()}» لمدة ${formatCount(d, COUNT.day, true)} الآن؟`)) return;
     setSaving(true);
     try {
       // Start of the chosen day in Damascus (UTC+3); today means "now".
