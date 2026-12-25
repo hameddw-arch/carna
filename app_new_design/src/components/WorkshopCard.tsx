@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { workshopRating, NEW_WORKSHOP_LABEL } from '../lib/workshopRating';
 import Icon from './Icon';
+import FeaturedLabel from './FeaturedLabel';
 
 /** One workshop as a compact row: home page and the workshops directory. */
 export default function WorkshopCard({ workshop: w, className = '' }: { workshop: any; className?: string }) {
@@ -22,6 +23,7 @@ export default function WorkshopCard({ workshop: w, className = '' }: { workshop
           {w.verified && (
             <Icon name="verified" className="text-verification-blue dark:text-blue-400 text-[18px] shrink-0" label="ورشة موثّقة" />
           )}
+          {w.paid_tier && <FeaturedLabel className="shrink-0" />}
         </div>
         <p className="font-body-sm text-body-sm text-text-muted dark:text-on-surface-variant mb-xs truncate">{[w.category, w.city].filter(Boolean).join(' · ') || 'ورشة صيانة'}</p>
         <div className="flex flex-wrap items-center gap-x-sm font-label-sm text-label-sm text-text-muted dark:text-on-surface-variant">

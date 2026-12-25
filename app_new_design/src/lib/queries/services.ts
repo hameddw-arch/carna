@@ -1,4 +1,21 @@
 import { supabase } from '../supabase'
+import type { PaidTier } from '../workshopTier'
+
+// Live paid plans by workshop id (migration 47). Null when the function cannot
+// be read: the pages then use the older subscription_tier column.
+async function fetchPaidTiers(): Promise<Map<string, PaidTier> | null> {
+  const { data, error } = await supabase.rpc('workshop_paid_tiers')
+  if (error) {
+    console.warn('workshop_paid_tiers:', error.message)
+    return null
+  }
+  return new Map((data ?? []).map((r: { service_id: string; tier: PaidTier }) => [r.service_id, r.tier]))
+}
+
+function paidTierOf(s: any, tiers: Map<string, PaidTier> | null): PaidTier {
+  if (tiers) return tiers.get(s.id) ?? null
+  return s.subscription_tier === 'حصري' ? 'gold' : s.subscription_tier === 'premium' ? 'featured' : null
+}
 
 export async function fetchServices(filters?: {
   category?: string
@@ -26,9 +43,9 @@ export async function fetchServices(filters?: {
   if (filters?.city && filters.city !== 'كل المدن') query = query.eq('city', filters.city)
   if (filters?.tier && filters.tier !== 'الكل') query = query.eq('subscription_tier', filters.tier)
 
-  const { data, error } = await query
+  const [{ data, error }, tiers] = await Promise.all([query, fetchPaidTiers()])
   if (error) throw error
-  return (data ?? []).map(withDisplayFields)
+  return (data ?? []).map(s => ({ ...withDisplayFields(s), paid_tier: paidTierOf(s, tiers) }))
 }
 
 // Derived fields the pages read, built from the real columns.
@@ -73,13 +90,28 @@ export function workshopErrorMessage(err: any): string {
 }
 
 export async function fetchService(id: string) {
-  const { data, error } = await supabase
-    .from('services')
-    .select(`*, service_categories(name), service_images(id, url, "order")`)
-    .eq('id', id)
-    .single()
+  const [{ data, error }, tiers] = await Promise.all([
+    supabase
+      .from('services')
+      .select(`*, service_categories(name), service_images(id, url, "order")`)
+      .eq('id', id)
+      .single(),
+    fetchPaidTiers(),
+  ])
   if (error) throw error
-  return withDisplayFields(data)
+  return { ...withDisplayFields(data), paid_tier: paidTierOf(data, tiers) }
+}
+
+export interface InspectionWorkshop { service_id: string; service_name: string; service_city: string; service_logo: string | null }
+
+/** One gold-plan workshop in this governorate, at random, or null (migration 47). */
+export async function fetchGoldInspectionWorkshop(governorate: string): Promise<InspectionWorkshop | null> {
+  const { data, error } = await supabase.rpc('pick_gold_inspection_workshop', { p_governorate: governorate })
+  if (error) {
+    console.warn('pick_gold_inspection_workshop:', error.message)
+    return null
+  }
+  return (data?.[0] as InspectionWorkshop | undefined) ?? null
 }
 
 export async function fetchUserService(ownerId: string) {

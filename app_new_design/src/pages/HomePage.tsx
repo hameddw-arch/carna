@@ -4,7 +4,7 @@ import CarCard from '../components/CarCard';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import { fetchListings, fetchUrgentListings, fetchGovernorates, fetchDistinctMakes, fetchDistinctModels, fetchServices } from '../lib/queries/index';
 import WorkshopCard from '../components/WorkshopCard';
-import { workshopRating } from '../lib/workshopRating';
+import { homeWorkshops } from '../lib/workshopTier';
 import BodyTypeGrid from '../components/BodyTypeGrid';
 import { paramsFromFilters } from '../lib/listingSearch';
 import { usePageView } from '../hooks/useAnalytics';
@@ -72,9 +72,7 @@ export default function HomePage() {
     fetchDistinctMakes().then(setHeroMakes).catch(console.error);
     fetchServices({ sortBy: 'rating' })
       .then(list => {
-        // verified first, then by a rating that is actually shown (3+ reviews), then newest
-        const score = (w: any) => (w.verified ? 2 : 0) + (workshopRating(w) ? 1 : 0);
-        setTopWorkshops([...list].sort((a, b) => score(b) - score(a)).slice(0, 6));
+        setTopWorkshops(homeWorkshops(list));
       })
       // Secondary section: on failure it is hidden rather than shown empty.
       .catch(() => setTopWorkshops([]));
