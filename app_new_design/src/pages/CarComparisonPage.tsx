@@ -7,6 +7,7 @@ import LoadError from '../components/ui/LoadError';
 import { supabase } from '../lib/supabase';
 import { getCompare, removeFromCompare } from '../lib/compare';
 import { listingTitle, firstImage } from '../lib/listingMapper';
+import { PLACEHOLDER } from '../lib/queries/utils';
 import { formatPrice, formatKm } from '../lib/format';
 import {
   BODY_TYPE_LABELS, CONDITION_LABELS, CUSTOMS_STATUS_LABELS,
@@ -79,6 +80,9 @@ export default function CarComparisonPage() {
 
   const shown = cars.filter(c => !removed.includes(c.id));
 
+  // Only takes effect on phones, where the table rows are grids.
+  const columns = { gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` };
+
   function remove(id: string) {
     removeFromCompare(id);
     setRemoved(r => [...r, id]);
@@ -127,13 +131,16 @@ export default function CarComparisonPage() {
         ) : (
           <div className="bg-surface-white border border-border-light rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse" style={{ minWidth: `${140 + shown.length * 170}px` }}>
+              {/* Phones: the cars sit side by side and each spec's name is a line above its values.
+                  A third car keeps a readable width, so its edge shows there is more to scroll to.
+                  The roles keep the table readable by screen readers once its rows are grids. */}
+              <table role="table" className={`w-full border-collapse max-md:block md:table-fixed ${shown.length === 3 ? 'max-md:min-w-[27.5rem]' : ''}`}>
                 <caption className="sr-only">مقارنة مواصفات السيارات المختارة</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" className="w-36 p-sm bg-surface-container-low border-b border-e border-border-light text-start font-label-lg text-label-lg text-primary">المواصفات</th>
+                <thead role="rowgroup" className="max-md:block">
+                  <tr role="row" className="max-md:grid" style={columns}>
+                    <th scope="col" role="columnheader" className="max-md:hidden w-36 p-sm bg-surface-container-low border-b border-e border-border-light text-start font-label-lg text-label-lg text-primary">المواصفات</th>
                     {shown.map(c => (
-                      <th key={c.id} scope="col" className="p-sm border-b border-border-light align-top relative">
+                      <th key={c.id} scope="col" role="columnheader" className="max-md:p-2 p-sm border-b border-border-light align-top relative">
                         <button
                           type="button"
                           onClick={() => remove(c.id)}
@@ -143,27 +150,29 @@ export default function CarComparisonPage() {
                           <Icon name="close" className="text-[18px]" />
                         </button>
                         <Link to={`/car/${c.id}`} className="block">
-                          <img src={firstImage(c)} alt={listingTitle(c)} className="w-full aspect-video object-cover rounded-lg mb-xs" loading="lazy" />
+                          <img src={firstImage(c)} alt={listingTitle(c)} className="w-full aspect-video md:max-h-52 object-cover rounded-lg mb-xs" loading="lazy" onError={e => { if (!e.currentTarget.src.endsWith(PLACEHOLDER)) e.currentTarget.src = PLACEHOLDER; }} />
                           <span className="block font-label-lg text-label-lg hover:text-primary">{listingTitle(c)}</span>
                         </Link>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup" className="max-md:block">
                   {ROWS.map(row => (
-                    <tr key={row.title}>
-                      <th scope="row" className="p-sm bg-surface-container-low border-b border-e border-border-light text-start font-label-md text-label-md text-tertiary">{row.title}</th>
+                    <tr key={row.title} role="row" className="max-md:grid" style={columns}>
+                      <th scope="row" role="rowheader" className="max-md:col-span-full max-md:py-1.5 max-md:border-e-0 p-sm bg-surface-container-low border-b border-e border-border-light text-start font-label-md text-label-md text-tertiary">
+                        <span className="inline-block max-md:sticky max-md:start-3">{row.title}</span>
+                      </th>
                       {shown.map(c => (
-                        <td key={c.id} className={`p-sm border-b border-border-light text-center ${row.title === 'السعر' ? 'font-bold text-primary' : ''}`}>{row.value(c)}</td>
+                        <td key={c.id} role="cell" className={`max-md:px-2 max-md:text-sm p-sm border-b border-border-light text-center break-words ${row.title === 'السعر' ? 'font-bold text-primary' : ''}`}>{row.value(c)}</td>
                       ))}
                     </tr>
                   ))}
-                  <tr>
-                    <th scope="row" className="p-sm bg-surface-container-low border-e border-border-light" />
+                  <tr role="row" className="max-md:grid" style={columns}>
+                    <td role="cell" className="max-md:hidden p-sm bg-surface-container-low border-e border-border-light" />
                     {shown.map(c => (
-                      <td key={c.id} className="p-sm text-center">
-                        <Link to={`/car/${c.id}`} className="inline-flex items-center justify-center w-full min-h-11 bg-primary-container text-on-primary-container rounded-lg font-bold hover:brightness-105">
+                      <td key={c.id} role="cell" className="max-md:p-2 p-sm text-center">
+                        <Link to={`/car/${c.id}`} className="inline-flex items-center justify-center w-full min-h-11 max-md:text-sm bg-primary-container text-on-primary-container rounded-lg font-bold hover:brightness-105">
                           عرض الإعلان
                         </Link>
                       </td>
