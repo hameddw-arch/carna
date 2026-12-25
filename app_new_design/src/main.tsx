@@ -7,8 +7,10 @@ import App from './App.tsx'
 import { AuthProvider } from './contexts/AuthContext'
 import { registerSW } from 'virtual:pwa-register'
 import { keepSingleHeadDefaults } from './lib/headDefaults'
+import { reloadOnMissingChunk } from './lib/chunkReload'
 
 keepSingleHeadDefaults()
+reloadOnMissingChunk()
 
 const updateSW = registerSW({
   onNeedRefresh() {
