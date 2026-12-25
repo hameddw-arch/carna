@@ -4,18 +4,22 @@ import DashboardLayout from '../components/DashboardLayout';
 import { useFavorites } from '../hooks/useFavorites';
 import { formatKm, formatPrice } from '../lib/format';
 import { fetchListingsByIds } from '../lib/queries/index';
+import { PLACEHOLDER } from '../lib/queries/utils';
 import { toCarCard, type CarCardData } from '../lib/listingMapper';
 import Icon from '../components/Icon';
-import { BTN_PRIMARY, CARD, H1, H2, LEAD } from '../components/ui/styles';
+import { BTN_PRIMARY, BTN_OUTLINE, CARD, H1, H2, LEAD } from '../components/ui/styles';
 
 const MAX_COMPARE = 3; // the comparison page shows up to three cars
 import SavedSearchesSection from '../components/SavedSearchesSection';
 
 export default function FavoritesPage() {
-  const { favorites, removeFavorite } = useFavorites();
+  const { favorites, removeFavorite, status, refresh } = useFavorites();
   const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
   const [fresh, setFresh] = useState<Map<string, CarCardData>>(new Map());
   const favIds = useMemo(() => favorites.map(f => f.id).sort().join(','), [favorites]);
+
+  // The tab may have been open since before a car was saved on another device.
+  useEffect(() => { refresh(); }, [refresh]);
 
   // Show the listing as it is now (price, currency, km) rather than the copy saved when it was favorited.
   useEffect(() => {
@@ -57,7 +61,7 @@ export default function FavoritesPage() {
             {favorites.map((car) => (
               <article key={car.id} className="bg-surface-white border border-border-light rounded-xl overflow-hidden flex flex-col relative">
                 <div className="relative aspect-video">
-                  <Link to={`/car/${car.id}`} className="block w-full h-full"><img alt={car.title} className="w-full h-full object-cover" src={car.image} /></Link>
+                  <Link to={`/car/${car.id}`} className="block w-full h-full"><img alt={car.title} className="w-full h-full object-cover" src={car.image || PLACEHOLDER} onError={e => { if (!e.currentTarget.src.endsWith(PLACEHOLDER)) e.currentTarget.src = PLACEHOLDER; }} /></Link>
                   <button 
                     onClick={() => removeFavorite(car.id)}
                     aria-label={`إزالة ${car.title} من المفضلة`}
@@ -100,6 +104,13 @@ export default function FavoritesPage() {
                 </div>
               </article>
             ))}
+          </div>
+        ) : status === 'loading' ? (
+          <p role="status" className={LEAD}>جارٍ تحميل المفضلة…</p>
+        ) : status === 'error' ? (
+          <div role="alert" className={`${CARD} p-lg flex flex-col items-center text-center gap-sm`}>
+            <p className={LEAD}>تعذّر تحميل المفضلة. تحقق من الاتصال ثم حاول مرة أخرى.</p>
+            <button type="button" onClick={refresh} className={BTN_OUTLINE}>إعادة المحاولة</button>
           </div>
         ) : (
           <div className={`${CARD} p-lg flex flex-col items-center text-center gap-sm`}>
