@@ -39,17 +39,18 @@ export default function Header() {
   const path = location.pathname;
   // Only where people look at cars: elsewhere the button covered text and other buttons.
   const showSellFab = path === '/' || path === '/browse';
-  // On the home page it steps aside while scrolling down. /browse keeps it beside the filter button.
-  const [scrollingDown, setScrollingDown] = useState(false);
+  // The first screen of the home page has its own sell button, so there the floating one waits until
+  // the visitor is past the search and scrolling back up. /browse keeps it beside the filter button.
+  const [fabAway, setFabAway] = useState(true);
 
   useEffect(() => {
-    setScrollingDown(false);
+    setFabAway(true);
     if (path !== '/') return;
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       if (Math.abs(y - last) < 8) return;
-      setScrollingDown(y > last && y > 80);
+      setFabAway(y > last || y < window.innerHeight);
       last = y;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -202,7 +203,7 @@ export default function Header() {
           state={sellState}
           aria-label="بيع سيارتك"
           title="بيع سيارتك"
-          className={`sell-fab ${scrollingDown ? 'sell-fab-away' : ''} md:hidden fixed end-4 z-40 w-14 h-14 rounded-full bg-primary-container text-on-primary-container shadow-lg flex items-center justify-center`}
+          className={`sell-fab ${path === '/' && fabAway ? 'sell-fab-away' : ''} md:hidden fixed end-4 z-40 w-14 h-14 rounded-full bg-primary-container text-on-primary-container shadow-lg flex items-center justify-center`}
         >
           <Icon name="add" className="text-[32px]" />
         </Link>
